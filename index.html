@@ -72,6 +72,17 @@
   .cell.big{background:#fff7d6}
   .cell.big .ic{font-size:calc(var(--c) * .44);margin-top:12%}
   .cell .num{position:absolute;bottom:1px;right:3px;font-size:clamp(7px,calc(var(--c) * .15),11px);color:#8a7a62;font-weight:900}
+  /* Dar tahta (telefon): kare küçükse yazı gizlenir, simge büyür; sayılı karelerde sayı rozeti kalır.
+     Hangi karenin ne olduğu alttaki "Kareler" listesinde ve kareye dokununca yazar. */
+  .cell .nb{display:none}
+  @media screen{   /* kâğıtta her zaman yazılı kareler */
+    .board.compact .cell .lb{display:none}
+    .board.compact .cell .ic{font-size:calc(var(--c) * .5);margin-top:6%}
+    .board.compact .cell.big .ic{font-size:calc(var(--c) * .52);margin-top:10%}
+    .board.compact .cell .nb{display:block;position:absolute;top:21%;left:2px;font-size:clamp(9px,calc(var(--c) * .22),13px);font-weight:900;line-height:1;color:#5b21b6;background:#fff;border-radius:4px;padding:0 1px}
+    .board.compact .cell .num{font-size:clamp(7px,calc(var(--c) * .18),10px)}
+  }
+  .board.tapinfo .cell{cursor:pointer}
   .cell.flash{animation:flash .6s}
   @keyframes flash{50%{box-shadow:inset 0 0 0 4px #facc15}}
   .pawns{position:absolute;inset:auto 0 5% 0;display:flex;flex-wrap:wrap;justify-content:center;gap:1px;padding:0 2px}
@@ -860,14 +871,31 @@ function cellInfo(sq,g){
     case 'empty': return {icon:'',label:''};
   }
   const E=EFFECTS[sq.type];
-  return E?{icon:E.icon,label:E.short(sq.n),color:SPECIAL}:{icon:'',label:''};
+  return E?{icon:E.icon,label:E.short(sq.n),color:SPECIAL,badge:E.hasN?(sq.type==='gain'?'+':sq.type==='lose'?'−':'')+sq.n:''}:{icon:'',label:''};
 }
+// Kareye dokununca alttaki mesajda çıkan açıklama
+function cellText(sq,g){
+  switch(sq.type){
+    case 'start': return '🚩 Başlangıç';
+    case 'finish': return '🏁 Bitiş';
+    case 'q': { const c=g.categories[sq.cat]||g.categories[0]; return c.icon+' '+c.name+' sorusu cevaplarsın.' }
+    case 'chance': return '🎁 Şans kartı çekersin.';
+    case 'empty': return 'Boş kare: hiçbir şey olmaz.';
+  }
+  const E=EFFECTS[sq.type]; return E?E.icon+' '+E.name+': '+E.you(sq.n):'';
+}
+// Kare genişliği küçükse tahtayı sade (compact) gösterir; ekran dönünce de yeniden bakar.
+const CELL_MIN=62;
+function fitBoard(b){ const cols=+b.dataset.cols||7; b.classList.toggle('compact',b.clientWidth>0&&b.clientWidth/cols<CELL_MIN) }
 function renderBoard(b,g,opts){
   opts=opts||{};
   const S=SHAPES[g.shape];
   b.innerHTML='';
   b.style.setProperty('--cols',S.cols); b.style.setProperty('--rows',S.rows); b.style.setProperty('--ar',S.cols+' / '+S.rows);
   b.classList.toggle('free',!S.loop);
+  b.dataset.cols=S.cols;
+  if(!b._ro&&window.ResizeObserver){ b._ro=new ResizeObserver(()=>fitBoard(b)); b._ro.observe(b) }
+  b.classList.toggle('tapinfo',!!opts.tapInfo);
   g.squares.forEach((sq,i)=>{
     const [r,c]=S.path[i], info=cellInfo(sq,g);
     const d=el(opts.onCell?'button':'div','cell'+(info.big?' big':''));
@@ -876,12 +904,15 @@ function renderBoard(b,g,opts){
     if(!info.big){ const band=el('div','band'); if(info.color) band.style.background=info.color; d.appendChild(band) }
     d.appendChild(el('div','ic',info.icon));
     d.appendChild(el('div','lb',info.label));
+    if(info.badge) d.appendChild(el('div','nb',info.badge));
     if(opts.numbers||!S.loop) d.appendChild(el('div','num',String(i+1)));
     d.appendChild(el('div','pawns'));
+    if(opts.tapInfo&&!opts.onCell) d.onclick=()=>toast('Kare '+(i+1)+': '+cellText(sq,g));
     if(opts.onCell){ d.type='button'; d.title='Kare '+(i+1); d.setAttribute('aria-label','Kare '+(i+1)+': '+(info.label||'boş')); d.onclick=()=>opts.onCell(i) }
     b.appendChild(d);
   });
   if(opts.center && S.loop){ opts.center.style.gridArea=S.center; b.appendChild(opts.center) }
+  fitBoard(b);
 }
 
 /* ---------- Modal ---------- */
@@ -1540,7 +1571,7 @@ function renderReview(){
 
   const p4=panel('🗺️ Tahta'), b=el('div','board rvboard');
   const center=el('div','center'); center.appendChild(el('div','chint',g.emoji+' '+gTitle(g)));
-  p4.appendChild(b); renderBoard(b,g,{numbers:true,center});
+  p4.appendChild(b); renderBoard(b,g,{numbers:true,center,tapInfo:true});
   box.appendChild(p4);
 
   const p5=panel('🎁 Şans kartları ('+g.cards.length+')');
@@ -1588,7 +1619,7 @@ function buildGameBoard(){
   b.style.setProperty('--w',w); ctrl.style.setProperty('--w',w);
   if(S.loop){ ctrl.classList.remove('topbar') }
   else { ctrl.classList.add('topbar'); ctrl.style.gridArea=''; b.parentNode.insertBefore(ctrl,b) }
-  renderBoard(b,G.g,{center:S.loop?ctrl:null,ids:true});
+  renderBoard(b,G.g,{center:S.loop?ctrl:null,ids:true,tapInfo:true});
   renderLegend();
 }
 function renderLegend(){
