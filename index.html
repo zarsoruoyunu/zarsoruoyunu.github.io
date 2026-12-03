@@ -312,6 +312,7 @@
       <h3>Kareler</h3>
       <div class="legend" id="legend"></div>
     </div>
+    <button class="btn light" id="rulesBtn" type="button">📜 Kurallar</button>
     <button class="btn light" id="endGame" type="button">🏁 Oyunu bitir</button>
   </aside>
 </section>
@@ -649,7 +650,7 @@ function exportGame(g){
   flush();
   const i=PRISTINE.indexOf(DATA_OPEN), j=PRISTINE.indexOf(DATA_CLOSE,i);
   if(i<0||j<0){ alertBox('İndirilemedi','Bu dosya bozulmuş olabilir. Orijinal oyun dosyasını yeniden açıp deneyin.'); return }
-  const json=JSON.stringify(g).replace(/</g,'\\u003c');
+  const json=JSON.stringify(normalizeGame(clone(g))).replace(/</g,'\\u003c');   // boş alanlar düzeltilmiş hâli
   const safeTitle=gTitle(g).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   const html=(PRISTINE.slice(0,i+DATA_OPEN.length)+json+PRISTINE.slice(j)).replace(/<title>[\s\S]*?<\/title>/,'<title>'+safeTitle+'</title>');
   const blob=new Blob([html],{type:'text/html;charset=utf-8'});
@@ -901,7 +902,13 @@ function renderWorkshop(){
   nav.appendChild(idx<WS_TABS.length-1?btn('Sonraki: '+WS_TABS[idx+1][1]+' →','btn',()=>{WS_TAB=WS_TABS[idx+1][0];renderWorkshop();window.scrollTo(0,0)}):btn('✔ Bitti, ana ekrana dön','btn green',leaveWorkshop));
   body.appendChild(nav);
 }
-function leaveWorkshop(){ flush(); WS_SNAP=null; WS_NEW=false; show('home'); renderHome() }
+function leaveWorkshop(){
+  // Adı boş bırakılan kategoriler oyunda boş görünmesin.
+  let fixed=false;
+  CUR.categories.forEach((c,i)=>{ if(!c.name.trim()){ c.name='Kategori '+(i+1); fixed=true } });
+  if(fixed && CUR.id!=='ornek') persist();
+  flush(); WS_SNAP=null; WS_NEW=false; show('home'); renderHome();
+}
 function cancelWorkshop(){
   if(WS_NEW){
     confirmBox('Oyunu oluşturmaktan vazgeçiyor musun?','“'+gTitle(CUR)+'” silinecek ve ana ekrana dönülecek.','Evet, sil',()=>{
@@ -1266,7 +1273,9 @@ function playModal(g){
 }
 async function shareGalleryLink(it){
   const url=galleryUrl(it.slug);
-  if(navigator.share){ try{ await navigator.share({title:it.title,url}); return }catch(e){ if(e&&e.name==='AbortError') return } }
+  // Telefonda paylaş menüsü; bilgisayarda doğrudan kopyala.
+  const touchDevice=window.matchMedia&&matchMedia('(pointer:coarse)').matches;
+  if(touchDevice&&navigator.share){ try{ await navigator.share({title:it.title,url}); return }catch(e){ if(e&&e.name==='AbortError') return } }
   try{ await navigator.clipboard.writeText(url); toast('🔗 Link kopyalandı: '+url,4000) }
   catch(e){ alertBox('Oyunun linki',url) }
 }
@@ -1277,7 +1286,7 @@ async function shareGalleryLink(it){
 let G=null;
 function startGame(game){
   game=game||CUR; flush();
-  const g=clone(game);
+  const g=normalizeGame(clone(game));   // boş kategori adı vb. oyunda düzgün görünsün
   const lists=g.categories.map(c=>c.questions.filter(qValid).map(q=>({q:q.q.trim(),a:q.a.trim(),wrong:q.wrong.map(w=>(w||'').trim()).filter(Boolean)})));
   if(lists.every(l=>!l.length)){ alertBox('Hiç soru yok','Bu oyunda henüz tamamlanmış soru yok. “Düzenle” düğmesiyle Oyun Atölyesi’ne girip soru ekleyin.'); return }
   G={
@@ -1291,7 +1300,8 @@ function startGame(game){
 }
 function buildGameBoard(){
   const b=$('board'), ctrl=$('ctrl'), S=G.S;
-  const w='min(94vw, calc('+(S.loop?80:64)+'dvh * '+S.cols+' / '+S.rows+'), 680px)';
+  const vh=CSS.supports('height','1dvh')?'dvh':'vh';   // eski tarayıcılarda dvh yok
+  const w='min(94vw, calc('+(S.loop?80:64)+vh+' * '+S.cols+' / '+S.rows+'), 680px)';
   b.style.setProperty('--w',w); ctrl.style.setProperty('--w',w);
   if(S.loop){ ctrl.classList.remove('topbar') }
   else { ctrl.classList.add('topbar'); ctrl.style.gridArea=''; b.parentNode.insertBefore(ctrl,b) }
@@ -1516,7 +1526,8 @@ function showRanking(winner){
   const body=el('div','mbody');
   const sorted=G.players.slice().sort((a,b)=>b.tokens-a.tokens);
   if(winner) sorted.splice(sorted.indexOf(winner),1), sorted.unshift(winner);
-  body.appendChild(el('div','ctext',winner?winner.name+' kazandı! 🎉':sorted[0].name+' önde bitirdi! 🎉'));
+  const tie=!winner && sorted.length>1 && sorted[0].tokens===sorted[1].tokens;
+  body.appendChild(el('div','ctext',winner?winner.name+' kazandı! 🎉':tie?'Berabere bitti! 🤝':sorted[0].name+' önde bitirdi! 🎉'));
   const rk=el('div','rank'); const medals=['🥇','🥈','🥉'];
   sorted.forEach((p,i)=>{ const r=el('div'); const d=el('span','dot'); d.style.background=p.color; r.append(el('span','m',medals[i]||(i+1)+'.'),d,el('span','n',p.name),el('span',null,'💰 '+p.tokens)); rk.appendChild(r) });
   body.appendChild(rk);
@@ -1527,8 +1538,17 @@ function showRanking(winner){
 
 $('rollBtn').onclick=rollTurn;
 $('endGame').onclick=()=>{ if(G&&!G.busy&&!G.over) showRanking(null) };
+$('rulesBtn').onclick=()=>{
+  if(!G||G.busy) return;
+  const m=openModal(), body=el('div','mbody'), ul=el('ul','rules'); fillRules(ul,G.g);
+  body.appendChild(ul);
+  const f=el('div','mfoot'); f.appendChild(btn('Tamam','btn',closeModal)); body.appendChild(f);
+  m.append(modalHead('📜 '+gTitle(G.g)+' · Kurallar','#7c3aed',true),body);
+};
 document.addEventListener('keydown',e=>{
   if(!$('overlay').classList.contains('hidden')){
+    // Esc: kapatma düğmesi olan pencereleri kapatır (soru ve şans kartı pencereleri kapanmaz).
+    if(e.key==='Escape'){ const x=document.querySelector('#modal .mhead .x'); if(x) x.click(); return }
     if(G&&G.keys&&!e.ctrlKey&&!e.metaKey&&!e.altKey) G.keys(e.key);
     return;
   }
