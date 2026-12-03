@@ -178,7 +178,7 @@
   .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
   .chip{display:flex;align-items:center;gap:6px;border:3px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-weight:900;min-height:46px;font-size:15px;max-width:100%}
   .chip.on{border-color:var(--ink);background:#fffdf8}
-  .chip .cdot{width:14px;height:14px;border-radius:50%;flex:none}
+  .cdot{display:inline-block;width:14px;height:14px;border-radius:50%;flex:none}
   .chip .cc{font-size:12px;color:var(--muted)}
   .qcard{border:2px solid var(--line);border-left:8px solid var(--qc,#999);border-radius:14px;padding:12px;margin-bottom:10px;background:#fff}
   .qtop{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
@@ -213,6 +213,34 @@
   .rulebox{margin-top:14px;border:2px solid var(--line);border-radius:12px;padding:8px 12px}
   .rulebox summary{font-weight:900;cursor:pointer;min-height:32px;display:flex;align-items:center}
   .rulebox .rules{margin-top:6px;font-size:15px}
+
+  /* ---------- İnceleme ---------- */
+  .rvmeta{display:grid;gap:6px;font-size:15px;line-height:1.4}
+  .rvmeta b{font-weight:900}
+  .rvcat h2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .rvq{margin:0;padding-left:26px;display:grid;gap:14px}
+  .rvq li{line-height:1.4}
+  .rvq li::marker{font-weight:900;color:var(--muted)}
+  .rvqt{font-weight:800;font-size:16px;margin-bottom:6px;overflow-wrap:anywhere}
+  .rvans{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .rvok,.rvno{border-radius:8px;padding:3px 9px;font-size:14px;overflow-wrap:anywhere}
+  .rvok{background:#dcfce7;color:#166534;border:2px solid #86efac;font-weight:900}
+  .rvno{background:#f9fafb;color:#4b5563;border:2px solid #e5e7eb;font-weight:700}
+  .rvboard{width:min(100%,520px);margin:0 auto}
+  .rvcard{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+  .rvcard:first-of-type{border-top:none;padding-top:0}
+  .rvcard .rvci{font-size:28px;line-height:1}
+  .printonly{display:none}
+  @media print{
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    body{background:#fff}
+    #home,#workshop,#game,.overlay,.toast,.noprint{display:none!important}
+    #review{display:block!important;max-width:none;padding:0}
+    .printonly{display:block;margin:0 0 12px;font-size:24px}
+    .panel{border:1px solid #ccc;border-radius:10px;padding:10px 12px;margin-bottom:10px}
+    .rvq li,.rvcard,.checklist li{break-inside:avoid}
+    .rvboard{width:11cm}
+  }
 </style>
 </head>
 <body>
@@ -233,6 +261,7 @@
       <div class="gt"><b id="curTitle"></b><span class="muted" id="curStats"></span></div>
       <div class="row" style="gap:8px">
         <button class="btn light" id="libBtn" type="button">📚 Oyunlarım</button>
+        <button class="btn light" id="reviewBtn" type="button">👁 İncele</button>
         <button class="btn" id="editBtn" type="button">🛠️ Düzenle</button>
       </div>
     </div>
@@ -289,6 +318,17 @@
   </div>
   <div class="tabs" id="wsTabs"></div>
   <div id="wsBody"></div>
+</section>
+
+<!-- ================= İNCELEME (öğretmen için) ================= -->
+<section id="review" class="page hidden">
+  <div class="wshead noprint">
+    <h1 id="rvTitle">👁 İnceleme</h1>
+    <button class="btn light" id="rvPrint" type="button">🖨️ Yazdır</button>
+    <button class="btn light" id="rvPlay" type="button">▶ Oyna</button>
+    <button class="btn green" id="rvClose" type="button">✔ Kapat</button>
+  </div>
+  <div id="rvBody"></div>
 </section>
 
 <!-- ================= OYUN ================= -->
@@ -683,7 +723,42 @@ $('fileIn').onchange=()=>{
 /* =========================================================
    6) Ekranlar
    ========================================================= */
-function show(page){ ['home','workshop','game'].forEach(p=>$(p).classList.toggle('hidden',p!==page)); window.scrollTo(0,0) }
+const PAGES=['home','workshop','review','game'];
+function show(page){ PAGES.forEach(p=>$(p).classList.toggle('hidden',p!==page)); window.scrollTo(0,0); syncNav() }
+
+/* ---------- Geri tuşu ----------
+   Site tek sayfa olduğu için ekranlar tarayıcı geçmişine kendiliğinden girmez;
+   geri tuşu siteden çıkardı. Ana ekran dışındaki her durumda (Atölye, İnceleme,
+   oyun ya da açık bir pencere) geçmişe bir kayıt eklenir. Geri tuşu bu kaydı
+   tüketir, site de bir adım geri gider: pencereyi kapatır, ana ekrana döner,
+   oyundaysa önce sorar. */
+const NAV={armed:false, ignore:false};
+const currentPage=()=>PAGES.find(p=>p!=='home'&&!$(p).classList.contains('hidden'))||'home';
+const modalIsOpen=()=>!$('overlay').classList.contains('hidden');
+function syncNav(){
+  const need=currentPage()!=='home'||modalIsOpen();
+  try{
+    if(need&&!NAV.armed){ history.pushState({zarSoru:1},''); NAV.armed=true }
+    else if(!need&&NAV.armed){ NAV.armed=false; NAV.ignore=true; history.back() }
+  }catch(e){}
+}
+window.addEventListener('popstate',()=>{
+  if(NAV.ignore){ NAV.ignore=false; return }
+  NAV.armed=false;
+  goBack();
+  syncNav();
+});
+function goBack(){
+  if(modalIsOpen()){ const m=$('modal'); if(m.onback) m.onback(); return }
+  const page=currentPage();
+  if(page==='workshop') leaveWorkshop();
+  else if(page==='review') closeReview();
+  else if(page==='game'){
+    if(!G||G.over){ G=null; show('home'); renderHome(); return }
+    if(G.busy){ toast('Önce bu hamle bitsin.'); return }
+    confirmBox('Oyundan çıkılsın mı?','Oyun bitecek; jetonlar ve sıralama kaybolacak.','Evet, çık',()=>{ G=null; show('home'); renderHome() },'Hayır, devam et');
+  }
+}
 
 /* ---------- Ortak parçalar ---------- */
 function settingsControls(g,onChange){
@@ -744,20 +819,22 @@ function renderBoard(b,g,opts){
 }
 
 /* ---------- Modal ---------- */
-function openModal(){ const m=$('modal'); m.innerHTML=''; $('overlay').classList.remove('hidden'); m.scrollTop=0; return m }
-function closeModal(){ $('overlay').classList.add('hidden'); $('modal').innerHTML=''; if(G) G.keys=null }
+// m.onback: geri tuşu ya da Esc'e basılınca ne olacağı. Boşsa pencere kapanmaz
+// (soru ve şans kartı pencereleri cevaplanmadan kapanmasın diye).
+function openModal(){ const m=$('modal'); m.innerHTML=''; m.onback=null; $('overlay').classList.remove('hidden'); m.scrollTop=0; syncNav(); return m }
+function closeModal(){ $('overlay').classList.add('hidden'); const m=$('modal'); m.innerHTML=''; m.onback=null; if(G) G.keys=null; syncNav() }
 function modalHead(title,color,closable){
   const h=el('div','mhead'); h.style.background=color||'#7c3aed'; h.appendChild(el('span',null,title));
-  if(closable){ const x=btn('✕','x',closeModal); x.setAttribute('aria-label','Kapat'); h.appendChild(x) }
+  if(closable){ const x=btn('✕','x',closeModal); x.setAttribute('aria-label','Kapat'); h.appendChild(x); $('modal').onback=closeModal }
   return h;
 }
 function alertBox(title,msg){
-  const m=openModal(); const body=el('div','mbody'); body.appendChild(el('p','mtext',msg));
+  const m=openModal(); m.onback=closeModal; const body=el('div','mbody'); body.appendChild(el('p','mtext',msg));
   const foot=el('div','mfoot'); const ok=btn('Tamam','btn',closeModal); foot.appendChild(ok); body.appendChild(foot);
   m.append(modalHead(title,'#7c3aed',false),body); ok.focus();
 }
 function confirmBox(title,msg,okText,onOk,cancelText){
-  const m=openModal(); const body=el('div','mbody'); body.appendChild(el('p','mtext',msg));
+  const m=openModal(); m.onback=closeModal; const body=el('div','mbody'); body.appendChild(el('p','mtext',msg));
   const foot=el('div','mfoot');
   foot.append(btn(cancelText||'Vazgeç','btn light',closeModal), btn(okText,'btn red',()=>{closeModal();onOk()}));
   body.appendChild(foot); m.append(modalHead(title,'#dc2626',false),body);
@@ -813,6 +890,7 @@ function renderPlayers(){
 function readNames(){ document.querySelectorAll('#pnames input').forEach(inp=>{PL.names[+inp.dataset.i]=inp.value.trim()||PLAYER_DEFAULTS[+inp.dataset.i]}) }
 $('pcount').onchange=()=>{ readNames(); PL.count=+$('pcount').value; store.set('players',PL); renderPlayers() };
 $('libBtn').onclick=openLibrary;
+$('reviewBtn').onclick=()=>openReview(CUR,'home');
 $('editBtn').onclick=()=>{ if(CUR.id==='ornek') newGameModal(true); else openWorkshop('info') };
 $('startGame').onclick=()=>{ readNames(); store.set('players',PL); startGame(CUR) };
 
@@ -832,6 +910,7 @@ function openLibrary(){
     gt.append(b,el('span','muted',gameStats(g)));
     const bs=el('div','bs');
     if(g!==CUR) bs.appendChild(btn('Seç','btn small',()=>{selectGame(g.id);closeModal();toast('“'+gTitle(g)+'” seçildi')}));
+    bs.appendChild(btn('👁 İncele','btn light small',()=>{ closeModal(); openReview(g,'home') }));
     bs.appendChild(btn('⧉ Kopyala','btn light small',()=>{
       const c=clone(g); c.id=newId(); delete c.origin; c.title=gTitle(g).slice(0,32)+' (kopya)'; addGame(c); renderHome(); openLibrary(); toast('Kopya oluşturuldu ve seçildi');
     }));
@@ -1146,17 +1225,11 @@ function tabRules(box){
 /* ---- 6. Kaydet ve paylaş ---- */
 function tabShare(box){
   box.appendChild(help('Yaptığın her değişiklik bu tarayıcıda otomatik saklanır. Oyununu başka bir bilgisayara ya da telefona götürmek veya öğretmenine göndermek için dosya olarak indir.'));
-  const cp=panel('✅ Oyunun hazır mı?'); const ul=el('ul','checklist');
-  const item=(ok,text)=>{ const li=el('li'); li.append(el('span',null,ok?'✅':'⚠️'),el('span',null,text)); ul.appendChild(li) };
-  item(!!CUR.title.trim(),CUR.title.trim()?'Oyunun bir adı var: '+CUR.title.trim():'Oyununa bir ad ver (1. adım).');
-  CUR.categories.forEach(c=>{ const n=c.questions.filter(qValid).length; item(n>=3,c.icon+' '+c.name+': '+n+' soru'+(n<3?' (en az 3 soru önerilir)':'')) });
-  const bad=CUR.categories.reduce((s,c)=>s+c.questions.filter(q=>!qValid(q)&&(q.q.trim()||q.a.trim()||q.wrong.some(w=>(w||'').trim()))).length,0);
-  if(bad) item(false,bad+' soru eksik: soru ya da doğru cevap yazılmamış. Bu sorular oyunda çıkmaz.');
-  const hasChance=CUR.squares.some(s=>s.type==='chance');
-  if(hasChance) item(CUR.cards.length>0,CUR.cards.length?CUR.cards.length+' şans kartı var.':'Tahtada şans karesi var ama şans kartı yok (4. adım).');
-  const untitled=CUR.cards.filter(c=>!c.title.trim()).length;
-  if(untitled) item(false,untitled+' şans kartının başlığı yok.');
-  cp.appendChild(ul); box.appendChild(cp);
+  const cp=panel('✅ Oyunun hazır mı?');
+  cp.appendChild(checklistEl(CUR));
+  cp.appendChild(el('p','muted','Bütün sorularını ve cevaplarını tek sayfada görmek için:')).style.margin='12px 0 8px';
+  cp.appendChild(btn('👁 Oyunumu incele','btn light',()=>openReview(CUR,'workshop')));
+  box.appendChild(cp);
 
   const dp=panel('💾 Oyununu dosya olarak kaydet');
   dp.appendChild(el('p','mtext','“Oyunumu indir” düğmesi oyununu tek bir dosya olarak indirir. Bu dosyayı bilgisayarda çift tıklayarak açıp oynayabilir, öğretmenine gönderebilir ya da başka bir cihazda “Dosyadan oyun yükle” ile açabilirsin.'));
@@ -1279,6 +1352,108 @@ async function shareGalleryLink(it){
   try{ await navigator.clipboard.writeText(url); toast('🔗 Link kopyalandı: '+url,4000) }
   catch(e){ alertBox('Oyunun linki',url) }
 }
+
+/* =========================================================
+   8c) İnceleme ekranı (öğretmen için)
+   Oyunu oynamadan bütün soruları, cevapları, tahtayı ve kartları tek
+   sayfada gösterir; eksikleri işaretler; yazdırılabilir.
+   ========================================================= */
+// Oyundaki olası sorunların listesi (Atölye'nin 6. adımında ve İnceleme'de kullanılır).
+function checkItems(g){
+  const L=[], it=(ok,text)=>L.push({ok,text});
+  it(!!g.title.trim(),g.title.trim()?'Oyunun bir adı var: '+g.title.trim():'Oyunun adı yok (Atölye 1. adım).');
+  const onBoard=new Set(g.squares.filter(s=>s.type==='q').map(s=>s.cat));
+  g.categories.forEach((c,i)=>{
+    const n=c.questions.filter(qValid).length, nm=c.name.trim()||('Kategori '+(i+1));
+    it(n>=3,c.icon+' '+nm+': '+n+' soru'+(n<3?' (en az 3 soru önerilir)':''));
+    if(!onBoard.has(i)) it(false,'“'+nm+'” kategorisinin tahtada karesi yok; soruları sadece bonus sorularda çıkar.');
+  });
+  const all=g.categories.flatMap(c=>c.questions);
+  const bad=all.filter(q=>!qValid(q)&&(q.q.trim()||q.a.trim()||q.wrong.some(w=>(w||'').trim()))).length;
+  if(bad) it(false,bad+' soru eksik: soru ya da doğru cevap yazılmamış. Bu sorular oyunda çıkmaz.');
+  const dup=all.filter(q=>{ const a=q.a.trim().toLocaleLowerCase('tr'); return a&&q.wrong.some(w=>(w||'').trim().toLocaleLowerCase('tr')===a) }).length;
+  if(dup) it(false,dup+' soruda yanlış cevaplardan biri doğru cevapla aynı yazılmış.');
+  if(g.squares.some(s=>s.type==='chance')) it(g.cards.length>0,g.cards.length?g.cards.length+' şans kartı var.':'Tahtada şans karesi var ama şans kartı yok (Atölye 4. adım).');
+  const untitled=g.cards.filter(c=>!c.title.trim()).length;
+  if(untitled) it(false,untitled+' şans kartının başlığı yok.');
+  return L;
+}
+function checklistEl(g){
+  const ul=el('ul','checklist');
+  checkItems(g).forEach(({ok,text})=>{ const li=el('li'); li.append(el('span',null,ok?'✅':'⚠️'),el('span',null,text)); ul.appendChild(li) });
+  return ul;
+}
+let RV={game:null,from:'home'};
+function openReview(g,from){ flush(); RV={game:g,from:from||'home'}; show('review'); renderReview() }
+function closeReview(){
+  const from=RV.from; RV={game:null,from:'home'};
+  if(from==='workshop'){ show('workshop'); renderWorkshop() } else { show('home'); renderHome() }
+}
+function renderReview(){
+  const raw=RV.game; if(!raw) return;
+  const g=normalizeGame(clone(raw));   // görüntü için; boş kategori adları vb. düzeltilmiş
+  // checkItems eksik soruları da görmeli: normalize soruları silmez, sadece boş yanlış cevapları atar.
+  $('rvTitle').textContent='👁 '+g.emoji+' '+gTitle(g);
+  const box=$('rvBody'); box.innerHTML='';
+  box.appendChild(el('h1','printonly',g.emoji+' '+gTitle(g)));
+  box.appendChild(el('div','help noprint','Bu sayfada oyunun bütün soruları ve cevapları var. Oyunu oynamadan kontrol etmek için kullanın. Doğru cevaplar yeşil, yanlış cevaplar gri gösterilir.'));
+
+  const p1=panel('📋 Özet'), meta=el('div','rvmeta');
+  const row=(k,v)=>{ if(!v) return; const d=el('div'); d.append(el('b',null,k+': '),document.createTextNode(v)); meta.appendChild(d) };
+  row('Oyunun adı',gTitle(g)); row('Açıklama',g.subtitle); row('Hazırlayanlar',g.authors);
+  row('Tahta',SHAPES[g.shape].name+' ('+g.squares.length+' kare)');
+  row('Kazanmak için',g.settings.target+' jeton');
+  row('Doğru cevap ödülü',g.settings.reward+' jeton');
+  row('Soru süresi',g.settings.timer?g.settings.timer+' saniye':'Süre yok');
+  row('İçerik',gameStats(g));
+  p1.appendChild(meta); box.appendChild(p1);
+
+  const p2=panel('✅ Kontrol listesi'); p2.appendChild(checklistEl(raw)); box.appendChild(p2);
+
+  g.categories.forEach(c=>{
+    const valid=c.questions.filter(qValid).length;
+    const p=panel(); p.classList.add('rvcat'); p.style.borderColor=c.color;
+    const h=el('h2'), dot=el('span','cdot'); dot.style.background=c.color;
+    h.append(dot,document.createTextNode(c.icon+' '+c.name),el('span','muted','· '+valid+' soru'));
+    p.appendChild(h);
+    if(!c.questions.length){ p.appendChild(el('p','muted','Bu kategoride soru yok.')); box.appendChild(p); return }
+    const ol=el('ol','rvq');
+    c.questions.forEach(q=>{
+      const li=el('li'), ok=qValid(q);
+      li.appendChild(el('div','rvqt',q.q.trim()||'(soru yazılmamış)'));
+      const ans=el('div','rvans');
+      ans.appendChild(el('span','rvok','✅ '+(q.a.trim()||'(doğru cevap yazılmamış)')));
+      q.wrong.forEach(w=>ans.appendChild(el('span','rvno','❌ '+w)));
+      if(ok&&!q.wrong.length) ans.appendChild(el('span','tag y','Açık uçlu'));
+      if(!ok) ans.appendChild(el('span','tag r','⚠️ Eksik: oyunda çıkmaz'));
+      const a=q.a.trim().toLocaleLowerCase('tr');
+      if(a&&q.wrong.some(w=>w.trim().toLocaleLowerCase('tr')===a)) ans.appendChild(el('span','tag r','⚠️ Yanlış cevap doğru cevapla aynı'));
+      li.appendChild(ans); ol.appendChild(li);
+    });
+    p.appendChild(ol); box.appendChild(p);
+  });
+
+  const p4=panel('🗺️ Tahta'), b=el('div','board rvboard');
+  const center=el('div','center'); center.appendChild(el('div','chint',g.emoji+' '+gTitle(g)));
+  p4.appendChild(b); renderBoard(b,g,{numbers:true,center});
+  box.appendChild(p4);
+
+  const p5=panel('🎁 Şans kartları ('+g.cards.length+')');
+  if(!g.cards.length) p5.appendChild(el('p','muted','Şans kartı yok.'));
+  g.cards.forEach(c=>{
+    const E=EFFECTS[c.effect], d=el('div','rvcard'), t=el('div');
+    t.append(el('b',null,c.title.trim()||'(başlıksız kart)'));
+    if(c.text.trim()) t.append(el('div','muted',c.text));
+    t.append(el('div',null,E.icon+' '+E.you(c.n)));
+    d.append(el('span','rvci',c.icon),t); p5.appendChild(d);
+  });
+  box.appendChild(p5);
+
+  const p6=panel('📜 Kurallar'), ul=el('ul','rules'); fillRules(ul,g); p6.appendChild(ul); box.appendChild(p6);
+}
+$('rvClose').onclick=closeReview;
+$('rvPrint').onclick=()=>window.print();
+$('rvPlay').onclick=()=>{ if(RV.game) playModal(normalizeGame(clone(RV.game))) };
 
 /* =========================================================
    9) Oyun
@@ -1532,8 +1707,10 @@ function showRanking(winner){
   sorted.forEach((p,i)=>{ const r=el('div'); const d=el('span','dot'); d.style.background=p.color; r.append(el('span','m',medals[i]||(i+1)+'.'),d,el('span','n',p.name),el('span',null,'💰 '+p.tokens)); rk.appendChild(r) });
   body.appendChild(rk);
   const foot=el('div','mfoot');
-  foot.append(btn('Aynı oyuncularla tekrar','btn light',()=>{const src=G.src;closeModal();startGame(src)}), btn('Ana menü','btn',()=>{closeModal();G=null;show('home');renderHome()}));
+  const toMenu=()=>{closeModal();G=null;show('home');renderHome()};
+  foot.append(btn('Aynı oyuncularla tekrar','btn light',()=>{const src=G.src;closeModal();startGame(src)}), btn('Ana menü','btn',toMenu));
   body.appendChild(foot); m.append(head,body);
+  m.onback=toMenu;   // oyun bittiyse geri tuşu ana menüye döner
 }
 
 $('rollBtn').onclick=rollTurn;
@@ -1547,8 +1724,8 @@ $('rulesBtn').onclick=()=>{
 };
 document.addEventListener('keydown',e=>{
   if(!$('overlay').classList.contains('hidden')){
-    // Esc: kapatma düğmesi olan pencereleri kapatır (soru ve şans kartı pencereleri kapanmaz).
-    if(e.key==='Escape'){ const x=document.querySelector('#modal .mhead .x'); if(x) x.click(); return }
+    // Esc = geri tuşu: kapatılabilen pencereleri kapatır (soru ve şans kartı pencereleri kapanmaz).
+    if(e.key==='Escape'){ const m=$('modal'); if(m.onback) m.onback(); return }
     if(G&&G.keys&&!e.ctrlKey&&!e.metaKey&&!e.altKey) G.keys(e.key);
     return;
   }
