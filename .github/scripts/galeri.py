@@ -8,6 +8,7 @@ ve galerinin listesini oyunlar/liste.json içine koyar.
 import json
 import re
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -24,6 +25,19 @@ TR = str.maketrans("çğıİöşüÇĞÖŞÜâîûÂÎÛ", "cgiiosucgosuaiuaiu")
 def slugify(text):
     s = re.sub(r"[^a-z0-9]+", "-", text.translate(TR).lower()).strip("-")
     return s[:50].strip("-") or "oyun"
+
+
+def added_at(path):
+    """Dosyanın siteye en son yüklendiği an (git kaydından); yoksa dosya tarihi."""
+    try:
+        out = subprocess.run(
+            ["git", "log", "-1", "--format=%ct", "--", str(path.relative_to(ROOT))],
+            cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+        if out:
+            return int(out)
+    except Exception:
+        pass
+    return int(path.stat().st_mtime)
 
 
 def read_game(path):
@@ -76,10 +90,13 @@ def main():
             "subtitle": g.get("subtitle") or "",
             "authors": g.get("authors") or "",
             "questions": questions,
+            "added": added_at(p),
         })
         print(f"+ oyunlar/{p.name} -> {slug} ({title}, {questions} soru)")
 
+    # En yeni yüklenen (ya da güncellenen) oyun en üstte.
     games.sort(key=lambda x: x["title"].translate(TR).lower())
+    games.sort(key=lambda x: x["added"], reverse=True)
     (OUT / "oyunlar" / "liste.json").write_text(
         json.dumps({"games": games}, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"Galeride {len(games)} oyun var.")

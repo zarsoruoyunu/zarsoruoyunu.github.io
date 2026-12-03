@@ -24,6 +24,8 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # oyunların yüklenme tarihi için tüm geçmiş gerekli
       - name: Galeri listesini üret
         run: python3 .github/scripts/galeri.py
       - uses: actions/configure-pages@v5

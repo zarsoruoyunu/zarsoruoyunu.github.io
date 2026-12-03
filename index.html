@@ -239,9 +239,13 @@
   </div>
 
   <div class="panel hidden" id="galleryPanel">
-    <h2>🏫 Sınıfın oyunları</h2>
+    <h2 id="galleryTitle">🏫 Sınıfın oyunları</h2>
     <p class="muted" style="margin:-4px 0 12px">Öğretmenin onayladığı oyunlar. “Oyna”ya bas, oyuncuları yaz; oyun hazırlandığı gibi başlar.</p>
+    <div id="gallerySearch" class="hidden" style="margin-bottom:10px">
+      <input type="search" id="galleryQ" placeholder="🔍 Oyun ya da hazırlayan ara" aria-label="Galeride ara" autocomplete="off">
+    </div>
     <div class="lib" id="galleryList"></div>
+    <button class="btn light hidden" id="galleryMore" type="button" style="margin-top:12px;width:100%"></button>
   </div>
 
   <div class="panel">
@@ -1181,19 +1185,43 @@ async function loadGallery(){
   renderGallery(); return GALLERY;
 }
 const galleryUrl=slug=>location.origin+location.pathname+'?oyun='+encodeURIComponent(slug);
+// Liste uzamasın diye: ilk 5 oyun görünür, gerisi "Tümünü göster" ile açılır.
+// 6'dan fazla oyun varsa arama kutusu çıkar (ad ya da hazırlayanlar).
+const GAL_SHOW=5, GAL_SEARCH_FROM=7, NEW_DAYS=7;
+let GAL_OPEN=false, GAL_Q='';
+const fold=s=>String(s||'').toLocaleLowerCase('tr').replace(/[çğıöşüâîû]/g,m=>({ç:'c',ğ:'g',ı:'i',ö:'o',ş:'s',ü:'u',â:'a',î:'i',û:'u'}[m]));
 function renderGallery(){
   const p=$('galleryPanel'); if(!GALLERY){ p.classList.add('hidden'); return }
   p.classList.remove('hidden');
-  const list=$('galleryList'); list.innerHTML='';
-  if(!GALLERY.length){ list.appendChild(el('p','muted','Henüz galeride oyun yok.')); return }
-  GALLERY.forEach(it=>{
-    const row=el('div','libitem'), gt=el('div','gt');
-    gt.append(el('b',null,it.title||'Adsız Oyun'),el('span','muted',[it.authors?'Hazırlayanlar: '+it.authors:'',(it.questions||0)+' soru'].filter(Boolean).join(' · ')));
+  $('galleryTitle').textContent='🏫 Sınıfın oyunları'+(GALLERY.length?' ('+GALLERY.length+')':'');
+  $('gallerySearch').classList.toggle('hidden',GALLERY.length<GAL_SEARCH_FROM);
+  renderGalleryList();
+}
+function renderGalleryList(){
+  const list=$('galleryList'), more=$('galleryMore'); list.innerHTML='';
+  if(!GALLERY.length){ list.appendChild(el('p','muted','Henüz galeride oyun yok.')); more.classList.add('hidden'); return }
+  const q=fold(GAL_Q.trim());
+  const found=q?GALLERY.filter(it=>fold(it.title+' '+(it.authors||'')).includes(q)):GALLERY;
+  if(!found.length) list.appendChild(el('p','muted','“'+GAL_Q.trim()+'” ile eşleşen oyun yok.'));
+  const shown=(q||GAL_OPEN)?found:found.slice(0,GAL_SHOW);
+  const now=Date.now()/1000;
+  shown.forEach(it=>{
+    const row=el('div','libitem'), gt=el('div','gt'), b=el('b',null,(it.title||'Adsız Oyun')+' ');
+    if(it.added && now-it.added<NEW_DAYS*86400) b.appendChild(el('span','tag g','yeni'));
+    gt.append(b,el('span','muted',[it.authors?'Hazırlayanlar: '+it.authors:'',(it.questions||0)+' soru'].filter(Boolean).join(' · ')));
     const bs=el('div','bs');
     bs.append(btn('▶ Oyna','btn small',()=>openGalleryGame(it.slug)),btn('🔗 Link','btn light small',()=>shareGalleryLink(it)));
     row.append(el('div','gi',it.emoji||'🎲'),gt,bs); list.appendChild(row);
   });
+  const hasMore=!q && found.length>GAL_SHOW;
+  more.classList.toggle('hidden',!hasMore);
+  more.textContent=GAL_OPEN?'▲ Daha az göster':'▼ Tümünü göster ('+found.length+')';
 }
+$('galleryQ').oninput=()=>{ GAL_Q=$('galleryQ').value; renderGalleryList() };
+$('galleryMore').onclick=()=>{
+  GAL_OPEN=!GAL_OPEN; renderGalleryList();
+  if(!GAL_OPEN) $('galleryPanel').scrollIntoView({block:'start',behavior:'smooth'});
+};
 // Galerideki oyun, tasarlandığı gibi oynanır: tahta, kurallar ve ayarlar
 // değiştirilemez, "Oyunlarım" listesine de eklenmez. Sadece oyuncular sorulur.
 async function openGalleryGame(slug){
