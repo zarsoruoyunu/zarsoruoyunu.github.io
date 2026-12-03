@@ -71,7 +71,9 @@ def main():
             print(f"::warning file=oyunlar/{p.name}::İçinde oyun yok, atlandı")
             continue
         title = (g.get("title") or "").strip() or p.stem
-        base = slug = slugify(p.stem)  # dosya adından: link sabit kalır
+        # Link dosya adından gelir. Tarayıcının aynı ada eklediği " (1)" gibi ekler
+        # atılır; böylece yeniden indirilen dosya da aynı linki alır.
+        base = slug = slugify(re.sub(r"\s*\(\d+\)$", "", p.stem))
         k = 2
         while slug in used:
             slug, k = f"{base}-{k}", k + 1
