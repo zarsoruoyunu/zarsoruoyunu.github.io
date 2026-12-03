@@ -156,6 +156,13 @@
   .libitem .gt{flex:1 1 160px;min-width:0}
   .libitem .gt b{display:block;font-size:17px;overflow-wrap:anywhere}
   .libitem .bs{display:flex;gap:6px;flex-wrap:wrap}
+  /* Telefonda düğmeler kendi satırında, tek sıra: ⋯ alta kaymaz */
+  @media (max-width:560px){
+    .libitem .bs{flex:1 1 100%;min-width:0;flex-wrap:nowrap;gap:5px}
+    .libitem .bs .btn{flex:1 1 auto;min-width:0;padding:6px 5px;gap:4px;font-size:13.5px;white-space:nowrap}
+    .libitem .bs .btn.more{flex:0 0 42px}
+  }
+  @media (max-width:360px){ .libitem .bs .ic{display:none} }   /* çok dar telefonda simgeler gizlenir, yazılar sığar */
 
   /* ---------- Workshop ---------- */
   .wshead{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -566,6 +573,8 @@ const newId = ()=>'g'+Date.now().toString(36)+Math.random().toString(36).slice(2
 const gTitle = g=>(g.title||'').trim()||'Adsız Oyun';
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 function btn(text,cls,onclick){const b=el('button',cls,text);b.type='button';if(onclick)b.onclick=onclick;return b}
+// Simgesi dar ekranda gizlenebilen düğme
+function icBtn(ic,text,cls,onclick){const b=btn(null,cls,onclick);b.append(el('span','ic',ic),text);return b}
 function panel(title){const p=el('div','panel');if(title)p.appendChild(el('h2',null,title));return p}
 function help(text){return el('div','help',text)}
 function field(label,control,cls){const w=el(control.tagName==='INPUT'||control.tagName==='SELECT'||control.tagName==='TEXTAREA'?'label':'div','f'+(cls?' '+cls:''));w.append(el('span',null,label),control);return w}
@@ -939,9 +948,9 @@ function myGameItem(g){
   const st=dlState(g); if(st) gt.append(el('span','tag '+st.cls,st.text));
   const bs=el('div','bs');
   bs.append(
-    btn('▶ Oyna','btn green small',()=>playModal(g)),
-    btn('🛠️ Düzenle','btn small',()=>{ selectForPlay(g); openWorkshop('info') }),
-    btn('👁 İncele','btn light small',()=>openReview(g,'home')));
+    icBtn('▶','Oyna','btn green small',()=>playModal(g)),
+    icBtn('🛠️','Düzenle','btn small',()=>{ selectForPlay(g); openWorkshop('info') }),
+    icBtn('👁','İncele','btn light small',()=>openReview(g,'home')));
   const moreRow=el('div','more-row hidden');
   moreRow.append(
     btn('⬇️ Dosya olarak indir','btn light small',()=>{ exportGame(g); renderMyGames() }),
@@ -952,7 +961,7 @@ function myGameItem(g){
     btn('🗑️ Sil','btn light small',()=>confirmBox('Oyun silinsin mi?','“'+gTitle(g)+'” bu cihazdan silinecek. Bu geri alınamaz. Saklamak istiyorsan önce “Dosya olarak indir”e bas.','Sil',()=>{
       LIB=LIB.filter(x=>x!==g); if(CUR===g) CUR=EXAMPLE; persist(); renderMyGames(); toast('Oyun silindi');
     })));
-  const mb=btn('⋯','btn light small',()=>{ moreRow.classList.toggle('hidden'); mb.setAttribute('aria-expanded',String(!moreRow.classList.contains('hidden'))) });
+  const mb=btn('⋯','btn light small more',()=>{ moreRow.classList.toggle('hidden'); mb.setAttribute('aria-expanded',String(!moreRow.classList.contains('hidden'))) });
   mb.title='Diğer işlemler: indir, kopyala, sil'; mb.setAttribute('aria-label','Diğer işlemler'); mb.setAttribute('aria-expanded','false');
   bs.append(mb);
   it.append(el('div','gi',g.emoji),gt,bs,moreRow);
