@@ -160,7 +160,8 @@
   /* ---------- Workshop ---------- */
   .wshead{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
   .wshead h1{font-size:clamp(19px,4.6vw,28px);flex:1 1 200px;min-width:0;overflow-wrap:anywhere}
-  .saved{font-size:13px;font-weight:800;color:var(--good);transition:opacity .4s}
+  .saved{font-size:13px;font-weight:800;color:var(--muted)}
+  .saved.just{color:var(--good)}
   .tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;margin-bottom:6px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
   .tab{flex:none;border:2px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-weight:900;font-size:15px;min-height:44px;white-space:nowrap}
   .tab .n{display:inline-flex;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.08);align-items:center;justify-content:center;font-size:12px;margin-right:6px}
@@ -231,8 +232,13 @@
   .rvcard:first-of-type{border-top:none;padding-top:0}
   .rvcard .rvci{font-size:28px;line-height:1}
   .printonly{display:none}
+  .notesbox{min-height:7cm;border-top:1px dashed #bbb}
+  :focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  }
   #review .wshead .btn{min-height:40px;padding:8px 12px;font-size:15px}
-  @media (max-width:640px){ #review .wshead{position:static} }
+  @media (max-width:640px){ .wshead{position:static} }   /* telefonda başlık sayfayla birlikte kayar, ekranı kaplamaz */
   @media print{
     *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
     body{background:#fff}
@@ -260,7 +266,7 @@
     <h2>🎮 Oynanacak oyun</h2>
     <div class="curgame">
       <div class="gi" id="curEmo"></div>
-      <div class="gt"><b id="curTitle"></b><span class="muted" id="curStats"></span></div>
+      <div class="gt"><b id="curTitle"></b><span class="muted" id="curStats"></span><br><span class="tag hidden" id="curDl"></span></div>
       <div class="row" style="gap:8px">
         <button class="btn light" id="libBtn" type="button">📚 Oyunlarım</button>
         <button class="btn light" id="reviewBtn" type="button">👁 İncele</button>
@@ -314,7 +320,8 @@
 <section id="workshop" class="page hidden">
   <div class="wshead">
     <h1 id="wsTitle">🛠️ Oyun Atölyesi</h1>
-    <span class="saved" id="saved"></span>
+    <span class="saved" id="saved">💾 Bu cihazda kaydediliyor</span>
+    <span class="tag" id="dlState"></span>
     <button class="btn light" id="wsCancel" type="button">✕ Vazgeç</button>
     <button class="btn green" id="wsDone" type="button">✔ Bitti</button>
   </div>
@@ -349,7 +356,7 @@
   </div>
   <aside class="side">
     <div class="score">
-      <h3>💰 Jetonlar <span id="targetLbl" class="muted" style="font-size:13px"></span></h3>
+      <h3>🛡️ Armalar <span id="targetLbl" class="muted" style="font-size:13px"></span></h3>
       <div id="scoreList"></div>
     </div>
     <div class="score">
@@ -366,7 +373,7 @@
 <input type="file" id="fileIn" accept=".html,.htm,.json,text/html,application/json" class="hidden">
 
 <!-- Bu dosyanın içine kaydedilmiş oyun. "Oyunumu indir" düğmesi burayı doldurur. -->
-<script id="game-data" type="application/json">{"format": 3, "id": "gokyanus5a2", "updatedAt": 1796328509908, "title": "Okyanus Macerası", "emoji": "🌊", "subtitle": "Denizin derinliklerine dal, soruları bil, hazineyi topla!", "authors": "Elif, Kerem, Zeynep", "shape": "spiral", "categories": [{"name": "Deniz Canlıları", "icon": "🐠", "color": "#14b8a6", "questions": [{"q": "Hangisi bir memelidir?", "a": "Yunus", "wrong": ["Köpekbalığı", "Ahtapot", "Denizyıldızı"]}, {"q": "Ahtapotun kaç kolu vardır?", "a": "8", "wrong": ["6", "10", "12"]}, {"q": "Balıklar nasıl nefes alır?", "a": "Solungaçla", "wrong": ["Akciğerle", "Deriyle"]}, {"q": "Denizde yaşayan en büyük hayvan hangisidir?", "a": "Mavi balina", "wrong": ["Köpekbalığı", "Fil balığı", "Ahtapot"]}, {"q": "Mercanlar canlı mıdır?", "a": "Evet", "wrong": ["Hayır"]}, {"q": "Okyanusta yaşayan üç canlı say.", "a": "Örnek: balina, ahtapot, denizanası", "wrong": []}]}, {"name": "Matematik", "icon": "➗", "color": "#3b82f6", "questions": [{"q": "Bir dalgıç 12 metreden 5 metre daha aşağı iniyor. Kaç metrededir?", "a": "17", "wrong": ["7", "15", "60"]}, {"q": "4 balık × 6 akvaryum = ? balık", "a": "24", "wrong": ["10", "20", "28"]}, {"q": "36 inci 4 kişiye eşit paylaştırılırsa her biri kaç inci alır?", "a": "9", "wrong": ["8", "32", "40"]}, {"q": "Hangisi daha büyüktür?", "a": "0,75", "wrong": ["0,5", "0,25", "0,7"]}, {"q": "Bir gemi saatte 20 km gidiyor. 3 saatte kaç km gider?", "a": "60", "wrong": ["23", "80", "17"]}]}, {"name": "Türkiye'nin Denizleri", "icon": "🌊", "color": "#f59e0b", "questions": [{"q": "Türkiye kaç denize kıyısı olan bir ülkedir?", "a": "4", "wrong": ["3", "5", "6"]}, {"q": "En tuzlu denizimiz hangisidir?", "a": "Akdeniz", "wrong": ["Karadeniz", "Marmara Denizi", "Ege Denizi"]}, {"q": "Tamamen Türkiye topraklarında olan deniz hangisidir?", "a": "Marmara Denizi", "wrong": ["Ege Denizi", "Akdeniz", "Karadeniz"]}, {"q": "Çanakkale Boğazı hangi iki denizi bağlar?", "a": "Marmara ve Ege", "wrong": ["Karadeniz ve Marmara", "Ege ve Akdeniz"]}, {"q": "Karadeniz kıyısındaki bir ilimizi söyle.", "a": "Örnek: Trabzon, Samsun, Rize", "wrong": []}]}], "cards": [{"icon": "💎", "title": "İnci buldun!", "text": "Bir istiridyenin içinde parlak bir inci var.", "effect": "gain", "n": 2}, {"icon": "🦈", "title": "Köpekbalığı!", "text": "Hızla kaç, geri yüz!", "effect": "back", "n": 3}, {"icon": "🐬", "title": "Yunus arkadaş", "text": "Bir yunus seni sırtında taşıyor.", "effect": "forward", "n": 2}, {"icon": "🌀", "title": "Girdap", "text": "Su seni olduğun yerde döndürüyor.", "effect": "skip", "n": 1}, {"icon": "🏴‍☠️", "title": "Korsan baskını", "text": "Korsanlar herkesten bir jeton istiyor... ama sana veriyorlar!", "effect": "takeEach", "n": 1}], "extraRules": "Soruyu cevaplamadan önce takım arkadaşlarınla 10 saniye konuşabilirsin.", "settings": {"target": 10, "reward": 1, "timer": 45, "lapBonus": 1}}</script>
+<script id="game-data" type="application/json">{"format": 3, "id": "gokyanus5a2", "updatedAt": 1796328509908, "title": "Okyanus Macerası", "emoji": "🌊", "subtitle": "Denizin derinliklerine dal, soruları bil, hazineyi topla!", "authors": "Elif, Kerem, Zeynep", "shape": "spiral", "categories": [{"name": "Deniz Canlıları", "icon": "🐠", "color": "#14b8a6", "questions": [{"q": "Hangisi bir memelidir?", "a": "Yunus", "wrong": ["Köpekbalığı", "Ahtapot", "Denizyıldızı"]}, {"q": "Ahtapotun kaç kolu vardır?", "a": "8", "wrong": ["6", "10", "12"]}, {"q": "Balıklar nasıl nefes alır?", "a": "Solungaçla", "wrong": ["Akciğerle", "Deriyle"]}, {"q": "Denizde yaşayan en büyük hayvan hangisidir?", "a": "Mavi balina", "wrong": ["Köpekbalığı", "Fil balığı", "Ahtapot"]}, {"q": "Mercanlar canlı mıdır?", "a": "Evet", "wrong": ["Hayır"]}, {"q": "Okyanusta yaşayan üç canlı say.", "a": "Örnek: balina, ahtapot, denizanası", "wrong": []}]}, {"name": "Matematik", "icon": "➗", "color": "#3b82f6", "questions": [{"q": "Bir dalgıç 12 metreden 5 metre daha aşağı iniyor. Kaç metrededir?", "a": "17", "wrong": ["7", "15", "60"]}, {"q": "4 balık × 6 akvaryum = ? balık", "a": "24", "wrong": ["10", "20", "28"]}, {"q": "36 inci 4 kişiye eşit paylaştırılırsa her biri kaç inci alır?", "a": "9", "wrong": ["8", "32", "40"]}, {"q": "Hangisi daha büyüktür?", "a": "0,75", "wrong": ["0,5", "0,25", "0,7"]}, {"q": "Bir gemi saatte 20 km gidiyor. 3 saatte kaç km gider?", "a": "60", "wrong": ["23", "80", "17"]}]}, {"name": "Türkiye'nin Denizleri", "icon": "🌊", "color": "#f59e0b", "questions": [{"q": "Türkiye kaç denize kıyısı olan bir ülkedir?", "a": "4", "wrong": ["3", "5", "6"]}, {"q": "En tuzlu denizimiz hangisidir?", "a": "Akdeniz", "wrong": ["Karadeniz", "Marmara Denizi", "Ege Denizi"]}, {"q": "Tamamen Türkiye topraklarında olan deniz hangisidir?", "a": "Marmara Denizi", "wrong": ["Ege Denizi", "Akdeniz", "Karadeniz"]}, {"q": "Çanakkale Boğazı hangi iki denizi bağlar?", "a": "Marmara ve Ege", "wrong": ["Karadeniz ve Marmara", "Ege ve Akdeniz"]}, {"q": "Karadeniz kıyısındaki bir ilimizi söyle.", "a": "Örnek: Trabzon, Samsun, Rize", "wrong": []}]}], "cards": [{"icon": "💎", "title": "İnci buldun!", "text": "Bir istiridyenin içinde parlak bir inci var.", "effect": "gain", "n": 2}, {"icon": "🦈", "title": "Köpekbalığı!", "text": "Hızla kaç, geri yüz!", "effect": "back", "n": 3}, {"icon": "🐬", "title": "Yunus arkadaş", "text": "Bir yunus seni sırtında taşıyor.", "effect": "forward", "n": 2}, {"icon": "🌀", "title": "Girdap", "text": "Su seni olduğun yerde döndürüyor.", "effect": "skip", "n": 1}, {"icon": "🏴‍☠️", "title": "Korsan baskını", "text": "Korsanlar herkesten bir arma istiyor... ama sana veriyorlar!", "effect": "takeEach", "n": 1}], "extraRules": "Soruyu cevaplamadan önce takım arkadaşlarınla 10 saniye konuşabilirsin.", "settings": {"target": 10, "reward": 1, "timer": 45, "lapBonus": 1}}</script>
 
 <script>
 /* =========================================================
@@ -399,12 +406,12 @@ const DEFAULT_SETTINGS = {target:10, reward:1, timer:30, lapBonus:1};
 // Kareler ve şans kartları aynı etkileri kullanır.
 const EFFECTS = {
   bonusQ:  {icon:'⭐', name:'Bonus soru',        hasN:false, short:()=>'Bonus',
-            you:()=>'Rastgele bir soru gelir; doğru bilirsen 2 kat jeton kazanırsın.', log:()=>'bonus soru cevaplıyor!',
-            rule:'rastgele bir soru gelir, doğru cevap 2 kat jeton kazandırır.'},
-  gain:    {icon:'💰', name:'Jeton kazan',       hasN:true, def:2, short:n=>'+'+n+' jeton',
-            you:n=>n+' jeton kazanırsın.', log:n=>n+' jeton kazandı!', rule:'karede yazan kadar jeton kazanırsın.'},
-  lose:    {icon:'🕳️', name:'Jeton kaybet',      hasN:true, def:1, short:n=>'−'+n+' jeton',
-            you:n=>n+' jeton kaybedersin.', log:n=>n+' jeton kaybetti.', rule:'karede yazan kadar jeton kaybedersin.'},
+            you:()=>'Rastgele bir soru gelir; doğru bilirsen 2 kat arma kazanırsın.', log:()=>'bonus soru cevaplıyor!',
+            rule:'rastgele bir soru gelir, doğru cevap 2 kat arma kazandırır.'},
+  gain:    {icon:'🛡️', name:'Arma kazan',       hasN:true, def:2, short:n=>'+'+n+' arma',
+            you:n=>n+' arma kazanırsın.', log:n=>n+' arma kazandı!', rule:'karede yazan kadar arma kazanırsın.'},
+  lose:    {icon:'🕳️', name:'Arma kaybet',      hasN:true, def:1, short:n=>'−'+n+' arma',
+            you:n=>n+' arma kaybedersin.', log:n=>n+' arma kaybetti.', rule:'karede yazan kadar arma kaybedersin.'},
   forward: {icon:'💨', name:'İleri git',         hasN:true, def:3, short:n=>n+' ileri',
             you:n=>n+' kare ileri gidersin.', log:n=>n+' kare ileri gidiyor!', rule:'karede yazan kadar ileri gidersin.'},
   back:    {icon:'🧭', name:'Geri git',          hasN:true, def:2, short:n=>n+' geri',
@@ -413,12 +420,12 @@ const EFFECTS = {
             you:()=>'Bir sonraki turu beklersin.', log:()=>'mola veriyor, bir sonraki turu bekleyecek.', rule:'bir sonraki turu beklersin.'},
   again:   {icon:'🔁', name:'Tekrar zar at',     hasN:false, short:()=>'Tekrar at',
             you:()=>'Bir kez daha zar atarsın.', log:()=>'bir kez daha zar atacak!', rule:'bir kez daha zar atarsın.'},
-  giveEach:{icon:'🤝', name:'Herkese jeton ver', hasN:true, def:1, short:n=>'Herkese '+n,
-            you:n=>'Diğer her oyuncuya '+n+' jeton verirsin (jetonun yettiği kadar).', log:n=>'herkese '+n+' jeton veriyor.',
-            rule:'diğer oyunculara karede yazan kadar jeton verirsin.'},
-  takeEach:{icon:'🎂', name:'Herkesten jeton al', hasN:true, def:1, short:n=>'Herkesten '+n,
-            you:n=>'Diğer her oyuncudan '+n+' jeton alırsın (jetonu olanlardan).', log:n=>'herkesten '+n+' jeton alıyor!',
-            rule:'diğer oyunculardan karede yazan kadar jeton alırsın.'}
+  giveEach:{icon:'🤝', name:'Herkese arma ver', hasN:true, def:1, short:n=>'Herkese '+n,
+            you:n=>'Diğer her oyuncuya '+n+' arma verirsin (armanın yettiği kadar).', log:n=>'herkese '+n+' arma veriyor.',
+            rule:'diğer oyunculara karede yazan kadar arma verirsin.'},
+  takeEach:{icon:'🎂', name:'Herkesten arma al', hasN:true, def:1, short:n=>'Herkesten '+n,
+            you:n=>'Diğer her oyuncudan '+n+' arma alırsın (arması olanlardan).', log:n=>'herkesten '+n+' arma alıyor!',
+            rule:'diğer oyunculardan karede yazan kadar arma alırsın.'}
 };
 
 /* ---------- Tahta şekilleri: [satır, sütun] kareleri sırayla ---------- */
@@ -501,7 +508,7 @@ Dünyada kaç kıta vardır? | 7 | 5 | 6 | 9`}
 const EXAMPLE_CARDS = [
   {icon:'💰', title:'Hazine buldun!',   text:'Eski bir sandığın içinden altınlar çıktı.', effect:'gain', n:2},
   {icon:'🌞', title:'Harika bir gün!',  text:'Her şey yolunda gidiyor.', effect:'gain', n:1},
-  {icon:'🕳️', title:'Cebin delindi!',   text:'Jetonlarından biri yere düştü.', effect:'lose', n:1},
+  {icon:'🕳️', title:'Cebin delindi!',   text:'Armalarından biri yere düştü.', effect:'lose', n:1},
   {icon:'💨', title:'Rüzgâr arkanda!',  text:'Rüzgâr seni ileri itiyor.', effect:'forward', n:3},
   {icon:'🧭', title:'Yolunu kaybettin!',text:'Pusulan şaşırdı.', effect:'back', n:2},
   {icon:'🧠', title:'Bilgi yarışması!', text:'Şimdi bilgini göster.', effect:'bonusQ', n:1},
@@ -624,7 +631,7 @@ function gameStats(g){
 }
 function makeExample(){
   return normalizeGame({
-    id:'ornek', title:'Zar ve Soru Oyunu', emoji:'🎲', subtitle:'Zarı at, ilerle, soruyu bil, jetonları topla!',
+    id:'ornek', title:'Zar ve Soru Oyunu', emoji:'🎲', subtitle:'Zarı at, ilerle, soruyu bil, armaları topla!',
     shape:'square',
     categories:EXAMPLE_CATS.map(c=>({name:c.name,icon:c.icon,color:c.color,questions:parseLines(c.text)})),
     squares:autoSquares('square',4), cards:EXAMPLE_CARDS, settings:DEFAULT_SETTINGS
@@ -667,9 +674,21 @@ function touch(){
   CUR.updatedAt=Date.now();
   if(CUR.id==='ornek'){ store.set('exampleSettings',CUR.settings); store.set('exampleShape',CUR.shape); return }
   clearTimeout(saveTimer);
-  saveTimer=setTimeout(()=>{ persist(); const s=$('saved'); s.textContent='✓ Kaydedildi'; s.style.opacity=1; clearTimeout(s.t); s.t=setTimeout(()=>s.style.opacity=0,1500) },350);
+  saveTimer=setTimeout(()=>{ persist(); const s=$('saved'); s.textContent='✓ Kaydedildi'; s.classList.add('just'); clearTimeout(s.t); s.t=setTimeout(()=>{ s.textContent='💾 Bu cihazda kaydediliyor'; s.classList.remove('just') },1500); showDlState() },350);
 }
 function flush(){ if(saveTimer) persist() }
+// Son indirmeden sonra değişiklik var mı? (oyun dosyası = asıl yedek)
+const EXP=store.get('exported')||{};
+function dlState(g){
+  if(!g||g.id==='ornek') return null;
+  if(!EXP[g.id]) return {cls:'y',text:'⬇️ Henüz indirilmedi'};
+  if((g.updatedAt||0)>EXP[g.id]) return {cls:'y',text:'⚠️ İndirilmemiş değişiklikler var'};
+  return {cls:'g',text:'✓ Son hâli indirildi'};
+}
+function showDlState(){
+  const st=dlState(CUR);
+  [$('dlState'),$('curDl')].forEach(e=>{ if(!e) return; e.classList.toggle('hidden',!st); if(st){ e.className='tag '+st.cls; e.textContent=st.text } });
+}
 window.addEventListener('pagehide',flush);
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden') flush() });
 
@@ -701,7 +720,8 @@ function exportGame(g){
   const a=el('a'); a.href=URL.createObjectURL(blob); a.download=fileName(gTitle(g))+'.html';
   document.body.appendChild(a); a.click();
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000);
-  toast('⬇️ “'+a.download+'” indiriliyor');
+  EXP[g.id]=g.updatedAt||Date.now(); store.set('exported',EXP); showDlState();
+  toast('⬇️ “'+a.download+'” indiriliyor. Dosya “İndirilenler” klasörüne kaydedilir.',5000);
 }
 function readGameFromText(t){
   const s=String(t).trim();
@@ -718,7 +738,7 @@ $('fileIn').onchange=()=>{
     let g=null; try{ g=readGameFromText(fr.result) }catch(e){ g=null }
     if(!g||typeof g!=='object'){ alertBox('Oyun bulunamadı','Bu dosyada kayıtlı bir oyun yok. “Oyunumu indir” düğmesiyle indirilmiş bir oyun dosyası seçin.'); return }
     g=normalizeGame(g); if(g.id==='ornek') g.id=newId();
-    CUR=mergeIncoming(g); persist(); closeModal(); show('home'); renderHome();
+    CUR=mergeIncoming(g); if(!EXP[CUR.id]){ EXP[CUR.id]=CUR.updatedAt; store.set('exported',EXP) } persist(); closeModal(); show('home'); renderHome();
     toast(CUR!==g?'Bu oyunun bu tarayıcıda daha yeni bir hâli var; o açıldı.':'✓ “'+gTitle(g)+'” yüklendi',4000);
   };
   fr.readAsText(file);
@@ -760,7 +780,7 @@ function goBack(){
   else if(page==='game'){
     if(!G||G.over){ G=null; show('home'); renderHome(); return }
     if(G.busy){ toast('Önce bu hamle bitsin.'); return }
-    confirmBox('Oyundan çıkılsın mı?','Oyun bitecek; jetonlar ve sıralama kaybolacak.','Evet, çık',()=>{ G=null; show('home'); renderHome() },'Hayır, devam et');
+    confirmBox('Oyundan çıkılsın mı?','Oyun bitecek; armalar ve sıralama kaybolacak.','Evet, çık',()=>{ G=null; show('home'); renderHome() },'Hayır, devam et');
   }
 }
 
@@ -769,23 +789,23 @@ function settingsControls(g,onChange){
   const loop=SHAPES[g.shape].loop;
   const wrap=el('div','row');
   const add=(label,key,opts)=>wrap.appendChild(field(label,selectIn(opts,g.settings[key],v=>{g.settings[key]=+v;if(onChange)onChange()})));
-  add('Kazanmak için gereken jeton','target',TARGETS.map(n=>[n,n+' jeton']));
-  add('Doğru cevap ödülü','reward',[[1,'1 jeton'],[2,'2 jeton'],[3,'3 jeton']]);
+  add('Kazanmak için gereken arma','target',TARGETS.map(n=>[n,n+' arma']));
+  add('Doğru cevap ödülü','reward',[[1,'1 arma'],[2,'2 arma'],[3,'3 arma']]);
   add('Soru süresi','timer',TIMERS.map(n=>[n,n?n+' saniye':'Süre yok']));
-  add(loop?'Başlangıçtan geçince':'Bitişe ulaşınca','lapBonus',[[0,'Jeton yok'],[1,'+1 jeton'],[2,'+2 jeton']]);
+  add(loop?'Başlangıçtan geçince':'Bitişe ulaşınca','lapBonus',[[0,'Arma yok'],[1,'+1 arma'],[2,'+2 arma']]);
   return wrap;
 }
 function rulesList(g){
   const S=SHAPES[g.shape], s=g.settings, used=new Set(g.squares.map(x=>x.type)), L=[];
   L.push('Sırası gelen oyuncu zarı atar ve o kadar kare ilerler.');
-  L.push('Renkli bir soru karesine gelen, o kategoriden bir soru cevaplar. Doğru cevap '+s.reward+' jeton kazandırır.');
+  L.push('Renkli bir soru karesine gelen, o kategoriden bir soru cevaplar. Doğru cevap '+s.reward+' arma kazandırır.');
   if(used.has('chance')) L.push('🎁 Şans: sürpriz bir kart çekersin.');
   Object.keys(EFFECTS).forEach(k=>{ if(used.has(k)) L.push(EFFECTS[k].icon+' '+EFFECTS[k].name+': '+EFFECTS[k].rule) });
-  if(S.loop){ if(s.lapBonus) L.push('🚩 Başlangıç karesinden geçen +'+s.lapBonus+' jeton alır.') }
-  else L.push('🏁 Bitişe ulaşan, sonraki zarda başa döner'+(s.lapBonus?' ve +'+s.lapBonus+' jeton alır.':'.'));
+  if(S.loop){ if(s.lapBonus) L.push('🚩 Başlangıç karesinden geçen +'+s.lapBonus+' arma alır.') }
+  else L.push('🏁 Bitişe ulaşan, sonraki zarda başa döner'+(s.lapBonus?' ve +'+s.lapBonus+' arma alır.':'.'));
   if(s.timer) L.push('⏱️ Her soru için '+s.timer+' saniye süre var.');
   (g.extraRules||'').split('\n').map(x=>x.trim()).filter(Boolean).forEach(x=>L.push('📌 '+x));
-  L.push('🏆 '+s.target+' jetona ilk ulaşan oyunu kazanır!');
+  L.push('🏆 '+s.target+' armaya ilk ulaşan oyunu kazanır!');
   return L;
 }
 function fillRules(ul,g){ ul.innerHTML=''; rulesList(g).forEach(t=>ul.appendChild(el('li',null,t))) }
@@ -854,7 +874,7 @@ function renderHome(){
   $('curEmo').textContent=CUR.emoji;
   const t=$('curTitle'); t.textContent=gTitle(CUR)+' ';
   if(CUR.id==='ornek') t.appendChild(el('span','tag y','örnek oyun'));
-  $('curStats').textContent=gameStats(CUR);
+  $('curStats').textContent=gameStats(CUR); showDlState();
   $('editBtn').textContent=CUR.id==='ornek'?'🛠️ Kendi oyununu yap':'🛠️ Düzenle';
   const hs=$('homeSettings'); hs.innerHTML=''; hs.appendChild(settingsControls(CUR,()=>fillRules($('homeRules'),CUR)));
   fillRules($('homeRules'),CUR);
@@ -905,13 +925,16 @@ function openLibrary(){
   const top=el('div','row'); top.style.marginBottom='12px';
   top.append(btn('＋ Yeni oyun','btn green',()=>newGameModal(false)), btn('📂 Dosyadan oyun yükle','btn light',pickFile));
   body.appendChild(top);
+  body.appendChild(el('p','muted','📱 Telefonda bir oyun dosyasını açmak için “Dosyadan oyun yükle”yi kullan; dosyaya dokunmak oyunu açmaz.')).style.margin='-4px 0 12px';
   const list=el('div','lib');
   allGames().forEach(g=>{
     const it=el('div','libitem'+(g===CUR?' on':''));
     const gt=el('div','gt'); const b=el('b',null,gTitle(g)+' ');
     if(g.id==='ornek') b.appendChild(el('span','tag y','örnek'));
     if(g===CUR) b.appendChild(el('span','tag g','seçili'));
-    gt.append(b,el('span','muted',gameStats(g)));
+    gt.append(b);
+    if(g.authors) gt.append(el('span','muted',g.authors),el('br'));
+    gt.append(el('span','muted',gameStats(g)));
     const bs=el('div','bs');
     if(g!==CUR) bs.appendChild(btn('Seç','btn small',()=>{selectGame(g.id);closeModal();toast('“'+gTitle(g)+'” seçildi')}));
     bs.appendChild(btn('👁 İncele','btn light small',()=>{ closeModal(); openReview(g,'home') }));
@@ -934,18 +957,20 @@ function newGameModal(fromEdit){
   if(fromEdit) body.appendChild(help('Örnek oyun herkes için aynı kalsın diye değiştirilemez. Kendi oyununu oluştur; istersen örnek oyunun soruları ve kareleriyle başla, sonra istediğini değiştir.'));
   const name=el('input'); name.maxLength=40; name.placeholder='Örn: Uzay Macerası';
   body.appendChild(field('Oyununun adı ne olsun?',name,'wide'));
+  const grp=el('input'); grp.maxLength=120; grp.placeholder='Örn: 5-A Grup 2';
+  const gf=field('Grup adı (isteğe bağlı, soyad yazma)',grp,'wide'); gf.style.marginTop='12px'; body.appendChild(gf);
   let from='example';
   const choice=el('div','choice');
   const mk=(key,icon,title,sub)=>{ const b=btn('','tbtn'+(from===key?' on':''),()=>{from=key;choice.querySelectorAll('.tbtn').forEach(x=>x.classList.toggle('on',x===b))});
     const t=el('span'); t.append(el('b',null,title),el('br'),el('span','muted',sub)); b.append(el('span','ti',icon),t); choice.appendChild(b) };
   mk('example','📋','Örnek oyunla başla','Sorular, kareler ve kartlar hazır gelir; istediğini değiştirirsin.');
-  mk('blank','📄','Boş başla','Kategorileri ve soruları sıfırdan yazarsın.');
+  mk('blank','📄','Boş başla','Sorular boş gelir, kendin yazarsın. Tahta ve şans kartları hazır gelir; istediğini değiştirirsin.');
   body.appendChild(el('div','f wide',null)).appendChild(el('span',null,'Nereden başlayalım?'));
   body.appendChild(choice);
   const foot=el('div','mfoot');
   foot.append(btn('Vazgeç','btn light',closeModal), btn('Oluştur ▶','btn green',()=>{
     const g=from==='example'?clone(EXAMPLE):blankGame();
-    g.id=newId(); g.title=name.value.trim()||'Benim Oyunum';
+    g.id=newId(); g.title=name.value.trim()||'Benim Oyunum'; g.authors=grp.value.trim();
     if(from==='example'){ g.subtitle=''; }
     const prevId=CUR.id;
     addGame(g); closeModal(); renderHome(); openWorkshop('info',{isNew:true,prevId});
@@ -971,6 +996,7 @@ function openWorkshop(tab,opts){
   show('workshop'); renderWorkshop();
 }
 function renderWorkshop(){
+  showDlState();
   $('wsTitle').textContent='🛠️ '+CUR.emoji+' '+gTitle(CUR);
   const tabs=$('wsTabs'); tabs.innerHTML='';
   WS_TABS.forEach(([k,label],i)=>{
@@ -1028,7 +1054,7 @@ function tabInfo(box){
   const p=panel('🏷️ Oyunun kimliği');
   p.appendChild(field('Oyunun adı',textIn(CUR.title,40,'Örn: Uzay Macerası',v=>{CUR.title=v;$('wsTitle').textContent='🛠️ '+CUR.emoji+' '+gTitle(CUR)}),'wide'));
   p.appendChild(field('Kısa açıklama (isteğe bağlı)',textIn(CUR.subtitle,80,'Örn: Gezegenleri dolaş, soruları bil!',v=>CUR.subtitle=v),'wide'));
-  p.appendChild(field('Hazırlayanlar (isteğe bağlı)',textIn(CUR.authors,120,'Örn: Ayşe, Mehmet, Zeynep',v=>CUR.authors=v),'wide'));
+  p.appendChild(field('Grup adı / hazırlayanlar (soyad yazma)',textIn(CUR.authors,120,'Örn: 5-A Grup 2 ya da Elif, Kerem, Zeynep',v=>CUR.authors=v),'wide'));
   p.appendChild(field('Oyunun simgesi (listeden seç ya da kutuya yaz)',emojiPicker(CUR.emoji,PICKS.game,v=>{CUR.emoji=v;$('wsTitle').textContent='🛠️ '+CUR.emoji+' '+gTitle(CUR)}),'wide'));
   [...p.querySelectorAll('.f')].forEach(f=>f.style.marginBottom='12px');
   box.appendChild(p);
@@ -1318,13 +1344,14 @@ async function openGalleryGame(slug){
     if(!r.ok) throw new Error('HTTP '+r.status);
     g=normalizeGame(await r.json());
   }catch(e){ alertBox('Oyun açılamadı','Bu oyun şu an yüklenemedi. İnternet bağlantını kontrol edip tekrar dene.'); return }
-  playModal(g);
+  playModal(g,true);
 }
-function playModal(g){
+function playModal(g,fromGallery){
   const m=openModal(); const body=el('div','mbody');
   m.append(modalHead(g.emoji+' '+gTitle(g),'#7c3aed',true),body);
   if(g.subtitle) body.appendChild(el('p','mtext',g.subtitle));
   if(g.authors) body.appendChild(el('p','muted','Hazırlayanlar: '+g.authors));
+  if(fromGallery) body.appendChild(el('p','muted','Bu oyun, hazırlayan grubun tahtası, kuralları ve ayarlarıyla oynanır; burada değiştirilemez.'));
   const sel=el('select');
   for(let n=2;n<=6;n++){ const o=el('option',null,n+' oyuncu'); o.value=n; sel.appendChild(o) }
   sel.value=PL.count;
@@ -1421,8 +1448,8 @@ function renderReview(){
   const row=(k,v)=>{ if(!v) return; const d=el('div'); d.append(el('b',null,k+': '),document.createTextNode(v)); meta.appendChild(d) };
   row('Oyunun adı',gTitle(g)); row('Açıklama',g.subtitle); row('Hazırlayanlar',g.authors);
   row('Tahta',SHAPES[g.shape].name+' ('+g.squares.length+' kare)');
-  row('Kazanmak için',g.settings.target+' jeton');
-  row('Doğru cevap ödülü',g.settings.reward+' jeton');
+  row('Kazanmak için',g.settings.target+' arma');
+  row('Doğru cevap ödülü',g.settings.reward+' arma');
   row('Soru süresi',g.settings.timer?g.settings.timer+' saniye':'Süre yok');
   row('İçerik',gameStats(g));
   p1.appendChild(meta); box.appendChild(p1);
@@ -1470,6 +1497,7 @@ function renderReview(){
   box.appendChild(p5);
 
   const p6=panel('📜 Kurallar'), ul=el('ul','rules'); fillRules(ul,g); p6.appendChild(ul); box.appendChild(p6);
+  const p7=panel('📝 Öğretmen değerlendirmesi / notlar'); p7.classList.add('printonly'); p7.appendChild(el('div','notesbox')); box.appendChild(p7);
 }
 $('rvClose').onclick=closeReview;
 $('rvPrint').onclick=()=>window.print();
@@ -1528,7 +1556,7 @@ function renderScore(){
     const d=el('span','dot'); d.style.background=p.color;
     r.append(d,el('span','nm',p.name));
     if(p.skip) r.appendChild(el('span','tag r','mola'));
-    r.appendChild(el('span','tk','💰 '+p.tokens));
+    r.appendChild(el('span','tk','🛡️ '+p.tokens));
     box.appendChild(r);
     const bar=el('div','bar'); const f=el('i'); f.style.width=Math.min(100,p.tokens/G.set.target*100)+'%'; f.style.background=p.color; bar.appendChild(f); box.appendChild(bar);
   });
@@ -1571,8 +1599,8 @@ async function move(p,steps){
     if(dir<0 && !G.S.loop && p.pos===0) break;           // düz yolda başlangıçtan geri gidilmez
     p.pos=(p.pos+dir+N)%N;
     if(dir>0 && p.pos===0 && G.set.lapBonus>0){
-      p.tokens+=G.set.lapBonus; floatText('+'+G.set.lapBonus+' 💰');
-      log(p.name+(G.S.loop?' başlangıçtan geçti':' turu tamamlayıp başa döndü')+': +'+G.set.lapBonus+' jeton');
+      p.tokens+=G.set.lapBonus; floatText('+'+G.set.lapBonus+' 🛡️');
+      log(p.name+(G.S.loop?' başlangıçtan geçti':' turu tamamlayıp başa döndü')+': +'+G.set.lapBonus+' arma');
     }
     renderAll(); await sleep(230);
   }
@@ -1596,8 +1624,8 @@ async function runEffect(p,type,n,depth){
   log(p.name+' '+E.log(n));
   const others=G.players.filter(o=>o!==p);
   switch(type){
-    case 'gain': p.tokens+=n; floatText('+'+n+' 💰'); break;
-    case 'lose': { const k=Math.min(n,p.tokens); p.tokens-=k; if(k) floatText('−'+k+' 💰','#dc2626'); break }
+    case 'gain': p.tokens+=n; floatText('+'+n+' 🛡️'); break;
+    case 'lose': { const k=Math.min(n,p.tokens); p.tokens-=k; if(k) floatText('−'+k+' 🛡️','#dc2626'); break }
     case 'forward': renderAll(); await sleep(450); await move(p,n); await land(p,depth+1); break;
     case 'back': renderAll(); await sleep(450); await move(p,-n); await land(p,depth+1); break;
     case 'skip': p.skip=true; break;
@@ -1622,7 +1650,7 @@ function askQuestion(p,catIdx,mult){
     const C=G.g.categories[cat], prize=G.set.reward*mult, open=!item.wrong.length;
     const m=openModal();
     const head=el('div','mhead'); head.style.background=C.color;
-    head.append(el('span',null,C.icon+' '+C.name+(mult>1?' · ⭐ BONUS':'')),el('span',null,p.name+' · +'+prize+' 💰'));
+    head.append(el('span',null,C.icon+' '+C.name+(mult>1?' · ⭐ BONUS':'')),el('span',null,p.name+' · +'+prize+' 🛡️'));
     const body=el('div','mbody');
     let tbar=null, timerId=null, done=false;
     if(G.set.timer>0){ tbar=el('div','timer'); tbar.appendChild(el('i')); body.appendChild(tbar) }
@@ -1630,7 +1658,7 @@ function askQuestion(p,catIdx,mult){
     const res=el('div','result');
     const foot=el('div','mfoot'); const next=btn('Devam ▶','btn hidden',()=>{closeModal();resolve()}); foot.appendChild(next);
     const stopTimer=()=>{ clearInterval(timerId); timerId=null };
-    const win=()=>{ p.tokens+=prize; res.className='result ok'; res.textContent='🎉 Doğru! +'+prize+' jeton'; floatText('+'+prize+' 💰'); log(p.name+' doğru bildi ve '+prize+' jeton kazandı!') };
+    const win=()=>{ p.tokens+=prize; res.className='result ok'; res.textContent='🎉 Doğru! +'+prize+' arma'; floatText('+'+prize+' 🛡️'); log(p.name+' doğru bildi ve '+prize+' arma kazandı!') };
     const end=()=>{ done=true; G.keys=null; renderScore(); next.classList.remove('hidden'); next.focus() };
     let onTimeout;
 
@@ -1662,6 +1690,7 @@ function askQuestion(p,catIdx,mult){
         if(!reveal.isConnected||reveal.classList.contains('hidden')) return;
         stopTimer(); reveal.classList.add('hidden');
         ans.textContent=(timeUp?'⏰ Süre doldu. ':'')+'Doğru cevap: '+item.a; ans.classList.remove('hidden');
+        if(timeUp) ans.after(el('p','muted','Cevap süre bitmeden söylendiyse “Bildi”yi, söylenmediyse “Bilemedi”yi seçin.'));
         judge.classList.remove('hidden'); yes.focus();
       }
       onTimeout=()=>doReveal(true);
@@ -1726,7 +1755,7 @@ function showRanking(winner){
   const tie=!winner && sorted.length>1 && sorted[0].tokens===sorted[1].tokens;
   body.appendChild(el('div','ctext',winner?winner.name+' kazandı! 🎉':tie?'Berabere bitti! 🤝':sorted[0].name+' önde bitirdi! 🎉'));
   const rk=el('div','rank'); const medals=['🥇','🥈','🥉'];
-  sorted.forEach((p,i)=>{ const r=el('div'); const d=el('span','dot'); d.style.background=p.color; r.append(el('span','m',medals[i]||(i+1)+'.'),d,el('span','n',p.name),el('span',null,'💰 '+p.tokens)); rk.appendChild(r) });
+  sorted.forEach((p,i)=>{ const r=el('div'); const d=el('span','dot'); d.style.background=p.color; r.append(el('span','m',medals[i]||(i+1)+'.'),d,el('span','n',p.name),el('span',null,'🛡️ '+p.tokens)); rk.appendChild(r) });
   body.appendChild(rk);
   const foot=el('div','mfoot');
   const toMenu=()=>{closeModal();G=null;show('home');renderHome()};
