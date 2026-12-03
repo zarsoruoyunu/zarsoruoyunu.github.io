@@ -235,6 +235,12 @@
     </div>
   </div>
 
+  <div class="panel hidden" id="galleryPanel">
+    <h2>🏫 Sınıfın oyunları</h2>
+    <p class="muted" style="margin:-4px 0 12px">Öğretmenin onayladığı oyunlar. “Oyna” ile oyunu seç, sonra oyuncuları yazıp başlat.</p>
+    <div class="lib" id="galleryList"></div>
+  </div>
+
   <div class="panel">
     <h2>👥 Oyuncular</h2>
     <div class="row" style="margin-bottom:12px">
@@ -243,6 +249,12 @@
       </label>
     </div>
     <div id="pnames" class="players"></div>
+  </div>
+
+  <div class="panel">
+    <h2>🗺️ Tahta şekli</h2>
+    <div class="shapes" id="homeShapes"></div>
+    <p class="muted" id="shapeNote" style="margin:10px 0 0"></p>
   </div>
 
   <div class="panel">
@@ -588,7 +600,8 @@ const store = {
   }
 };
 const EXAMPLE = makeExample();
-{ const s=store.get('exampleSettings'); if(s) EXAMPLE.settings=normSettings(s); }
+{ const s=store.get('exampleSettings'); if(s) EXAMPLE.settings=normSettings(s);
+  const sh=store.get('exampleShape'); if(SHAPES[sh]){ EXAMPLE.shape=sh; EXAMPLE.squares=autoSquares(sh,EXAMPLE.categories.length) } }
 let LIB = (store.get('games')||[]).map(normalizeGame).filter(g=>g.id!=='ornek');
 let CUR = EXAMPLE;
 let PL = (()=>{ const p=store.get('players')||{}; return {count:int(p.count,2,6,4), names:Array.isArray(p.names)?p.names.slice(0,6):PLAYER_DEFAULTS.slice()} })();
@@ -599,7 +612,7 @@ let saveTimer=null;
 function persist(){ clearTimeout(saveTimer); saveTimer=null; store.set('games',LIB); store.set('current',CUR.id) }
 function touch(){
   CUR.updatedAt=Date.now();
-  if(CUR.id==='ornek'){ store.set('exampleSettings',CUR.settings); return }
+  if(CUR.id==='ornek'){ store.set('exampleSettings',CUR.settings); store.set('exampleShape',CUR.shape); return }
   clearTimeout(saveTimer);
   saveTimer=setTimeout(()=>{ persist(); const s=$('saved'); s.textContent='✓ Kaydedildi'; s.style.opacity=1; clearTimeout(s.t); s.t=setTimeout(()=>s.style.opacity=0,1500) },350);
 }
@@ -755,7 +768,26 @@ function renderHome(){
   $('editBtn').textContent=CUR.id==='ornek'?'🛠️ Kendi oyununu yap':'🛠️ Düzenle';
   const hs=$('homeSettings'); hs.innerHTML=''; hs.appendChild(settingsControls(CUR,()=>fillRules($('homeRules'),CUR)));
   fillRules($('homeRules'),CUR);
+  renderHomeShapes();
   renderPlayers();
+}
+// Tahta şeklini değiştirir. Örnek oyunda kareler yeniden dağıtılır;
+// kendi oyunlarında elle düzenlenen kareler olabildiğince korunur.
+function setShape(g,k){
+  if(!SHAPES[k]||k===g.shape) return;
+  g.squares=g.id==='ornek'?autoSquares(k,g.categories.length):fitSquares(g.squares,k,g.categories.length);
+  g.shape=k; g.squares=normalizeGame(g).squares;
+}
+function renderHomeShapes(){
+  const box=$('homeShapes'); box.innerHTML='';
+  Object.keys(SHAPES).forEach(k=>{
+    const b=btn('','shape'+(k===CUR.shape?' on':''),()=>{ setShape(CUR,k); touch(); renderHome() });
+    b.innerHTML=shapeIcon(k); b.append(el('span',null,SHAPES[k].name),el('small',null,SHAPES[k].path.length+' kare'));
+    box.appendChild(b);
+  });
+  $('shapeNote').textContent=CUR.id==='ornek'
+    ?'Karelerde ne olacağını değiştirmek için “Kendi oyununu yap” ile kendi oyununu oluştur.'
+    :'Karelerde ne olacağını “Düzenle” → “Tahta” adımında değiştirebilirsin.';
 }
 function renderPlayers(){
   const pc=$('pcount'); if(!pc.options.length){ for(let n=2;n<=6;n++){const o=el('option',null,n+' oyuncu');o.value=n;pc.appendChild(o)} }
@@ -985,8 +1017,7 @@ function tabBoard(box){
   Object.keys(SHAPES).forEach(k=>{
     const b=btn('','shape'+(k===CUR.shape?' on':''),()=>{
       if(k===CUR.shape) return;
-      CUR.squares=fitSquares(CUR.squares,k,CUR.categories.length); CUR.shape=k;
-      CUR.squares=normalizeGame(CUR).squares; touch(); renderWorkshop();
+      setShape(CUR,k); touch(); renderWorkshop();
     });
     b.innerHTML=shapeIcon(k); b.append(el('span',null,SHAPES[k].name),el('small',null,SHAPES[k].path.length+' kare'));
     shapes.appendChild(b);
@@ -1128,6 +1159,51 @@ function tabShare(box){
     LIB=LIB.filter(x=>x!==CUR); CUR=EXAMPLE; persist(); show('home'); renderHome(); toast('Oyun silindi');
   })));
   box.appendChild(xp);
+}
+
+/* =========================================================
+   8b) Sınıfın oyunları (galeri)
+   Site internetteyken oyunlar/liste.json okunur. Bu liste, sitedeki
+   "oyunlar" klasörüne yüklenen oyun dosyalarından otomatik üretilir.
+   ========================================================= */
+let GALLERY=null;
+async function loadGallery(){
+  if(location.protocol!=='http:'&&location.protocol!=='https:') return null;
+  try{
+    const r=await fetch('oyunlar/liste.json',{cache:'no-cache'});
+    if(!r.ok) return null;
+    const d=await r.json(); GALLERY=Array.isArray(d.games)?d.games:[];
+  }catch(e){ GALLERY=null }
+  renderGallery(); return GALLERY;
+}
+const galleryUrl=slug=>location.origin+location.pathname+'?oyun='+encodeURIComponent(slug);
+function renderGallery(){
+  const p=$('galleryPanel'); if(!GALLERY){ p.classList.add('hidden'); return }
+  p.classList.remove('hidden');
+  const list=$('galleryList'); list.innerHTML='';
+  if(!GALLERY.length){ list.appendChild(el('p','muted','Henüz galeride oyun yok.')); return }
+  GALLERY.forEach(it=>{
+    const row=el('div','libitem'), gt=el('div','gt');
+    gt.append(el('b',null,it.title||'Adsız Oyun'),el('span','muted',[it.authors?'Hazırlayanlar: '+it.authors:'',(it.questions||0)+' soru'].filter(Boolean).join(' · ')));
+    const bs=el('div','bs');
+    bs.append(btn('▶ Oyna','btn small',()=>openGalleryGame(it.slug)),btn('🔗 Link','btn light small',()=>shareGalleryLink(it)));
+    row.append(el('div','gi',it.emoji||'🎲'),gt,bs); list.appendChild(row);
+  });
+}
+async function openGalleryGame(slug){
+  try{
+    const r=await fetch('oyunlar/'+encodeURIComponent(slug)+'.json',{cache:'no-cache'});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const g=normalizeGame(await r.json()); if(g.id==='ornek') g.id=newId();
+    CUR=mergeIncoming(g); persist(); closeModal(); show('home'); renderHome(); window.scrollTo(0,0);
+    toast('✓ “'+gTitle(CUR)+'” seçildi. Oyuncuları yazıp “Oyunu başlat”a bas.',4500);
+  }catch(e){ alertBox('Oyun açılamadı','Bu oyun şu an yüklenemedi. İnternet bağlantını kontrol edip tekrar dene.') }
+}
+async function shareGalleryLink(it){
+  const url=galleryUrl(it.slug);
+  if(navigator.share){ try{ await navigator.share({title:it.title,url}); return }catch(e){ if(e&&e.name==='AbortError') return } }
+  try{ await navigator.clipboard.writeText(url); toast('🔗 Link kopyalandı: '+url,4000) }
+  catch(e){ alertBox('Oyunun linki',url) }
 }
 
 /* =========================================================
@@ -1407,6 +1483,13 @@ document.addEventListener('keydown',e=>{
     CUR=findGame(store.get('current'))||EXAMPLE;
   }
   renderHome();
+  // Galeri linki: ...?oyun=uzay-macerasi doğrudan o oyunu açar.
+  loadGallery().then(list=>{
+    const slug=new URLSearchParams(location.search).get('oyun');
+    if(!slug||!list) return;
+    if(list.some(x=>x.slug===slug)) openGalleryGame(slug);
+    else toast('Bu oyun galeride bulunamadı.',4000);
+  });
 })();
 </script>
 </body>
