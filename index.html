@@ -248,6 +248,8 @@
     .panel{border:1px solid #ccc;border-radius:10px;padding:10px 12px;margin-bottom:10px}
     .rvq li,.rvcard,.checklist li{break-inside:avoid}
     .rvboard{width:11cm}
+    .notespanel{break-before:page;page-break-before:always}
+    .notesbox{min-height:22cm}
   }
 </style>
 </head>
@@ -1497,7 +1499,7 @@ function renderReview(){
   box.appendChild(p5);
 
   const p6=panel('📜 Kurallar'), ul=el('ul','rules'); fillRules(ul,g); p6.appendChild(ul); box.appendChild(p6);
-  const p7=panel('📝 Öğretmen değerlendirmesi / notlar'); p7.classList.add('printonly'); p7.appendChild(el('div','notesbox')); box.appendChild(p7);
+  const p7=panel('📝 Öğretmen değerlendirmesi / notlar'); p7.classList.add('printonly','notespanel'); p7.appendChild(el('div','notesbox')); box.appendChild(p7);
 }
 $('rvClose').onclick=closeReview;
 $('rvPrint').onclick=()=>window.print();
@@ -1668,6 +1670,7 @@ function askQuestion(p,catIdx,mult){
       const opts=el('div','opts');
       const btns=order.map((oi,k)=>{ const b=btn('','opt',()=>choose(oi,b)); b.append(el('span','k','ABCD'[k]),el('span',null,options[oi])); opts.appendChild(b); return b });
       body.appendChild(opts);
+      body.appendChild(el('p','hint','Bilgisayarda A, B, C, D tuşlarıyla da seçebilirsin; Enter ile devam edersin.')).style.margin='10px 0 0';
       function choose(oi,b){
         if(done) return; stopTimer();
         btns.forEach((bb,k)=>{ bb.disabled=true; if(order[k]===0) bb.classList.add('ok') });
@@ -1678,7 +1681,7 @@ function askQuestion(p,catIdx,mult){
       onTimeout=()=>choose(null,null);
       G.keys=key=>{ const i='ABCD'.indexOf(String(key).toUpperCase()), j='1234'.indexOf(key), k=i>=0?i:j; if(k>=0&&btns[k]&&!done) btns[k].click() };
     }else{
-      body.appendChild(el('p','muted','Cevabını yüksek sesle söyle, sonra “Cevabı göster” düğmesine bas.'));
+      body.appendChild(el('p','muted','Cevabını yüksek sesle söyle, sonra süre bitmeden “Cevabı göster” düğmesine bas.'));
       const reveal=btn('👀 Cevabı göster','btn',()=>doReveal(false)); reveal.style.width='100%';
       const ans=el('div','answer hidden');
       const judge=el('div','judge hidden');
@@ -1689,8 +1692,10 @@ function askQuestion(p,catIdx,mult){
       function doReveal(timeUp){
         if(!reveal.isConnected||reveal.classList.contains('hidden')) return;
         stopTimer(); reveal.classList.add('hidden');
-        ans.textContent=(timeUp?'⏰ Süre doldu. ':'')+'Doğru cevap: '+item.a; ans.classList.remove('hidden');
-        if(timeUp) ans.after(el('p','muted','Cevap süre bitmeden söylendiyse “Bildi”yi, söylenmediyse “Bilemedi”yi seçin.'));
+        ans.textContent='Doğru cevap: '+item.a; ans.classList.remove('hidden');
+        if(timeUp){   // süre dolunca, çoktan seçmelide olduğu gibi soru bilinmemiş sayılır
+          res.className='result no'; res.textContent='⏰ Süre doldu! Bu soru bilinemedi.'; log(p.name+' zamanında cevaplayamadı.'); end(); return;
+        }
         judge.classList.remove('hidden'); yes.focus();
       }
       onTimeout=()=>doReveal(true);
