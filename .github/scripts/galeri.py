@@ -56,8 +56,6 @@ def main():
         shutil.rmtree(OUT)
     (OUT / "oyunlar").mkdir(parents=True)
     shutil.copy(ROOT / "index.html", OUT / "index.html")
-    if (ROOT / "rehberler").exists():   # öğrenci ve öğretmen rehberleri (PDF)
-        shutil.copytree(ROOT / "rehberler", OUT / "rehberler")
 
     games, used = [], set()
     files = sorted(SRC.iterdir()) if SRC.exists() else []
