@@ -51,57 +51,82 @@ def read_game(path):
     return json.loads(text[i + len(OPEN):j])
 
 
+def text(v):
+    """Elle değiştirilmiş dosyada başlık sayı vb. olabilir: hep düz yazıya çevir."""
+    if isinstance(v, str):
+        return v.strip()
+    if isinstance(v, (int, float)) and not isinstance(v, bool):
+        return str(v)
+    return ""
+
+
+def make_entry(p, g, used):
+    title = text(g.get("title")) or p.stem
+    questions = sum(
+        1
+        for c in g["categories"] if isinstance(c, dict)
+        for q in (c.get("questions") or []) if isinstance(q, dict)
+        and str(q.get("q", "")).strip() and str(q.get("a", "")).strip()
+    )
+    # Link dosya adından gelir. Tarayıcının aynı ada eklediği " (1)" gibi ekler
+    # atılır; böylece yeniden indirilen dosya da aynı linki alır.
+    base = slug = slugify(re.sub(r"\s*\(\d+\)$", "", p.stem))
+    k = 2
+    while slug in used:
+        slug, k = f"{base}-{k}", k + 1
+    data = json.dumps(g, ensure_ascii=False)
+    entry = {
+        "slug": slug,
+        "title": title,
+        "emoji": text(g.get("emoji")) or "🎲",
+        "subtitle": text(g.get("subtitle")),
+        "authors": text(g.get("authors")),
+        "questions": questions,
+        "added": added_at(p),
+    }
+    # Hata çıkmadıysa yaz: yarım kalan dosya ya da boşa ayrılmış link olmasın.
+    (OUT / "oyunlar" / f"{slug}.json").write_text(data, encoding="utf-8")
+    used.add(slug)
+    return entry
+
+
 def main():
     if OUT.exists():
         shutil.rmtree(OUT)
     (OUT / "oyunlar").mkdir(parents=True)
     shutil.copy(ROOT / "index.html", OUT / "index.html")
 
-    games, used = [], set()
+    games, used, skipped = [], set(), 0
     files = sorted(SRC.iterdir()) if SRC.exists() else []
     for p in files:
         if p.suffix.lower() not in (".html", ".htm", ".json") or p.name == "liste.json":
             continue
+        # Bozuk tek bir dosya galerinin güncellenmesini durdurmasın: atla, uyar.
         try:
             g = read_game(p)
-        except Exception as e:  # bozuk dosya siteyi durdurmasın
+        except Exception as e:
             print(f"::warning file=oyunlar/{p.name}::Okunamadı, atlandı ({e})")
+            skipped += 1
             continue
         if not isinstance(g, dict) or not isinstance(g.get("categories"), list):
             print(f"::warning file=oyunlar/{p.name}::İçinde oyun yok, atlandı")
+            skipped += 1
             continue
-        title = (g.get("title") or "").strip() or p.stem
-        # Link dosya adından gelir. Tarayıcının aynı ada eklediği " (1)" gibi ekler
-        # atılır; böylece yeniden indirilen dosya da aynı linki alır.
-        base = slug = slugify(re.sub(r"\s*\(\d+\)$", "", p.stem))
-        k = 2
-        while slug in used:
-            slug, k = f"{base}-{k}", k + 1
-        used.add(slug)
-        (OUT / "oyunlar" / f"{slug}.json").write_text(json.dumps(g, ensure_ascii=False), encoding="utf-8")
-        questions = sum(
-            1
-            for c in g["categories"] if isinstance(c, dict)
-            for q in (c.get("questions") or []) if isinstance(q, dict)
-            and str(q.get("q", "")).strip() and str(q.get("a", "")).strip()
-        )
-        games.append({
-            "slug": slug,
-            "title": title,
-            "emoji": g.get("emoji") or "🎲",
-            "subtitle": g.get("subtitle") or "",
-            "authors": g.get("authors") or "",
-            "questions": questions,
-            "added": added_at(p),
-        })
-        print(f"+ oyunlar/{p.name} -> {slug} ({title}, {questions} soru)")
+        try:
+            entry = make_entry(p, g, used)
+        except Exception as e:
+            print(f"::warning file=oyunlar/{p.name}::İşlenemedi, atlandı ({type(e).__name__}: {e})")
+            skipped += 1
+            continue
+        games.append(entry)
+        print(f"+ oyunlar/{p.name} -> {entry['slug']} ({entry['title']}, {entry['questions']} soru)")
 
     # En yeni yüklenen (ya da güncellenen) oyun en üstte.
     games.sort(key=lambda x: x["title"].translate(TR).lower())
     games.sort(key=lambda x: x["added"], reverse=True)
     (OUT / "oyunlar" / "liste.json").write_text(
         json.dumps({"games": games}, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"Galeride {len(games)} oyun var.")
+    print(f"Galeride {len(games)} oyun var." + (f" {skipped} dosya atlandı." if skipped else ""))
 
 
 if __name__ == "__main__":
