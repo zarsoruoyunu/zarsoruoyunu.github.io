@@ -9,7 +9,7 @@
 <style>
   :root{
     --bg:#fef6e4; --ink:#1f2937; --muted:#6b7280; --card:#ffffff; --line:#e5d9c3;
-    --accent:#7c3aed; --good:#16a34a; --bad:#dc2626; --special:#a855f7;
+    --accent:#7c3aed; --good:#15803d; --bad:#dc2626; --special:#a855f7;
   }
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%}
@@ -32,7 +32,7 @@
   input,select,textarea{font-family:inherit;font-size:16px;font-weight:700;padding:10px 11px;border:2px solid var(--line);border-radius:10px;background:#fffdf8;color:var(--ink);width:100%;min-width:0}
   textarea{resize:vertical;line-height:1.4}
   input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
-  input::placeholder,textarea::placeholder{color:#b3a68f;font-weight:600}
+  input::placeholder,textarea::placeholder{color:#7d705a;font-weight:600}   /* okunur ama yazılandan soluk (4.8 kontrast) */
   .players{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
   .pinput{display:flex;align-items:center;gap:8px}
   .dot{width:22px;height:22px;border-radius:50%;flex:none;border:3px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.15)}
@@ -133,6 +133,7 @@
   .modal{background:#fff;border-radius:20px;width:min(580px,100%);max-height:92vh;max-height:92dvh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.35);animation:pop .25s;overscroll-behavior:contain}
   @keyframes pop{from{transform:scale(.92);opacity:0}}
   .mhead{position:sticky;top:0;z-index:2;padding:12px 16px;color:#fff;font-weight:900;font-size:18px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .mhead.ask{font-size:19px}   /* kategori renginde beyaz yazı büyük-kalın sayılsın */
   .mhead .x{background:rgba(255,255,255,.25);border:none;color:#fff;border-radius:10px;min-width:40px;min-height:40px;font-size:18px;font-weight:900}
   .mbody{padding:16px}
   .mtext{font-weight:700;font-size:16px;line-height:1.5;margin:0 0 12px}
@@ -1030,6 +1031,13 @@ function closeModal(){
   const r=RET_FOCUS; RET_FOCUS=null;
   if(r&&document.contains(r)&&r.offsetParent!==null&&!r.disabled) r.focus({preventScroll:true});
 }
+// Renkli zemin üstündeki yazı: beyaz okunuyorsa beyaz, okunmuyorsa (sarı, açık yeşil…) koyu.
+function inkOn(hex){
+  const m=/^#?([0-9a-f]{6})$/i.exec(hex||''); if(!m) return '#fff';
+  const lin=v=>(v/=255)<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);
+  const n=parseInt(m[1],16), L=.2126*lin(n>>16)+.7152*lin(n>>8&255)+.0722*lin(n&255);
+  return 1.05/(L+.05)>=3?'#fff':'#1f2937';
+}
 function modalHead(title,color,closable){
   const h=el('div','mhead'); h.style.background=color||'#7c3aed'; h.appendChild(el('span',null,title));
   if(closable){ const x=btn('✕','x',closeModal); x.setAttribute('aria-label','Kapat'); h.appendChild(x); $('modal').onback=closeModal }
@@ -1156,7 +1164,7 @@ function newGameModal(fromEdit){
     toast('✓ “'+gTitle(g)+'” oluşturuldu');
   }));
   body.appendChild(foot);
-  m.append(modalHead('＋ Yeni oyun','#16a34a',true),body);
+  m.append(modalHead('＋ Yeni oyun','var(--good)',true),body);
   setTimeout(()=>name.focus(),50);
 }
 
@@ -1587,7 +1595,7 @@ async function openGalleryGame(slug){
 function playModal(g,locked,opts){
   if(!locked) selectForPlay(g);
   const m=openModal(); const body=el('div','mbody');
-  m.append(modalHead('▶ '+g.emoji+' '+gTitle(g),'#16a34a',true),body);
+  m.append(modalHead('▶ '+g.emoji+' '+gTitle(g),'var(--good)',true),body);
   if(g.subtitle) body.appendChild(el('p','mtext',g.subtitle));
   if(g.authors) body.appendChild(el('p','muted','Hazırlayanlar: '+g.authors));
   if(locked) body.appendChild(el('p','muted','Bu oyun, hazırlayan grubun tahtası, kuralları ve ayarlarıyla oynanır; burada değiştirilemez.'));
@@ -1975,7 +1983,7 @@ function askQuestion(p,catIdx,mult){
     const {cat,item}=drawQuestion(catIdx);
     const C=G.g.categories[cat], prize=G.set.reward*mult, open=!item.wrong.length;
     const m=openModal();
-    const head=el('div','mhead'); head.style.background=C.color;
+    const head=el('div','mhead ask'); head.style.background=C.color; head.style.color=inkOn(C.color);
     head.append(el('span',null,C.icon+' '+C.name+(mult>1?' · ⭐ BONUS':'')),el('span',null,p.name+' · +'+prize+' 🛡️'));
     const body=el('div','mbody');
     let tbar=null, tsec=null, timerId=null, done=false;
@@ -2088,7 +2096,7 @@ function checkWin(){
 function showRanking(winner){
   G.over=true; G.busy=false; $('rollBtn').disabled=true;
   const m=openModal();
-  const head=el('div','mhead'); head.style.background='#16a34a'; head.appendChild(el('span',null,'🏆 Oyun bitti!'));
+  const head=el('div','mhead'); head.style.background='var(--good)'; head.appendChild(el('span',null,'🏆 Oyun bitti!'));
   const body=el('div','mbody');
   const sorted=G.players.slice().sort((a,b)=>b.tokens-a.tokens);
   if(winner) sorted.splice(sorted.indexOf(winner),1), sorted.unshift(winner);
