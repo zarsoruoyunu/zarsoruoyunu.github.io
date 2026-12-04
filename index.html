@@ -297,6 +297,7 @@
   .kbdlist kbd{font-family:inherit;font-weight:900;background:#fff;border:2px solid var(--line);border-bottom-width:4px;border-radius:8px;padding:4px 10px;min-width:110px;text-align:center;flex:none}
   .notesbox{min-height:7cm;border-top:1px dashed #bbb}
   :focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+  .modal:focus{outline:none}   /* pencerenin kendisi odaklanınca çerçeve çizilmez */
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
   }
@@ -922,9 +923,39 @@ function renderBoard(b,g,opts){
 /* ---------- Modal ---------- */
 // m.onback: geri tuşu ya da Esc'e basılınca ne olacağı. Boşsa pencere kapanmaz
 // (soru ve şans kartı pencereleri cevaplanmadan kapanmasın diye).
-function openModal(){ const m=$('modal'); m.innerHTML=''; m.onback=null; $('overlay').classList.remove('hidden'); m.scrollTop=0; syncNav(); return m }
+// Odak düzeni: pencere açılınca klavye odağı pencereye girer, Tab pencerenin içinde döner,
+// arkadaki sayfa tıklanamaz/odaklanamaz olur; pencere kapanınca odak kaldığı yere döner.
+let RET_FOCUS=null;
+const FOCUSABLE='summary,button:not([disabled]),[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+const FINE_POINTER=window.matchMedia&&matchMedia('(pointer: fine)').matches;   // telefonda klavye kendiliğinden açılmasın
+function setBackgroundInert(on){ [...document.body.children].forEach(c=>{ if(c.id!=='overlay'&&c.id!=='toast'&&c.tagName!=='SCRIPT') c.inert=on }) }
+// Görünür olanlar (kapalı "ayarlar" bölümünün içindekiler sayılmaz)
+const isShown=e=>e.checkVisibility?e.checkVisibility():e.offsetParent!==null;
+function modalFocusables(){ return [...$('modal').querySelectorAll(FOCUSABLE)].filter(isShown) }
+function focusModal(){
+  const m=$('modal'); if(!modalIsOpen()) return;
+  const h=m.querySelector('.mhead span'); if(h) m.setAttribute('aria-label',h.textContent); else m.removeAttribute('aria-label');
+  if(m.contains(document.activeElement)) return;              // pencere kendi odağını seçtiyse ona dokunma
+  const all=modalFocusables();
+  const first=FINE_POINTER?all.find(e=>e.matches('input,select,textarea'))||all.find(e=>!e.classList.contains('x')):null;
+  (first||m).focus({preventScroll:true});
+}
+function openModal(){
+  const m=$('modal'), wasOpen=modalIsOpen();
+  if(!wasOpen){ const a=document.activeElement; RET_FOCUS=(a&&a!==document.body)?a:null }
+  m.innerHTML=''; m.onback=null; m.tabIndex=-1; $('overlay').classList.remove('hidden'); m.scrollTop=0;
+  setBackgroundInert(true); syncNav();
+  requestAnimationFrame(focusModal);
+  return m;
+}
 let Q_TIMER=null;   // açık soru penceresinin süre sayacı; pencere kapanınca durur
-function closeModal(){ if(Q_TIMER){ clearInterval(Q_TIMER); Q_TIMER=null } $('overlay').classList.add('hidden'); const m=$('modal'); m.innerHTML=''; m.onback=null; if(G) G.keys=null; syncNav() }
+function closeModal(){
+  if(Q_TIMER){ clearInterval(Q_TIMER); Q_TIMER=null }
+  $('overlay').classList.add('hidden'); const m=$('modal'); m.innerHTML=''; m.onback=null; if(G) G.keys=null;
+  setBackgroundInert(false); syncNav();
+  const r=RET_FOCUS; RET_FOCUS=null;
+  if(r&&document.contains(r)&&r.offsetParent!==null&&!r.disabled) r.focus({preventScroll:true});
+}
 function modalHead(title,color,closable){
   const h=el('div','mhead'); h.style.background=color||'#7c3aed'; h.appendChild(el('span',null,title));
   if(closable){ const x=btn('✕','x',closeModal); x.setAttribute('aria-label','Kapat'); h.appendChild(x); $('modal').onback=closeModal }
@@ -1616,6 +1647,7 @@ function startGame(game){
   show('game'); buildGameBoard(); drawDie(1); renderAll();
   log('Oyun başladı! İlk zar '+G.players[0].name+' için.');
   $('rollBtn').disabled=false;
+  if(FINE_POINTER) requestAnimationFrame(()=>{ if(!modalIsOpen()) $('rollBtn').focus({preventScroll:true}) });   // bilgisayarda Enter ya da boşluk zar atar
 }
 function buildGameBoard(){
   const b=$('board'), ctrl=$('ctrl'), S=G.S;
@@ -1720,6 +1752,7 @@ async function playTurn(){
   if(checkWin()) return;
   nextTurn();
   G.busy=false; $('rollBtn').disabled=false;
+  const a=document.activeElement; if(!modalIsOpen()&&(!a||a===document.body)) $('rollBtn').focus({preventScroll:true});   // klavyeyle oynayan Enter'la yeniden atabilir
 }
 const STEP_MS=220;   // piyonun bir kare ilerleme süresi
 async function move(p,steps){
@@ -1928,6 +1961,13 @@ $('rulesBtn').onclick=()=>{
 };
 document.addEventListener('keydown',e=>{
   if(!$('overlay').classList.contains('hidden')){
+    if(e.key==='Tab'){   // Tab pencerenin içinde döner
+      const f=modalFocusables(); if(!f.length){ e.preventDefault(); $('modal').focus(); return }
+      const i=f.indexOf(document.activeElement);
+      if(e.shiftKey&&(i<=0)){ e.preventDefault(); f[f.length-1].focus() }
+      else if(!e.shiftKey&&(i===-1||i===f.length-1)){ e.preventDefault(); f[0].focus() }
+      return;
+    }
     // Esc = geri tuşu: kapatılabilen pencereleri kapatır (soru ve şans kartı pencereleri kapanmaz).
     if(e.key==='Escape'){ const m=$('modal'); if(m.onback) m.onback(); return }
     if(G&&G.keys&&!e.ctrlKey&&!e.metaKey&&!e.altKey) G.keys(e.key);
