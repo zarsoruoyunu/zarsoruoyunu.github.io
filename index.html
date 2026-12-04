@@ -144,7 +144,10 @@
   .opt.ok{border-color:var(--good);background:#dcfce7}
   .opt.no{border-color:var(--bad);background:#fee2e2}
   .opt:disabled{cursor:default}
-  .timer{height:8px;background:#eee;border-radius:8px;overflow:hidden;margin-bottom:14px}
+  .timerbox{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .timer{flex:1;height:8px;background:#eee;border-radius:8px;overflow:hidden}
+  .tsec{font-weight:800;min-width:3.6em;text-align:right;font-variant-numeric:tabular-nums;color:#7c3aed}
+  .tsec.low{color:#dc2626}
   .timer i{display:block;height:100%;background:var(--accent);width:100%}
   .answer{font-size:20px;font-weight:900;text-align:center;background:#f0fdf4;border:3px solid #86efac;border-radius:14px;padding:12px;margin:6px 0 12px;overflow-wrap:anywhere}
   .judge{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -793,7 +796,7 @@ function exportGame(g){
   document.body.appendChild(a); a.click();
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000);
   EXP[g.id]=g.updatedAt||Date.now(); store.set('exported',EXP); showDlState();
-  toast('⬇️ “'+a.download+'” indiriliyor. Dosya “İndirilenler” klasörüne kaydedilir.',5000);
+  toast('⬇️ “'+a.download+'” indiriliyor. İndirilenler klasöründe olduğunu kontrol et.',6000);
 }
 function readGameFromText(t){
   const s=String(t).trim();
@@ -851,9 +854,9 @@ function goBack(){
   if(page==='workshop') leaveWorkshop();
   else if(page==='review') closeReview();
   else if(page==='game'){
-    if(!G||G.over){ G=null; show('home'); renderHome(); return }
+    if(!G||G.over){ exitGame(); return }
     if(G.busy){ toast('Önce bu hamle bitsin.'); return }
-    confirmBox('Oyundan çıkılsın mı?','Oyun bitecek; armalar ve sıralama kaybolacak.','Evet, çık',()=>{ G=null; show('home'); renderHome() },'Hayır, devam et');
+    confirmBox('Oyundan çıkılsın mı?','Oyun bitecek; armalar ve sıralama kaybolacak.','Evet, çık',exitGame,'Hayır, devam et');
   }
 }
 
@@ -1083,7 +1086,7 @@ function newGameModal(fromEdit){
   const mk=(key,icon,title,sub)=>{ const b=btn('','tbtn'+(from===key?' on':''),()=>{from=key;choice.querySelectorAll('.tbtn').forEach(x=>x.classList.toggle('on',x===b))});
     const t=el('span'); t.append(el('b',null,title),el('br'),el('span','muted',sub)); b.append(el('span','ti',icon),t); choice.appendChild(b) };
   mk('example','📋','Örnek oyunla başla','Sorular, kareler ve kartlar hazır gelir; istediğini değiştirirsin.');
-  mk('blank','📄','Boş başla','Sorular boş gelir, kendin yazarsın. Tahta ve şans kartları hazır gelir; istediğini değiştirirsin.');
+  mk('blank','📄','Hazır tahtayla başla','Sorular boş gelir, kendin yazarsın. Tahta ve şans kartları hazır gelir; istediğini değiştirirsin.');
   body.appendChild(el('div','f wide',null)).appendChild(el('span',null,'Nereden başlayalım?'));
   body.appendChild(choice);
   const foot=el('div','mfoot');
@@ -1383,6 +1386,11 @@ function tabShare(box){
   cp.appendChild(btn('👁 Oyunumu incele','btn light',()=>openReview(CUR,'workshop')));
   box.appendChild(cp);
 
+  const tp=panel('🎲 Oyunumu test et');
+  tp.appendChild(el('p','mtext','İndirmeden önce oyununu bir kez oyna: soruların, karelerin ve kartların nasıl çalıştığını gör. Oyun bitince ya da çıkınca buraya, Atölye’ye dönersin.'));
+  tp.appendChild(btn('🎲 Oyunumu test et','btn big',()=>{ flush(); playModal(CUR,false,{returnTo:'workshop'}) }));
+  box.appendChild(tp);
+
   const dp=panel('💾 Oyununu dosya olarak kaydet');
   dp.appendChild(el('p','mtext','“Oyunumu indir” düğmesi oyununu tek bir dosya olarak indirir. Bu dosyayı bilgisayarda çift tıklayarak açıp oynayabilir, öğretmenine gönderebilir ya da başka bir cihazda “Dosyadan oyun yükle” ile açabilirsin.'));
   dp.appendChild(btn('⬇️ Oyunumu indir','btn green big',()=>exportGame(CUR)));
@@ -1468,7 +1476,7 @@ async function openGalleryGame(slug){
 // "Oyna" penceresi: oyuncular burada seçilir. Kendi oyunlarında ve örnek oyunda
 // tahta şekli ve ayarlar katlanmış bir bölümde değiştirilebilir; galeri oyunlarında
 // (locked) hazırlayan grubun ayarları geçerlidir.
-function playModal(g,locked){
+function playModal(g,locked,opts){
   if(!locked) selectForPlay(g);
   const m=openModal(); const body=el('div','mbody');
   m.append(modalHead('▶ '+g.emoji+' '+gTitle(g),'#16a34a',true),body);
@@ -1513,7 +1521,7 @@ function playModal(g,locked){
   foot.append(btn('Vazgeç','btn light',closeModal),btn('Oyunu başlat ▶','btn green',()=>{
     PL.count=+sel.value;
     names.querySelectorAll('input').forEach((x,i)=>{ PL.names[i]=x.value.trim()||PLAYER_DEFAULTS[i] });
-    store.set('players',PL); closeModal(); startGame(g);
+    store.set('players',PL); closeModal(); PLAY_RETURN=(opts&&opts.returnTo)||null; startGame(g);
   }));
   body.appendChild(foot);
 }
@@ -1653,11 +1661,17 @@ $('rvDownload').onclick=()=>{ if(rvEditable()) exportGame(RV.game) };
    9) Oyun
    ========================================================= */
 let G=null;
+let PLAY_RETURN=null;   // 'workshop': Atölye'den test için açıldı; oyundan çıkınca Atölye'ye dönülür
+function exitGame(){
+  G=null; const ret=PLAY_RETURN; PLAY_RETURN=null;
+  if(ret==='workshop'&&LIB.includes(CUR)){ show('workshop'); renderWorkshop(); window.scrollTo(0,0); return }
+  show('home'); renderHome();
+}
 function startGame(game){
   game=game||CUR; flush();
   const g=normalizeGame(clone(game));   // boş kategori adı vb. oyunda düzgün görünsün
   const lists=g.categories.map(c=>c.questions.filter(qValid).map(q=>({q:q.q.trim(),a:q.a.trim(),wrong:q.wrong.map(w=>(w||'').trim()).filter(Boolean)})));
-  if(lists.every(l=>!l.length)){ alertBox('Hiç soru yok','Bu oyunda henüz tamamlanmış soru yok. “Düzenle” düğmesiyle Oyun Atölyesi’ne girip soru ekleyin.'); return }
+  if(lists.every(l=>!l.length)){ PLAY_RETURN=null; alertBox('Hiç soru yok','Bu oyunda henüz tamamlanmış soru yok. “Düzenle” düğmesiyle Oyun Atölyesi’ne girip soru ekleyin.'); return }
   G={
     src:game, g, S:SHAPES[g.shape], sq:g.squares, set:g.settings, lists, decks:lists.map(()=>[]), cardDeck:[],
     players:Array.from({length:PL.count},(_,i)=>({name:PL.names[i]||PLAYER_DEFAULTS[i],color:PLAYER_COLORS[i],pos:0,tokens:0,skip:false})),
@@ -1856,8 +1870,8 @@ function askQuestion(p,catIdx,mult){
     const head=el('div','mhead'); head.style.background=C.color;
     head.append(el('span',null,C.icon+' '+C.name+(mult>1?' · ⭐ BONUS':'')),el('span',null,p.name+' · +'+prize+' 🛡️'));
     const body=el('div','mbody');
-    let tbar=null, timerId=null, done=false;
-    if(G.set.timer>0){ tbar=el('div','timer'); tbar.appendChild(el('i')); body.appendChild(tbar) }
+    let tbar=null, tsec=null, timerId=null, done=false;
+    if(G.set.timer>0){ const tb=el('div','timerbox'); tbar=el('div','timer'); tbar.appendChild(el('i')); tsec=el('span','tsec',G.set.timer+' sn'); tsec.setAttribute('aria-label','Kalan süre'); tb.append(tbar,tsec); body.appendChild(tb) }
     body.appendChild(el('p','qtext',item.q));
     const res=el('div','result');
     const foot=el('div','mfoot'); const next=btn('Devam ▶','btn hidden',()=>{closeModal();resolve()}); foot.appendChild(next);
@@ -1910,6 +1924,7 @@ function askQuestion(p,catIdx,mult){
       timerId=Q_TIMER=setInterval(()=>{
         const left=Math.max(0,1-(Date.now()-t0)/total);
         fill.style.width=(left*100)+'%'; fill.style.background=left<.25?'#dc2626':'#7c3aed';
+        tsec.textContent=Math.ceil(left*G.set.timer)+' sn'; tsec.classList.toggle('low',left<.25);
         if(left<=0){ stopTimer(); onTimeout() }
       },100);
     }
@@ -1965,8 +1980,8 @@ function showRanking(winner){
   sorted.forEach((p,i)=>{ const r=el('div'); const d=el('span','dot'); d.style.background=p.color; r.append(el('span','m',medals[i]||(i+1)+'.'),d,el('span','n',p.name),el('span',null,'🛡️ '+p.tokens)); rk.appendChild(r) });
   body.appendChild(rk);
   const foot=el('div','mfoot');
-  const toMenu=()=>{closeModal();G=null;show('home');renderHome()};
-  foot.append(btn('Aynı oyuncularla tekrar','btn light',()=>{const src=G.src;closeModal();startGame(src)}), btn('Ana menü','btn',toMenu));
+  const toMenu=()=>{closeModal();exitGame()};
+  foot.append(btn('Aynı oyuncularla tekrar','btn light',()=>{const src=G.src;closeModal();startGame(src)}), btn(PLAY_RETURN==='workshop'?'🛠️ Atölyeye dön':'Ana menü','btn',toMenu));
   body.appendChild(foot); m.append(head,body);
   m.onback=toMenu;   // oyun bittiyse geri tuşu ana menüye döner
 }
