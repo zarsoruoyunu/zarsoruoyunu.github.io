@@ -310,6 +310,7 @@
   .phead h2{margin:0}
   .pdesc{margin:0 0 12px;font-size:14px;line-height:1.45}
   .libitem .gt>span{display:block;font-size:14px}
+  .gt *,.rvmeta>div,.mbody>p{overflow-wrap:anywhere}   /* boşluksuz uzun yazı kartın dışına taşmasın */
   .libitem .gt>.tag{display:inline-block;margin-top:5px;font-size:12px}
   .btn.more[aria-expanded="true"]{background:#ede9fe;border-color:#c4b5fd;box-shadow:0 2px 0 #c4b5fd;transform:translateY(2px)}
   .more-row{flex-basis:100%;display:flex;gap:6px;flex-wrap:wrap;padding-top:8px;border-top:1px dashed var(--line)}
@@ -1123,9 +1124,9 @@ $('kbdBtn2').onclick=()=>{ if(!G||!G.busy) showShortcuts() };
 function newGameModal(fromEdit){
   const m=openModal(); const body=el('div','mbody');
   if(fromEdit) body.appendChild(help('Örnek oyun herkes için aynı kalsın diye değiştirilemez. Kendi oyununu oluştur; istersen örnek oyunun soruları ve kareleriyle başla, sonra istediğini değiştir.'));
-  const name=el('input'); name.maxLength=40; name.placeholder='Örn: Uzay Macerası';
+  const name=el('input'); name.maxLength=40; name.placeholder='Örn: Uzay Macerası'; limitize(name,40);
   body.appendChild(field('Oyununun adı ne olsun?',name,'wide'));
-  const grp=el('input'); grp.maxLength=120; grp.placeholder='Örn: 5-A Grup 2';
+  const grp=el('input'); grp.maxLength=120; grp.placeholder='Örn: 5-A Grup 2'; limitize(grp,120);
   const gf=field('Grup adı (isteğe bağlı, soyad yazma)',grp,'wide'); gf.style.marginTop='12px'; body.appendChild(gf);
   let from='example';
   const choice=el('div','choice');
