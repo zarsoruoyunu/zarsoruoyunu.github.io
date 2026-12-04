@@ -1117,7 +1117,7 @@ function showShortcuts(){
   m.append(modalHead('⌨️ Klavye kısayolları','#7c3aed',true),body);
   body.appendChild(el('p','mtext','Bilgisayarda oyunu fare yerine klavyeyle de yönetebilirsin; projeksiyonda oynarken işe yarar.'));
   const t=el('div','kbdlist');
-  [['Boşluk','Oyun ekranında zar atar'],['A B C D','Soru açıkken şık seçer (1 2 3 4 de olur)'],['Enter','Seçili düğmeye basar, örneğin cevaptan sonra “Devam”'],['Esc','Sağ üstünde ✕ olan pencereyi kapatır'],['Tab','Düğmeler arasında gezinir; seçili düğmenin etrafında mavi çerçeve görünür']]
+  [['Boşluk','Oyun ekranında zar atar (Tab ile bir düğme seçiliyse o düğmeye basar)'],['A B C D','Soru açıkken şık seçer (1 2 3 4 de olur)'],['Enter','Seçili düğmeye basar, örneğin cevaptan sonra “Devam”'],['Esc','Sağ üstünde ✕ olan pencereyi kapatır'],['Tab','Düğmeler arasında gezinir; seçili düğmenin etrafında mavi çerçeve görünür']]
     .forEach(([k,v])=>{ const r=el('div'); r.append(el('kbd',null,k),el('span',null,v)); t.appendChild(r) });
   body.appendChild(t);
   const f=el('div','mfoot'); f.appendChild(btn('Tamam','btn',closeModal)); body.appendChild(f);
@@ -2096,7 +2096,7 @@ document.addEventListener('keydown',e=>{
     return;
   }
   const tag=document.activeElement&&document.activeElement.tagName;
-  if(e.code==='Space' && G && !G.over && !$('game').classList.contains('hidden') && !['INPUT','TEXTAREA','SELECT'].includes(tag)){ e.preventDefault(); rollTurn() }
+  if(e.code==='Space' && G && !G.over && !$('game').classList.contains('hidden') && !['INPUT','TEXTAREA','SELECT','BUTTON','A','SUMMARY'].includes(tag)){ e.preventDefault(); rollTurn() }   // odak bir düğmedeyse Boşluk o düğmeye basar
 });
 
 // Beklenmedik hatalarda sayfa sessizce bozulmasın: bir kez uyarı gösterilir.
