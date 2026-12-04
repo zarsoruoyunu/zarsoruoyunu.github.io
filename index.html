@@ -643,6 +643,7 @@ function limitize(box,max){
     box.classList.toggle('nearlim',show);
   };
   box.addEventListener('input',upd); box.addEventListener('focus',upd);
+  setTimeout(()=>{ if(box.isConnected) upd() },0);   // dolu gelen kutuda da sayaç baştan görünsün
   box.addEventListener('beforeinput',e=>{
     if(!/^insert/.test(e.inputType)||box.value.length<max||box.selectionStart!==box.selectionEnd) return;
     if(Date.now()-LIM_TOAST>3000){ LIM_TOAST=Date.now(); toast('✋ Bu kutuya en fazla '+max+' harf yazılabilir (boşluklar da sayılır).',3500) }
