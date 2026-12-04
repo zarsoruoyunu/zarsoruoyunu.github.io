@@ -185,6 +185,7 @@
   .wshead h1{font-size:clamp(19px,4.6vw,28px);flex:1 1 200px;min-width:0;overflow-wrap:anywhere}
   .saved{font-size:13px;font-weight:800;color:var(--muted)}
   .saved.just{color:var(--good)}
+  .saved.fail{color:#fff;background:var(--bad);padding:3px 8px;border-radius:8px}
   .tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;margin-bottom:6px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
   .tab{flex:none;border:2px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-weight:900;font-size:15px;min-height:44px;white-space:nowrap}
   .tab .n{display:inline-flex;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.08);align-items:center;justify-content:center;font-size:12px;margin-right:6px}
@@ -233,6 +234,7 @@
   .ccard{border:2px solid var(--line);border-left:8px solid var(--special);border-radius:14px;padding:12px;margin-bottom:10px;background:#fff}
   .checklist{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-weight:700}
   .checklist li{display:flex;gap:8px;align-items:flex-start;line-height:1.4}
+  .checklist li.err{color:#991b1b}
   .choice{display:grid;gap:8px;margin:10px 0}
   .rulebox{margin-top:14px;border:2px solid var(--line);border-radius:12px;padding:8px 12px}
   .rulebox summary{font-weight:900;cursor:pointer;min-height:32px;display:flex;align-items:center}
@@ -727,12 +729,24 @@ let PL = (()=>{ const p=store.get('players')||{}; return {count:int(p.count,2,6,
 const allGames = ()=>[EXAMPLE].concat(LIB);
 const findGame = id=>allGames().find(g=>g.id===id);
 let saveTimer=null;
-function persist(){ clearTimeout(saveTimer); saveTimer=null; store.set('games',LIB); store.set('current',CUR.id) }
+// SAVE_OK: son kayıt gerçekten yazıldı mı? Yazılamadıysa Atölye'de kalıcı kırmızı uyarı durur
+// ("Kaydedildi" yazmaz), öğrenci oyununu dosya olarak indirerek korur.
+let SAVE_OK=true;
+function persist(){ clearTimeout(saveTimer); saveTimer=null; const a=store.set('games',LIB), b=store.set('current',CUR.id); SAVE_OK=a&&b; return SAVE_OK }
+function savedLabel(){
+  const s=$('saved'); clearTimeout(s.t); s.classList.remove('just');
+  s.classList.toggle('fail',!SAVE_OK);
+  s.textContent=SAVE_OK?'💾 Bu cihazda kaydediliyor':'⚠️ Kaydedilemedi! Oyununu “Oyunumu indir” ile dosya olarak sakla';
+}
 function touch(){
   CUR.updatedAt=Date.now();
   if(CUR.id==='ornek'){ store.set('exampleSettings',CUR.settings); store.set('exampleShape',CUR.shape); return }
   clearTimeout(saveTimer);
-  saveTimer=setTimeout(()=>{ persist(); const s=$('saved'); s.textContent='✓ Kaydedildi'; s.classList.add('just'); clearTimeout(s.t); s.t=setTimeout(()=>{ s.textContent='💾 Bu cihazda kaydediliyor'; s.classList.remove('just') },1500); showDlState() },350);
+  saveTimer=setTimeout(()=>{
+    const ok=persist(); savedLabel();
+    if(ok){ const s=$('saved'); s.textContent='✓ Kaydedildi'; s.classList.add('just'); s.t=setTimeout(savedLabel,1500) }
+    showDlState();
+  },350);
 }
 function flush(){ if(saveTimer) persist() }
 // Son indirmeden sonra değişiklik var mı? (oyun dosyası = asıl yedek)
@@ -1098,7 +1112,7 @@ function openWorkshop(tab,opts){
   if(tab) WS_TAB=tab;
   WS_SNAP=clone(CUR); WS_NEW=!!(opts&&opts.isNew); WS_PREV=opts&&opts.prevId; WS_RETURN=(opts&&opts.returnTo)||null;
   WS_CAT=Math.min(WS_CAT,CUR.categories.length-1);
-  show('workshop'); renderWorkshop();
+  show('workshop'); renderWorkshop(); savedLabel();
 }
 function renderWorkshop(){
   showDlState();
@@ -1519,7 +1533,8 @@ async function shareGalleryLink(it){
    ========================================================= */
 // Oyundaki olası sorunların listesi (Atölye'nin 6. adımında ve İnceleme'de kullanılır).
 function checkItems(g){
-  const L=[], it=(ok,text)=>L.push({ok,text});
+  // ok: tamam (✅) · tip: öneri (💡, oyunu bozmaz) · ikisi de değilse düzeltilmesi gereken hata (⚠️)
+  const L=[], it=(ok,text,tip)=>L.push({ok,text,tip:!ok&&!!tip});
   it(!!g.title.trim(),g.title.trim()?'Oyunun bir adı var: '+g.title.trim():'Oyunun adı yok (Atölye 1. adım).');
   // Galeri herkese açık: hazırlayanlarda soyad olmamalı. İki kelimelik adları uyarır
   // (grup/sınıf adları ve sayı içerenler hariç); "Ayşe Nur" gibi çift adlar da uyarı verebilir.
@@ -1528,8 +1543,9 @@ function checkItems(g){
   const onBoard=new Set(g.squares.filter(s=>s.type==='q').map(s=>s.cat));
   g.categories.forEach((c,i)=>{
     const n=c.questions.filter(qValid).length, nm=c.name.trim()||('Kategori '+(i+1));
-    it(n>=3,c.icon+' '+nm+': '+n+' soru'+(n<3?' (en az 3 soru önerilir)':''));
-    if(!onBoard.has(i)) it(false,'“'+nm+'” kategorisinin tahtada karesi yok; soruları sadece bonus sorularda çıkar.');
+    if(n===0) it(false,c.icon+' '+nm+': hiç tamamlanmış soru yok. Bu kategoriden soru çıkmaz; soru ekle ya da kategoriyi sil.');
+    else it(n>=3,c.icon+' '+nm+': '+n+' soru'+(n<3?' (en az 3 soru önerilir; az olunca aynı sorular sık tekrar eder)':''),true);
+    if(!onBoard.has(i)) it(false,'“'+nm+'” kategorisinin tahtada karesi yok; soruları sadece bonus sorularda çıkar.',true);
   });
   const all=g.categories.flatMap(c=>c.questions);
   const bad=all.filter(q=>!qValid(q)&&(q.q.trim()||q.a.trim()||q.wrong.some(w=>(w||'').trim()))).length;
@@ -1543,8 +1559,11 @@ function checkItems(g){
 }
 function checklistEl(g){
   const ul=el('ul','checklist');
-  checkItems(g).forEach(({ok,text})=>{ const li=el('li'); li.append(el('span',null,ok?'✅':'⚠️'),el('span',null,text)); ul.appendChild(li) });
-  return ul;
+  const items=checkItems(g);
+  items.forEach(({ok,text,tip})=>{ const li=el('li',tip?'tip':(!ok?'err':null)); li.append(el('span',null,ok?'✅':tip?'💡':'⚠️'),el('span',null,text)); ul.appendChild(li) });
+  const errs=items.filter(x=>!x.ok&&!x.tip).length;
+  const box=el('div'); box.append(el('p','hint',errs?'⚠️ olanları düzeltmelisin. 💡 olanlar öneridir; istersen uygula.':'Düzeltilmesi gereken bir şey yok. 💡 olanlar öneridir; istersen uygula.'),ul);
+  return box;
 }
 let RV={game:null,from:'home'};
 function openReview(g,from){ flush(); RV={game:g,from:from||'home'}; show('review'); renderReview() }
@@ -1690,7 +1709,9 @@ function placePawns(still){
 function pawnSpot(pos,k,count){
   const c=$('c'+pos); if(!c) return null;
   const w=c.offsetWidth, h=c.offsetHeight, size=Math.max(10,w*.26);
-  const x=c.offsetLeft+w/2+(k-(count-1)/2)*size*.75-size/2, y=c.offsetTop+h*.93-size;
+  // 4'ten fazla piyon aynı karedeyse iki sıra olur; kareden taşmazlar.
+  const per=count>4?Math.ceil(count/2):count, row=Math.floor(k/per), col=k%per, inRow=row?count-per:per;
+  const x=c.offsetLeft+w/2+(col-(inRow-1)/2)*size*.75-size/2, y=c.offsetTop+h*.93-size-row*size*.85;
   return {size, t:'translate('+x+'px,'+y+'px)'};
 }
 function renderPawns(){ placePawns(false) }
