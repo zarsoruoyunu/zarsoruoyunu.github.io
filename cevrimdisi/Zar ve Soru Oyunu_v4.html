@@ -311,7 +311,9 @@
   .phead h2{margin:0}
   .pdesc{margin:0 0 12px;font-size:14px;line-height:1.45}
   .libitem .gt>span{display:block;font-size:14px}
-  .gt *,.rvmeta>div,.mbody>p{overflow-wrap:anywhere}   /* boşluksuz uzun yazı kartın dışına taşmasın */
+  .gt *,.rvmeta>div,.mbody>p{overflow-wrap:anywhere}
+.galerr{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;border-radius:12px;background:#fef3c7;color:#78350f}
+.galerr p{margin:0;flex:1 1 220px}   /* boşluksuz uzun yazı kartın dışına taşmasın */
   .libitem .gt>.tag{display:inline-block;margin-top:5px;font-size:12px}
   .btn.more[aria-expanded="true"]{background:#ede9fe;border-color:#c4b5fd;box-shadow:0 2px 0 #c4b5fd;transform:translateY(2px)}
   .more-row{flex-basis:100%;display:flex;gap:6px;flex-wrap:wrap;padding-top:8px;border-top:1px dashed var(--line)}
@@ -1490,15 +1492,31 @@ function tabShare(box){
    Site internetteyken oyunlar/liste.json okunur. Bu liste, sitedeki
    "oyunlar" klasörüne yüklenen oyun dosyalarından otomatik üretilir.
    ========================================================= */
-let GALLERY=null;
+let GALLERY=null, GAL_ERR=false;
+// Liste yoksa (404, galerisi olmayan bir yerde açılmış) bölüm gizli kalır. İnternet
+// kesintisi gibi başka bir hatada bölüm kaybolmaz: uyarı ve "Tekrar dene" çıkar.
 async function loadGallery(){
   if(location.protocol!=='http:'&&location.protocol!=='https:') return null;
   try{
     const r=await fetch('oyunlar/liste.json',{cache:'no-cache'});
-    if(!r.ok) return null;
-    const d=await r.json(); GALLERY=Array.isArray(d.games)?d.games:[];
-  }catch(e){ GALLERY=null }
+    if(r.status===404){ GALLERY=null; GAL_ERR=false }
+    else{
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      const d=await r.json(); GALLERY=Array.isArray(d.games)?d.games:[]; GAL_ERR=false;
+    }
+  }catch(e){ GALLERY=null; GAL_ERR=true }
   renderGallery(); return GALLERY;
+}
+// Bağlantı geri gelince kendiliğinden bir kez daha dener.
+addEventListener('online',()=>{ if(GAL_ERR) loadGallery().then(galleryLinkGame) });
+// Galeri linki (?oyun=...) ile gelindiyse oyun bir kez açılır; liste ilk seferde
+// yüklenemediyse "Tekrar dene" başarılı olunca açılır.
+let LINK_SLUG=new URLSearchParams(location.search).get('oyun');
+function galleryLinkGame(){
+  if(!LINK_SLUG||!GALLERY) return;
+  const slug=LINK_SLUG; LINK_SLUG=null;
+  if(GALLERY.some(x=>x.slug===slug)) openGalleryGame(slug);
+  else toast('Bu oyun galeride bulunamadı.',4000);
 }
 const galleryUrl=slug=>location.origin+location.pathname+'?oyun='+encodeURIComponent(slug);
 // Liste uzamasın diye: ilk 5 oyun görünür, gerisi "Tümünü göster" ile açılır.
@@ -1507,8 +1525,22 @@ const GAL_SHOW=5, GAL_SEARCH_FROM=7, NEW_DAYS=7;
 let GAL_OPEN=false, GAL_Q='';
 const fold=s=>String(s||'').toLocaleLowerCase('tr').replace(/[çğıöşüâîû]/g,m=>({ç:'c',ğ:'g',ı:'i',ö:'o',ş:'s',ü:'u',â:'a',î:'i',û:'u'}[m]));
 function renderGallery(){
-  const p=$('galleryPanel'); if(!GALLERY){ p.classList.add('hidden'); return }
+  const p=$('galleryPanel');
+  if(!GALLERY&&!GAL_ERR){ p.classList.add('hidden'); return }
   p.classList.remove('hidden');
+  if(GAL_ERR){
+    $('galleryTitle').textContent='🏫 Sınıfın oyunları';
+    $('gallerySearch').classList.add('hidden'); $('galleryMore').classList.add('hidden');
+    const list=$('galleryList'); list.innerHTML='';
+    const box=el('div','galerr');
+    box.append(el('p',null,'⚠️ Sınıfın oyunları şu an yüklenemedi. İnternet bağlantını kontrol edip tekrar dene.'));
+    const again=btn('🔄 Tekrar dene','btn small',async()=>{
+      again.disabled=true; again.textContent='⏳ Yükleniyor…';
+      await loadGallery(); galleryLinkGame();
+      if(GAL_ERR){ const b=$('galleryList').querySelector('button'); if(b) b.focus(); toast('Yine yüklenemedi. Biraz sonra tekrar dene.',3500) }   // kutu yeniden çizildi: odak kaybolmasın
+    });
+    box.append(again); list.appendChild(box); return;
+  }
   $('galleryTitle').textContent='🏫 Sınıfın oyunları'+(GALLERY.length?' ('+GALLERY.length+')':'');
   $('gallerySearch').classList.toggle('hidden',GALLERY.length<GAL_SEARCH_FROM);
   renderGalleryList();
@@ -2123,11 +2155,9 @@ window.addEventListener('unhandledrejection',e=>softError(e.reason));
   renderHome();
   if(HL){ focusMyGame(HL); toast('“'+gTitle(CUR)+'” Oyunlarım listesinde. Oynamak, düzenlemek ya da incelemek için düğmelerini kullan.',5000) }
   // Galeri linki: ...?oyun=uzay-macerasi doğrudan o oyunu açar.
-  loadGallery().then(list=>{
-    const slug=new URLSearchParams(location.search).get('oyun');
-    if(!slug||!list) return;
-    if(list.some(x=>x.slug===slug)) openGalleryGame(slug);
-    else toast('Bu oyun galeride bulunamadı.',4000);
+  loadGallery().then(()=>{
+    galleryLinkGame();
+    if(GAL_ERR && LINK_SLUG) toast('Oyun açılamadı: sınıfın oyunları yüklenemedi. Aşağıdan “Tekrar dene”ye bas.',5000);
   });
 })();
 </script>
