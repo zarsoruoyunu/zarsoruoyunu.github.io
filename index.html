@@ -410,7 +410,7 @@
 <section id="workshop" class="page hidden">
   <div class="wshead">
     <h1 id="wsTitle">🛠️ Oyun Atölyesi</h1>
-    <span class="saved" id="saved">💾 Bu cihazda kaydediliyor</span>
+    <span class="saved" id="saved">💾 Bu tarayıcıya kaydedildi</span>
     <span class="tag" id="dlState"></span>
     <button class="btn light" id="wsCancel" type="button">✕ Vazgeç</button>
     <button class="btn green" id="wsDone" type="button">✔ Bitti</button>
@@ -793,12 +793,13 @@ function persist(){ clearTimeout(saveTimer); saveTimer=null; const a=store.set('
 function savedLabel(){
   const s=$('saved'); clearTimeout(s.t); s.classList.remove('just');
   s.classList.toggle('fail',!SAVE_OK);
-  s.textContent=SAVE_OK?'💾 Bu cihazda kaydediliyor':'⚠️ Kaydedilemedi! Oyununu “Oyunumu indir” ile dosya olarak sakla';
+  s.textContent=SAVE_OK?'💾 Bu tarayıcıya kaydedildi':'⚠️ Kaydedilemedi! Oyununu “Oyunumu indir” ile dosya olarak sakla';
 }
 function touch(){
   CUR.updatedAt=Date.now();
   if(CUR.id==='ornek'){ store.set('exampleSettings',CUR.settings); store.set('exampleShape',CUR.shape); return }
   clearTimeout(saveTimer);
+  { const s=$('saved'); if(SAVE_OK&&s){ clearTimeout(s.t); s.classList.remove('just'); s.textContent='⏳ Kaydediliyor…' } }   // yazarken: henüz kaydedilmedi
   saveTimer=setTimeout(()=>{
     const ok=persist(); savedLabel();
     if(ok){ const s=$('saved'); s.textContent='✓ Kaydedildi'; s.classList.add('just'); s.t=setTimeout(savedLabel,1500) }
