@@ -233,6 +233,7 @@
   /* Karakter sayacı: sınıra yaklaşınca kutunun sağ alt köşesinde görünür */
   .f,.fl{position:relative}
   .lim{position:absolute;right:9px;bottom:7px;font-size:12px;font-weight:800;color:#78716c;background:rgba(255,255,255,.92);border-radius:6px;padding:1px 5px;pointer-events:none;font-variant-numeric:tabular-nums}
+  .lim.near{color:#92400e;background:#fef3c7}
   .lim.max{color:#fff;background:var(--bad)}
   .nearlim{padding-right:68px!important}
   .in-ok{border-color:#86efac;background:#f0fdf4}
@@ -636,13 +637,13 @@ let LIM_TOAST=0;
 function limitize(box,max){
   const near=Math.max(5,Math.ceil(max*0.2)); let tag=null;
   const upd=()=>{
-    const n=box.value.length, show=n>=max-near;
+    const n=box.value.length, isNear=n>=max-near, show=isNear||document.activeElement===box;   // yazarken hep, sınıra yakınken her zaman
     if(show&&!tag){ tag=el('span','lim'); tag.setAttribute('aria-hidden','true') }
     if(tag){ if(show&&!tag.isConnected) box.after(tag); if(!show&&tag.isConnected) tag.remove();
-      tag.textContent=n+' / '+max; tag.classList.toggle('max',n>=max) }
+      tag.textContent=n+' / '+max; tag.classList.toggle('near',isNear&&n<max); tag.classList.toggle('max',n>=max) }
     box.classList.toggle('nearlim',show);
   };
-  box.addEventListener('input',upd); box.addEventListener('focus',upd);
+  box.addEventListener('input',upd); box.addEventListener('focus',upd); box.addEventListener('blur',()=>setTimeout(upd,0));
   setTimeout(()=>{ if(box.isConnected) upd() },0);   // dolu gelen kutuda da sayaç baştan görünsün
   box.addEventListener('beforeinput',e=>{
     if(!/^insert/.test(e.inputType)||box.value.length<max||box.selectionStart!==box.selectionEnd) return;
