@@ -85,9 +85,14 @@
   .board.tapinfo .cell{cursor:pointer}
   .cell.flash{animation:flash .6s}
   @keyframes flash{50%{box-shadow:inset 0 0 0 4px #facc15}}
-  .pawns{position:absolute;inset:auto 0 5% 0;display:flex;flex-wrap:wrap;justify-content:center;gap:1px;padding:0 2px}
-  .pawn{width:calc(var(--c) * .26);height:calc(var(--c) * .26);border-radius:50%;border:2px solid #fff;box-shadow:0 2px 3px rgba(0,0,0,.35)}
-  .pawn.active{animation:bob .8s infinite alternate}
+  /* Piyonlar tahtanın üstünde ayrı bir katmanda durur ve kareden kareye kayar (silinip yeniden çizilmez). */
+  .board.play{position:relative}
+  .pawnlayer{position:absolute;inset:0;pointer-events:none;z-index:2}
+  .pawn{position:absolute;left:0;top:0;width:var(--pw,14px);height:var(--pw,14px);transition:transform .22s cubic-bezier(.3,.7,.4,1);will-change:transform}
+  .pawnlayer.still .pawn{transition:none}
+  .pawn i{display:block;width:100%;height:100%;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 3px rgba(0,0,0,.35);box-sizing:border-box}
+  .pawn.active{z-index:1}
+  .pawn.active i{animation:bob .8s ease-in-out infinite alternate}
   @keyframes bob{to{transform:translateY(-3px)}}
   .center{background:linear-gradient(160deg,#fff7ed,#fde68a);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(5px,1.6vw,14px);padding:8px;min-width:0;min-height:0;text-align:center}
   .center .chint{font-weight:800;color:#78716c;font-size:clamp(12px,2.4vw,16px);padding:0 8px}
@@ -906,7 +911,6 @@ function renderBoard(b,g,opts){
     d.appendChild(el('div','lb',info.label));
     if(info.badge) d.appendChild(el('div','nb',info.badge));
     if(opts.numbers||!S.loop) d.appendChild(el('div','num',String(i+1)));
-    d.appendChild(el('div','pawns'));
     if(opts.tapInfo&&!opts.onCell) d.onclick=()=>toast('Kare '+(i+1)+': '+cellText(sq,g));
     if(opts.onCell){ d.type='button'; d.title='Kare '+(i+1); d.setAttribute('aria-label','Kare '+(i+1)+': '+(info.label||'boş')); d.onclick=()=>opts.onCell(i) }
     b.appendChild(d);
@@ -1620,6 +1624,8 @@ function buildGameBoard(){
   if(S.loop){ ctrl.classList.remove('topbar') }
   else { ctrl.classList.add('topbar'); ctrl.style.gridArea=''; b.parentNode.insertBefore(ctrl,b) }
   renderBoard(b,G.g,{center:S.loop?ctrl:null,ids:true,tapInfo:true});
+  buildPawns();
+  if(!b._ro2&&window.ResizeObserver){ b._ro2=new ResizeObserver(()=>placePawns(true)); b._ro2.observe(b) }   // ekran boyu değişince piyonlar yerinde kalsın
   renderLegend();
 }
 function renderLegend(){
@@ -1630,12 +1636,30 @@ function renderLegend(){
   Object.keys(EFFECTS).forEach(k=>{ if(used.has(k)) lg.appendChild(el('div',null,EFFECTS[k].icon+' '+EFFECTS[k].name)) });
   lg.appendChild(el('div',null,G.S.loop?'🚩 Başlangıç':'🏁 Bitiş: başa dön'));
 }
-function renderPawns(){
-  document.querySelectorAll('#board .pawns').forEach(p=>p.innerHTML='');
+// Piyonlar bir kez oluşturulur; konumları değişince CSS geçişiyle yeni kareye kayar.
+function buildPawns(){
+  const layer=el('div','pawnlayer'); $('board').appendChild(layer); G.pawnLayer=layer;
+  G.pawnEls=G.players.map(p=>{ const pw=el('div','pawn'); pw.title=p.name; const i=el('i'); i.style.background=p.color; pw.appendChild(i); layer.appendChild(pw); return pw });
+  placePawns(true);
+}
+function placePawns(still){
+  if(!G||!G.pawnEls) return;
+  const layer=G.pawnLayer; if(still) layer.classList.add('still');
+  const at={}; G.players.forEach(p=>{ (at[p.pos]=at[p.pos]||[]).push(p) });
   G.players.forEach((p,i)=>{
-    const pw=el('div','pawn'+(i===G.turn?' active':'')); pw.style.background=p.color; pw.title=p.name;
-    const c=$('c'+p.pos); if(c) c.querySelector('.pawns').appendChild(pw);
+    const c=$('c'+p.pos), pw=G.pawnEls[i]; if(!c) return;
+    const w=c.offsetWidth, h=c.offsetHeight, size=Math.max(10,w*.26), here=at[p.pos], k=here.indexOf(p);
+    const x=c.offsetLeft+w/2+(k-(here.length-1)/2)*size*.75-size/2, y=c.offsetTop+h*.93-size;
+    pw.style.setProperty('--pw',size+'px'); pw.style.transform='translate('+x+'px,'+y+'px)';
+    pw.classList.toggle('active',i===G.turn);
   });
+  if(still){ void layer.offsetWidth; layer.classList.remove('still') }
+}
+function renderPawns(){ placePawns(false) }
+const CALM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function hopPawn(p){
+  const pw=G.pawnEls&&G.pawnEls[G.players.indexOf(p)]; if(!pw||CALM||!pw.firstChild.animate) return;
+  pw.firstChild.animate([{transform:'none'},{transform:'translateY(-55%) scale(1.1)'},{transform:'none'}],{duration:220,easing:'ease-out'});
 }
 function renderScore(){
   const box=$('scoreList'); box.innerHTML='';
@@ -1691,7 +1715,7 @@ async function move(p,steps){
       p.tokens+=G.set.lapBonus; floatText('+'+G.set.lapBonus+' 🛡️');
       log(p.name+(G.S.loop?' başlangıçtan geçti':' turu tamamlayıp başa döndü')+': +'+G.set.lapBonus+' arma');
     }
-    renderAll(); await sleep(230);
+    renderAll(); hopPawn(p); await sleep(230);
   }
   const c=$('c'+p.pos); c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash');
   await sleep(250);
