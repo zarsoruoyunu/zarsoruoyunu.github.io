@@ -210,8 +210,22 @@
   .chip .cc{font-size:12px;color:var(--muted)}
   .qcard{border:2px solid var(--line);border-left:8px solid var(--qc,#999);border-radius:14px;padding:12px;margin-bottom:10px;background:#fff}
   .qtop{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
-  .qtop .qnum{font-weight:900;font-size:16px}
-  .qtop .btn{margin-left:auto}
+  .qtop .qnum{font-weight:900;font-size:16px;white-space:nowrap}
+  .qtop>.btn{margin-left:auto}
+  .qcard.closed{padding:8px 12px}
+  .qcard.closed .qtop{margin-bottom:0}
+  .qcard.closed .qgrid,.qcard.closed .qwarn{display:none}
+  .qcard.closed .qtop>.btn{display:none}
+  .qhead .tag{flex-shrink:0}
+  .qhead{display:flex;align-items:center;gap:8px;flex:1;min-width:0;background:none;border:0;padding:4px 0;font:inherit;color:inherit;cursor:pointer;text-align:left}
+  .qhead .chev{display:inline-block;transition:transform .15s;font-size:13px;color:var(--muted,#6b7280)}
+  .qcard:not(.closed) .qhead .chev{transform:rotate(90deg)}
+  .qhead .qsum{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#374151}
+  .qhead .qsum.qempty{color:#9ca3af;font-style:italic}
+  .qtools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+  .qtools .qstat{color:var(--muted,#6b7280);font-size:14px;margin-left:auto}
+  .tag .ts{display:none}
+  @media (max-width:560px){ .qhead .qsum{display:none} .qcard.closed .qhead .qsum{display:block} .qtop .tag .tl{display:none} .qtop .tag .ts{display:inline} }
   .qgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .qgrid .full{grid-column:1/-1}
   .fl{display:flex;flex-direction:column;gap:3px;font-size:13px;font-weight:800;color:#57534e;min-width:0}
@@ -1223,29 +1237,50 @@ function tabCats(box){
   box.appendChild(p);
 
   const qp=panel('📝 '+(cat.name||'Kategori')+' soruları');
-  const list=el('div'); qp.appendChild(list);
-  if(!cat.questions.length) list.appendChild(el('p','muted','Henüz soru yok. Aşağıdaki “Soru ekle” düğmesine bas.'));
-  cat.questions.forEach((q,qi)=>list.appendChild(qCard(cat,q,qi,drawChips)));
-  const add=btn('＋ Soru ekle','btn green',()=>{
+  const addQ=()=>{
     if(cat.questions.length>=MAX_Q){ toast('Bir kategoride en fazla '+MAX_Q+' soru olabilir.'); return }
-    cat.questions.push({q:'',a:'',wrong:[]}); touch(); renderWorkshop();
+    const nq={q:'',a:'',wrong:[]}; cat.questions.push(nq); Q_OPEN.add(nq); touch(); renderWorkshop();
     const cards=document.querySelectorAll('.qcard'); const last=cards[cards.length-1];
     if(last){ last.scrollIntoView({block:'center'}); last.querySelector('textarea').focus() }
-  });
-  qp.appendChild(add);
+  };
+  // Üst araç çubuğu: soru ekle, hepsini aç/kapat, sayım
+  const tools=el('div','qtools'), stat=el('span','qstat');
+  const allOpen=()=>cat.questions.length>0&&cat.questions.every(q=>Q_OPEN.has(q));
+  const tog=btn('','btn light small',()=>{ const open=!allOpen(); cat.questions.forEach(q=>open?Q_OPEN.add(q):Q_OPEN.delete(q)); renderWorkshop() });
+  tools.append(btn('＋ Soru ekle','btn green small',addQ));
+  if(cat.questions.length){ tog.textContent=allOpen()?'▴ Hepsini kapat':'▾ Hepsini aç'; tools.appendChild(tog) }
+  tools.appendChild(stat); qp.appendChild(tools);
+  const drawStat=()=>{ const n=cat.questions.length, ok=cat.questions.filter(qValid).length;
+    stat.textContent=n?n+' soru · '+ok+' tamam'+(n-ok?' · '+(n-ok)+' eksik':''):'' };
+  const list=el('div'); qp.appendChild(list);
+  if(!cat.questions.length) list.appendChild(el('p','muted','Henüz soru yok. “＋ Soru ekle” düğmesine bas.'));
+  cat.questions.forEach((q,qi)=>list.appendChild(qCard(cat,q,qi,()=>{drawChips();drawStat()})));
+  drawStat();
+  if(cat.questions.length>2) qp.appendChild(btn('＋ Soru ekle','btn green',addQ));
   box.appendChild(qp);
 }
+// Açık duran soru kartları (soru nesnesine göre; Atölye yeniden çizilince de açık kalır).
+const Q_OPEN=new Set();
 function qCard(cat,q,qi,onCount){
-  const card=el('div','qcard'); card.style.setProperty('--qc',cat.color);
-  const top=el('div','qtop'); const tag=el('span','tag');
-  top.append(el('span','qnum','Soru '+(qi+1)),tag,btn('🗑️ Sil','btn light small',()=>confirmBox('Soru silinsin mi?','“'+(q.q.trim()||'Boş soru').slice(0,80)+'” silinecek.','Sil',()=>{cat.questions.splice(qi,1);touch();renderWorkshop()})));
-  const grid=el('div','qgrid'); const warn=el('div','qwarn');
+  const card=el('div','qcard'+(Q_OPEN.has(q)?'':' closed')); card.style.setProperty('--qc',cat.color);
+  const top=el('div','qtop'); const tag=el('span','tag'), sum=el('span','qsum');
+  const bodyId='qb'+Math.random().toString(36).slice(2,8);
+  const head=btn('','qhead',()=>{
+    const open=card.classList.toggle('closed')===false; head.setAttribute('aria-expanded',open);
+    if(open){ Q_OPEN.add(q); const t=card.querySelector('textarea'); if(t) t.focus() } else Q_OPEN.delete(q);
+  });
+  head.setAttribute('aria-expanded',Q_OPEN.has(q)); head.setAttribute('aria-controls',bodyId);
+  head.append(el('span','chev','▶'),el('span','qnum','Soru '+(qi+1)),sum,tag);
+  top.append(head,btn('🗑️ Sil','btn light small',()=>confirmBox('Soru silinsin mi?','“'+(q.q.trim()||'Boş soru').slice(0,80)+'” silinecek.','Sil',()=>{cat.questions.splice(qi,1);Q_OPEN.delete(q);touch();renderWorkshop()})));
+  const grid=el('div','qgrid'); grid.id=bodyId; const warn=el('div','qwarn');
   const lab=(text,ctrl,full)=>{ const l=el('label','fl'+(full?' full':'')); l.append(el('span',null,text),ctrl); grid.appendChild(l); return ctrl };
   const upd=()=>{
     const wr=q.wrong.filter(w=>(w||'').trim());
-    if(!qValid(q)){ tag.className='tag r'; tag.textContent='⚠️ Eksik'; warn.textContent='Soru ve doğru cevap yazılmadan bu soru oyunda çıkmaz.' }
-    else if(!wr.length){ tag.className='tag y'; tag.textContent='Açık uçlu'; warn.textContent='' }
-    else { tag.className='tag'; tag.textContent='Çoktan seçmeli · '+(wr.length+1)+' şık'; warn.textContent='' }
+    const qt=q.q.trim(); sum.textContent=qt||'(soru yazılmadı)'; sum.classList.toggle('qempty',!qt); sum.title=qt;
+    const setTag=(cls,long,short)=>{ tag.className='tag'+(cls?' '+cls:''); tag.innerHTML=''; tag.append(el('span','tl',long),el('span','ts',short)); tag.title=long };
+    if(!qValid(q)){ setTag('r','⚠️ Eksik','⚠️ Eksik'); warn.textContent='Soru ve doğru cevap yazılmadan bu soru oyunda çıkmaz.' }
+    else if(!wr.length){ setTag('y','Açık uçlu','Açık uçlu'); warn.textContent='' }
+    else { setTag('','Çoktan seçmeli · '+(wr.length+1)+' şık',(wr.length+1)+' şık'); warn.textContent='' }
     const a=q.a.trim().toLocaleLowerCase('tr');
     if(a && wr.some(w=>w.trim().toLocaleLowerCase('tr')===a)) warn.textContent='Yanlış cevaplardan biri doğru cevapla aynı. Onu değiştir.';
     onCount();
