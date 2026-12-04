@@ -218,8 +218,9 @@
   .qcard.closed .qtop>.btn{display:none}
   .qhead .tag{flex-shrink:0}
   .qhead{display:flex;align-items:center;gap:8px;flex:1;min-width:0;background:none;border:0;padding:4px 0;font:inherit;color:inherit;cursor:pointer;text-align:left}
-  .qhead .chev{display:inline-block;transition:transform .15s;font-size:13px;color:var(--muted,#6b7280)}
-  .qcard:not(.closed) .qhead .chev{transform:rotate(90deg)}
+  .qhead .chev{display:inline-block;margin:0 4px 0 2px;transform:rotate(-45deg)}
+  .qcard:not(.closed) .qhead .chev{transform:translateY(-2px) rotate(45deg)}
+  .qhead:hover{background:#f5f3ff;border-radius:8px}
   .qhead .qsum{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#374151}
   .qhead .qsum.qempty{color:#9ca3af;font-style:italic}
   .qtools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
@@ -254,7 +255,14 @@
   .checklist li.err{color:#991b1b}
   .choice{display:grid;gap:8px;margin:10px 0}
   .rulebox{margin-top:14px;border:2px solid var(--line);border-radius:12px;padding:8px 12px}
-  .rulebox summary{font-weight:900;cursor:pointer;min-height:32px;display:flex;align-items:center}
+  .rulebox summary{font-weight:900;cursor:pointer;min-height:40px;display:flex;align-items:center;gap:8px;list-style:none;margin:-8px -12px;padding:8px 12px;border-radius:10px}
+  .rulebox summary::-webkit-details-marker{display:none}
+  .rulebox summary:hover{background:#f5f3ff}
+  .rulebox[open] summary{margin-bottom:0}
+  /* Açılır-kapanır işareti: kapalıyken aşağı, açıkken yukarı bakan ok */
+  .rulebox summary::after,.chev{content:'';flex:0 0 auto;width:9px;height:9px;border-right:3px solid var(--accent);border-bottom:3px solid var(--accent);transform:translateY(-2px) rotate(45deg);transition:transform .15s}
+  .rulebox summary::after{margin-left:auto;margin-right:4px}
+  .rulebox[open] summary::after{transform:translateY(2px) rotate(-135deg)}
   .rulebox .rules{margin-top:6px;font-size:15px}
 
   /* ---------- İnceleme ---------- */
@@ -298,6 +306,7 @@
   .pdesc{margin:0 0 12px;font-size:14px;line-height:1.45}
   .libitem .gt>span{display:block;font-size:14px}
   .libitem .gt>.tag{display:inline-block;margin-top:5px;font-size:12px}
+  .btn.more[aria-expanded="true"]{background:#ede9fe;border-color:#c4b5fd;box-shadow:0 2px 0 #c4b5fd;transform:translateY(2px)}
   .more-row{flex-basis:100%;display:flex;gap:6px;flex-wrap:wrap;padding-top:8px;border-top:1px dashed var(--line)}
   .empty{text-align:center;padding:20px 12px;color:var(--muted);font-weight:700;background:#f7f4fc;border-radius:14px;line-height:1.45}   /* düz zemin: kesik çizgi sürükle-bırak alanı gibi görünüyordu */
   .empty .big{font-size:38px;line-height:1.2}
@@ -448,7 +457,7 @@
 <input type="file" id="fileIn" accept=".html,.htm,.json,text/html,application/json" class="hidden">
 
 <!-- Bu dosyanın içine kaydedilmiş oyun. "Oyunumu indir" düğmesi burayı doldurur. -->
-<script id="game-data" type="application/json">{"format": 3, "id": "gdogadedektif1", "updatedAt": 1796348404788, "title": "Doğa Dedektifi", "emoji": "🌱", "subtitle": "Kısa örnek oyun (10–15 dk): hayvanları ve bitkileri ne kadar tanıyorsun?", "authors": "", "shape": "square", "categories": [{"name": "Hayvanlar", "icon": "🐾", "color": "#f59e0b", "questions": [{"q": "Hangisi bir sürüngendir?", "a": "Kaplumbağa", "wrong": ["Kurbağa", "Penguen", "Yarasa"]}, {"q": "Kuşları diğer hayvanlardan ayıran özellik hangisidir?", "a": "Tüylerinin olması", "wrong": ["Uçabilmeleri", "Yumurtlamaları", "Bacaklarının olması"]}, {"q": "Yarasa hangi hayvan grubundandır?", "a": "Memeli", "wrong": ["Kuş", "Sürüngen", "Böcek"]}, {"q": "Böceklerin kaç bacağı vardır?", "a": "6", "wrong": ["4", "8", "10"]}, {"q": "Kurbağa yavrusuna ne ad verilir?", "a": "İribaş", "wrong": ["Tırtıl", "Pupa", "Civciv"]}, {"q": "Kış uykusuna yatan bir hayvan söyle.", "a": "Örnek: ayı, kirpi, yarasa", "wrong": []}]}, {"name": "Bitkiler", "icon": "🌱", "color": "#22c55e", "questions": [{"q": "Bitkiler besinlerini hangi olayla üretir?", "a": "Fotosentez", "wrong": ["Solunum", "Sindirim", "Terleme"]}, {"q": "Bitkinin suyu topraktan alan bölümü hangisidir?", "a": "Kök", "wrong": ["Yaprak", "Çiçek", "Meyve"]}, {"q": "Fotosentez yaparken bitkiler havadan hangi gazı alır?", "a": "Karbondioksit", "wrong": ["Oksijen", "Azot", "Hidrojen"]}, {"q": "Yapraklara yeşil rengini veren madde hangisidir?", "a": "Klorofil", "wrong": ["Nişasta", "Melanin", "Kalsiyum"]}, {"q": "Hangisi tohumla değil sporla çoğalır?", "a": "Eğrelti otu", "wrong": ["Elma ağacı", "Buğday", "Ayçiçeği"]}, {"q": "Meyvesini yediğimiz üç bitki söyle.", "a": "Örnek: elma, çilek, portakal", "wrong": []}]}], "squares": [{"type": "start"}, {"type": "q", "cat": 0}, {"type": "q", "cat": 1}, {"type": "chance"}, {"type": "q", "cat": 0}, {"type": "q", "cat": 1}, {"type": "gain", "n": 2}, {"type": "q", "cat": 0}, {"type": "q", "cat": 1}, {"type": "back", "n": 2}, {"type": "q", "cat": 0}, {"type": "chance"}, {"type": "q", "cat": 1}, {"type": "q", "cat": 0}, {"type": "again"}, {"type": "q", "cat": 1}, {"type": "q", "cat": 0}, {"type": "bonusQ"}, {"type": "q", "cat": 1}, {"type": "chance"}, {"type": "q", "cat": 0}, {"type": "q", "cat": 1}, {"type": "skip"}, {"type": "q", "cat": 0}], "cards": [{"icon": "🍀", "title": "Dört yapraklı yonca", "text": "Çimenlerin arasında dört yapraklı bir yonca buldun!", "effect": "gain", "n": 1}, {"icon": "🐝", "title": "Arı arkadaş", "text": "Bir arı seni çiçekten çiçeğe taşıyor.", "effect": "forward", "n": 2}, {"icon": "🌧️", "title": "Sağanak yağmur", "text": "Bir ağacın altına sığın, yağmur dinene kadar bekle.", "effect": "skip", "n": 1}], "extraRules": "", "settings": {"target": 5, "reward": 1, "timer": 30, "lapBonus": 1}}</script>
+<script id="game-data" type="application/json">{"format": 3, "id": "gdogadedektif1", "updatedAt": 1796348938947, "title": "Doğa Dedektifi", "emoji": "🌱", "subtitle": "Kısa örnek oyun (10–15 dk): hayvanları ve bitkileri ne kadar tanıyorsun?", "authors": "", "shape": "square", "categories": [{"name": "Hayvanlar", "icon": "🐾", "color": "#f59e0b", "questions": [{"q": "Hangisi bir sürüngendir?", "a": "Kaplumbağa", "wrong": ["Kurbağa", "Penguen", "Yarasa"]}, {"q": "Kuşları diğer hayvanlardan ayıran özellik hangisidir?", "a": "Tüylerinin olması", "wrong": ["Uçabilmeleri", "Yumurtlamaları", "Bacaklarının olması"]}, {"q": "Yarasa hangi hayvan grubundandır?", "a": "Memeli", "wrong": ["Kuş", "Sürüngen", "Böcek"]}, {"q": "Böceklerin kaç bacağı vardır?", "a": "6", "wrong": ["4", "8", "10"]}, {"q": "Kurbağa yavrusuna ne ad verilir?", "a": "İribaş", "wrong": ["Tırtıl", "Pupa", "Civciv"]}, {"q": "Kış uykusuna yatan bir hayvan söyle.", "a": "Örnek: ayı, kirpi, yarasa", "wrong": []}]}, {"name": "Bitkiler", "icon": "🌱", "color": "#22c55e", "questions": [{"q": "Bitkiler besinlerini hangi olayla üretir?", "a": "Fotosentez", "wrong": ["Solunum", "Sindirim", "Terleme"]}, {"q": "Bitkinin suyu topraktan alan bölümü hangisidir?", "a": "Kök", "wrong": ["Yaprak", "Çiçek", "Meyve"]}, {"q": "Fotosentez yaparken bitkiler havadan hangi gazı alır?", "a": "Karbondioksit", "wrong": ["Oksijen", "Azot", "Hidrojen"]}, {"q": "Yapraklara yeşil rengini veren madde hangisidir?", "a": "Klorofil", "wrong": ["Nişasta", "Melanin", "Kalsiyum"]}, {"q": "Hangisi tohumla değil sporla çoğalır?", "a": "Eğrelti otu", "wrong": ["Elma ağacı", "Buğday", "Ayçiçeği"]}, {"q": "Meyvesini yediğimiz üç bitki söyle.", "a": "Örnek: elma, çilek, portakal", "wrong": []}]}], "squares": [{"type": "start"}, {"type": "q", "cat": 0}, {"type": "q", "cat": 1}, {"type": "chance"}, {"type": "q", "cat": 0}, {"type": "q", "cat": 1}, {"type": "gain", "n": 2}, {"type": "q", "cat": 0}, {"type": "q", "cat": 1}, {"type": "back", "n": 2}, {"type": "q", "cat": 0}, {"type": "chance"}, {"type": "q", "cat": 1}, {"type": "q", "cat": 0}, {"type": "again"}, {"type": "q", "cat": 1}, {"type": "q", "cat": 0}, {"type": "bonusQ"}, {"type": "q", "cat": 1}, {"type": "chance"}, {"type": "q", "cat": 0}, {"type": "q", "cat": 1}, {"type": "skip"}, {"type": "q", "cat": 0}], "cards": [{"icon": "🍀", "title": "Dört yapraklı yonca", "text": "Çimenlerin arasında dört yapraklı bir yonca buldun!", "effect": "gain", "n": 1}, {"icon": "🐝", "title": "Arı arkadaş", "text": "Bir arı seni çiçekten çiçeğe taşıyor.", "effect": "forward", "n": 2}, {"icon": "🌧️", "title": "Sağanak yağmur", "text": "Bir ağacın altına sığın, yağmur dinene kadar bekle.", "effect": "skip", "n": 1}], "extraRules": "", "settings": {"target": 5, "reward": 1, "timer": 30, "lapBonus": 1}}</script>
 
 <script>
 /* =========================================================
@@ -1270,7 +1279,7 @@ function qCard(cat,q,qi,onCount){
     if(open){ Q_OPEN.add(q); const t=card.querySelector('textarea'); if(t) t.focus() } else Q_OPEN.delete(q);
   });
   head.setAttribute('aria-expanded',Q_OPEN.has(q)); head.setAttribute('aria-controls',bodyId);
-  head.append(el('span','chev','▶'),el('span','qnum','Soru '+(qi+1)),sum,tag);
+  head.append(el('span','chev'),el('span','qnum','Soru '+(qi+1)),sum,tag);
   top.append(head,btn('🗑️ Sil','btn light small',()=>confirmBox('Soru silinsin mi?','“'+(q.q.trim()||'Boş soru').slice(0,80)+'” silinecek.','Sil',()=>{cat.questions.splice(qi,1);Q_OPEN.delete(q);touch();renderWorkshop()})));
   const grid=el('div','qgrid'); grid.id=bodyId; const warn=el('div','qwarn');
   const lab=(text,ctrl,full)=>{ const l=el('label','fl'+(full?' full':'')); l.append(el('span',null,text),ctrl); grid.appendChild(l); return ctrl };
