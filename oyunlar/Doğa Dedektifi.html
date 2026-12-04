@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fef6e4">
-<title>Deneme Oyunu</title>
+<title>Doğa Dedektifi</title>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
   :root{
@@ -72,11 +72,27 @@
   .cell.big{background:#fff7d6}
   .cell.big .ic{font-size:calc(var(--c) * .44);margin-top:12%}
   .cell .num{position:absolute;bottom:1px;right:3px;font-size:clamp(7px,calc(var(--c) * .15),11px);color:#8a7a62;font-weight:900}
+  /* Dar tahta (telefon): kare küçükse yazı gizlenir, simge büyür; sayılı karelerde sayı rozeti kalır.
+     Hangi karenin ne olduğu alttaki "Kareler" listesinde ve kareye dokununca yazar. */
+  .cell .nb{display:none}
+  @media screen{   /* kâğıtta her zaman yazılı kareler */
+    .board.compact .cell .lb{display:none}
+    .board.compact .cell .ic{font-size:calc(var(--c) * .5);margin-top:6%}
+    .board.compact .cell.big .ic{font-size:calc(var(--c) * .52);margin-top:10%}
+    .board.compact .cell .nb{display:block;position:absolute;top:21%;left:2px;font-size:clamp(9px,calc(var(--c) * .22),13px);font-weight:900;line-height:1;color:#5b21b6;background:#fff;border-radius:4px;padding:0 1px}
+    .board.compact .cell .num{font-size:clamp(7px,calc(var(--c) * .18),10px)}
+  }
+  .board.tapinfo .cell{cursor:pointer}
   .cell.flash{animation:flash .6s}
   @keyframes flash{50%{box-shadow:inset 0 0 0 4px #facc15}}
-  .pawns{position:absolute;inset:auto 0 5% 0;display:flex;flex-wrap:wrap;justify-content:center;gap:1px;padding:0 2px}
-  .pawn{width:calc(var(--c) * .26);height:calc(var(--c) * .26);border-radius:50%;border:2px solid #fff;box-shadow:0 2px 3px rgba(0,0,0,.35)}
-  .pawn.active{animation:bob .8s infinite alternate}
+  /* Piyonlar tahtanın üstünde ayrı bir katmanda durur ve kareden kareye kayar (silinip yeniden çizilmez). */
+  .board.play{position:relative}
+  .pawnlayer{position:absolute;inset:0;pointer-events:none;z-index:2}
+  .pawn{position:absolute;left:0;top:0;width:var(--pw,14px);height:var(--pw,14px);transition:transform .22s cubic-bezier(.3,.7,.4,1);will-change:transform}
+  .pawnlayer.still .pawn{transition:none}
+  .pawn i{display:block;width:100%;height:100%;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 3px rgba(0,0,0,.35);box-sizing:border-box}
+  .pawn.active{z-index:1}
+  .pawn.active i{animation:bob .8s ease-in-out infinite alternate}
   @keyframes bob{to{transform:translateY(-3px)}}
   .center{background:linear-gradient(160deg,#fff7ed,#fde68a);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(5px,1.6vw,14px);padding:8px;min-width:0;min-height:0;text-align:center}
   .center .chint{font-weight:800;color:#78716c;font-size:clamp(12px,2.4vw,16px);padding:0 8px}
@@ -96,7 +112,7 @@
   .die.roll{animation:roll .5s linear}
   @keyframes roll{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
   .log{font-size:clamp(12px,1.8vw,14px);font-weight:700;color:#4b5563;text-align:center;min-height:2.6em;max-width:95%}
-  .hint{font-size:11px;color:var(--muted);font-weight:700}
+  .hint{font-size:13px;color:var(--muted);font-weight:700}
   @media (hover:none){.hint{display:none}}
   .side{width:min(94vw,300px);display:flex;flex-direction:column;gap:12px}
   @media (max-width:1000px){.side{width:min(94vw,680px)}}
@@ -128,7 +144,10 @@
   .opt.ok{border-color:var(--good);background:#dcfce7}
   .opt.no{border-color:var(--bad);background:#fee2e2}
   .opt:disabled{cursor:default}
-  .timer{height:8px;background:#eee;border-radius:8px;overflow:hidden;margin-bottom:14px}
+  .timerbox{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .timer{flex:1;height:8px;background:#eee;border-radius:8px;overflow:hidden}
+  .tsec{font-weight:800;min-width:3.6em;text-align:right;font-variant-numeric:tabular-nums;color:#7c3aed}
+  .tsec.low{color:#dc2626}
   .timer i{display:block;height:100%;background:var(--accent);width:100%}
   .answer{font-size:20px;font-weight:900;text-align:center;background:#f0fdf4;border:3px solid #86efac;border-radius:14px;padding:12px;margin:6px 0 12px;overflow-wrap:anywhere}
   .judge{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -156,12 +175,20 @@
   .libitem .gt{flex:1 1 160px;min-width:0}
   .libitem .gt b{display:block;font-size:17px;overflow-wrap:anywhere}
   .libitem .bs{display:flex;gap:6px;flex-wrap:wrap}
+  /* Telefonda düğmeler kendi satırında, tek sıra: ⋯ alta kaymaz */
+  @media (max-width:560px){
+    .libitem .bs{flex:1 1 100%;min-width:0;flex-wrap:nowrap;gap:5px}
+    .libitem .bs .btn{flex:1 1 auto;min-width:0;padding:6px 5px;gap:4px;font-size:13.5px;white-space:nowrap}
+    .libitem .bs .btn.more{flex:0 0 42px}
+  }
+  @media (max-width:360px){ .libitem .bs .ic{display:none} }   /* çok dar telefonda simgeler gizlenir, yazılar sığar */
 
   /* ---------- Workshop ---------- */
   .wshead{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
   .wshead h1{font-size:clamp(19px,4.6vw,28px);flex:1 1 200px;min-width:0;overflow-wrap:anywhere}
   .saved{font-size:13px;font-weight:800;color:var(--muted)}
   .saved.just{color:var(--good)}
+  .saved.fail{color:#fff;background:var(--bad);padding:3px 8px;border-radius:8px}
   .tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;margin-bottom:6px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
   .tab{flex:none;border:2px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-weight:900;font-size:15px;min-height:44px;white-space:nowrap}
   .tab .n{display:inline-flex;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.08);align-items:center;justify-content:center;font-size:12px;margin-right:6px}
@@ -183,8 +210,22 @@
   .chip .cc{font-size:12px;color:var(--muted)}
   .qcard{border:2px solid var(--line);border-left:8px solid var(--qc,#999);border-radius:14px;padding:12px;margin-bottom:10px;background:#fff}
   .qtop{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
-  .qtop .qnum{font-weight:900;font-size:16px}
-  .qtop .btn{margin-left:auto}
+  .qtop .qnum{font-weight:900;font-size:16px;white-space:nowrap}
+  .qtop>.btn{margin-left:auto}
+  .qcard.closed{padding:8px 12px}
+  .qcard.closed .qtop{margin-bottom:0}
+  .qcard.closed .qgrid,.qcard.closed .qwarn{display:none}
+  .qcard.closed .qtop>.btn{display:none}
+  .qhead .tag{flex-shrink:0}
+  .qhead{display:flex;align-items:center;gap:8px;flex:1;min-width:0;background:none;border:0;padding:4px 0;font:inherit;color:inherit;cursor:pointer;text-align:left}
+  .qhead .chev{display:inline-block;transition:transform .15s;font-size:13px;color:var(--muted,#6b7280)}
+  .qcard:not(.closed) .qhead .chev{transform:rotate(90deg)}
+  .qhead .qsum{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#374151}
+  .qhead .qsum.qempty{color:#9ca3af;font-style:italic}
+  .qtools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+  .qtools .qstat{color:var(--muted,#6b7280);font-size:14px;margin-left:auto}
+  .tag .ts{display:none}
+  @media (max-width:560px){ .qhead .qsum{display:none} .qcard.closed .qhead .qsum{display:block} .qtop .tag .tl{display:none} .qtop .tag .ts{display:inline} }
   .qgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .qgrid .full{grid-column:1/-1}
   .fl{display:flex;flex-direction:column;gap:3px;font-size:13px;font-weight:800;color:#57534e;min-width:0}
@@ -210,6 +251,7 @@
   .ccard{border:2px solid var(--line);border-left:8px solid var(--special);border-radius:14px;padding:12px;margin-bottom:10px;background:#fff}
   .checklist{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-weight:700}
   .checklist li{display:flex;gap:8px;align-items:flex-start;line-height:1.4}
+  .checklist li.err{color:#991b1b}
   .choice{display:grid;gap:8px;margin:10px 0}
   .rulebox{margin-top:14px;border:2px solid var(--line);border-radius:12px;padding:8px 12px}
   .rulebox summary{font-weight:900;cursor:pointer;min-height:32px;display:flex;align-items:center}
@@ -232,8 +274,49 @@
   .rvcard:first-of-type{border-top:none;padding-top:0}
   .rvcard .rvci{font-size:28px;line-height:1}
   .printonly{display:none}
+
+  /* ---------- Ana ekran ---------- */
+  .hero2{text-align:center;padding:6px 0 18px}
+  .hero2 .brand{font-size:clamp(46px,11vw,68px);line-height:1}
+  .hero2 h1{font-size:clamp(28px,7vw,46px);margin-top:6px}
+  .hero2 p{color:#57534e;font-weight:700;font-size:clamp(15px,3.8vw,18px);margin:8px auto 0;max-width:32em;line-height:1.45}
+  .cta{display:flex;align-items:center;gap:16px;width:100%;text-align:left;border:none;border-radius:22px;padding:18px 20px;margin-bottom:18px;
+       background:linear-gradient(135deg,#8b5cf6,#6d28d9);color:#fff;box-shadow:0 6px 0 #4c1d95,0 14px 28px rgba(109,40,217,.28);transition:transform .08s}
+  .cta:hover{filter:brightness(1.05)}
+  .cta:active{transform:translateY(4px);box-shadow:0 2px 0 #4c1d95}
+  .cta-ic{font-size:36px;flex:none;width:68px;height:68px;border-radius:18px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center}
+  .cta-tx{flex:1;min-width:0}
+  .cta-tx b{display:block;font-size:clamp(21px,5.2vw,28px);font-weight:900}
+  .cta-tx small{display:block;font-size:clamp(14px,3.6vw,16px);font-weight:700;opacity:.92;margin-top:3px;line-height:1.35}
+  .cta-go{font-size:30px;font-weight:900;flex:none}
+  @media (max-width:420px){ .cta{padding:14px 14px;gap:12px} .cta-ic{width:54px;height:54px;font-size:30px} .cta-go{display:none} }
+  #home.page{max-width:1040px}
+  .homegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px;align-items:start}
+  .homegrid .panel{margin-bottom:0}
+  .phead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+  .phead h2{margin:0}
+  .pdesc{margin:0 0 12px;font-size:14px;line-height:1.45}
+  .libitem .gt>span{display:block;font-size:14px}
+  .libitem .gt>.tag{display:inline-block;margin-top:5px;font-size:12px}
+  .more-row{flex-basis:100%;display:flex;gap:6px;flex-wrap:wrap;padding-top:8px;border-top:1px dashed var(--line)}
+  .empty{text-align:center;padding:20px 12px;color:var(--muted);font-weight:700;background:#f7f4fc;border-radius:14px;line-height:1.45}   /* düz zemin: kesik çizgi sürükle-bırak alanı gibi görünüyordu */
+  .empty .big{font-size:38px;line-height:1.2}
+  .empty b{display:block;color:var(--ink);font-size:16px;margin:4px 0}
+  .expanel{margin-top:14px}
+  .expanel .gt>span{display:block;font-size:14px}
+  .homefoot{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:22px;font-weight:800;color:var(--muted);font-size:14px}
+  .homefoot a{color:var(--accent);font-weight:900}
+  .btn.finepointer{display:none}
+  @media (hover:hover) and (pointer:fine){ .btn.finepointer{display:inline-flex} }
+  .shapes.mini{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0 12px}
+  .shapes.mini .shape{padding:6px;font-size:13px;border-width:2px}
+  .shapes.mini .shape svg{width:40px;height:40px}
+  .kbdlist{display:grid;gap:10px}
+  .kbdlist div{display:flex;gap:12px;align-items:center;font-weight:700}
+  .kbdlist kbd{font-family:inherit;font-weight:900;background:#fff;border:2px solid var(--line);border-bottom-width:4px;border-radius:8px;padding:4px 10px;min-width:110px;text-align:center;flex:none}
   .notesbox{min-height:7cm;border-top:1px dashed #bbb}
   :focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+  .modal:focus{outline:none}   /* pencerenin kendisi odaklanınca çerçeve çizilmez */
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
   }
@@ -248,6 +331,8 @@
     .panel{border:1px solid #ccc;border-radius:10px;padding:10px 12px;margin-bottom:10px}
     .rvq li,.rvcard,.checklist li{break-inside:avoid}
     .rvboard{width:11cm}
+    .notespanel{break-before:page;page-break-before:always}
+    .notesbox{min-height:22cm}
   }
 </style>
 </head>
@@ -255,65 +340,54 @@
 
 <!-- ================= ANA EKRAN ================= -->
 <section id="home" class="page">
-  <div class="hero">
-    <div class="emo" id="heroEmo">🎲</div>
-    <h1 id="heroTitle">Zar ve Soru Oyunu</h1>
-    <p id="heroSub"></p>
-    <p id="heroBy" class="muted"></p>
+  <header class="hero2">
+    <div class="brand" aria-hidden="true">🎲</div>
+    <h1>Zar ve Soru Oyunu</h1>
+    <p>Kâğıtta tasarladığın kutu oyununu dijital oyuna dönüştür, sınıfınla birlikte oyna.</p>
+  </header>
+
+  <button class="cta" id="createBtn" type="button">
+    <span class="cta-ic" aria-hidden="true">🛠️</span>
+    <span class="cta-tx"><b>Kendi oyununu yap</b><small>Sorularını, tahtanı ve şans kartlarını adım adım hazırla.</small></span>
+    <span class="cta-go" aria-hidden="true">→</span>
+  </button>
+
+  <div class="homegrid">
+    <section class="panel" id="myPanel" aria-labelledby="myTitle">
+      <div class="phead">
+        <h2 id="myTitle">📚 Oyunlarım</h2>
+        <button class="btn light small" id="importBtn" type="button">📂 Dosyadan oyun yükle</button>
+      </div>
+      <p class="muted pdesc">Bu cihazda yaptığın ve açtığın oyunlar. Sana gönderilen bir oyun dosyasını (telefonda da) “Dosyadan oyun yükle” ile açabilirsin.</p>
+      <div class="lib" id="myList"></div>
+      <button class="btn light hidden" id="myMore" type="button" style="margin-top:12px;width:100%"></button>
+    </section>
+
+    <section class="panel hidden" id="galleryPanel" aria-labelledby="galleryTitle">
+      <div class="phead"><h2 id="galleryTitle">🏫 Sınıfın oyunları</h2></div>
+      <p class="muted pdesc">Öğretmenin onayladığı oyunlar. “Oyna”ya bas, oyuncuları yaz; oyun hazırlandığı gibi başlar.</p>
+      <div id="gallerySearch" class="hidden" style="margin-bottom:10px">
+        <input type="search" id="galleryQ" placeholder="🔍 Oyun ya da hazırlayan ara" aria-label="Galeride ara" autocomplete="off">
+      </div>
+      <div class="lib" id="galleryList"></div>
+      <button class="btn light hidden" id="galleryMore" type="button" style="margin-top:12px;width:100%"></button>
+    </section>
   </div>
 
-  <div class="panel">
-    <h2>🎮 Oynanacak oyun</h2>
+  <section class="panel expanel" aria-label="Örnek oyun">
     <div class="curgame">
-      <div class="gi" id="curEmo"></div>
-      <div class="gt"><b id="curTitle"></b><span class="muted" id="curStats"></span><br><span class="tag hidden" id="curDl"></span></div>
-      <div class="row" style="gap:8px">
-        <button class="btn light" id="libBtn" type="button">📚 Oyunlarım</button>
-        <button class="btn light" id="reviewBtn" type="button">👁 İncele</button>
-        <button class="btn" id="editBtn" type="button">🛠️ Düzenle</button>
+      <div class="gi" aria-hidden="true">🎲</div>
+      <div class="gt"><b>Örnek oyun</b><span class="muted">Platformu tanımak için hazır bir oyun. Ders başında birlikte oynamak için ideal.</span><span class="muted" id="exStats"></span></div>
+      <div class="bs">
+        <button class="btn green small" id="exPlay" type="button">▶ Oyna</button>
+        <button class="btn light small" id="exReview" type="button">👁 İncele</button>
       </div>
     </div>
-  </div>
+  </section>
 
-  <div class="panel hidden" id="galleryPanel">
-    <h2 id="galleryTitle">🏫 Sınıfın oyunları</h2>
-    <p class="muted" style="margin:-4px 0 12px">Öğretmenin onayladığı oyunlar. “Oyna”ya bas, oyuncuları yaz; oyun hazırlandığı gibi başlar.</p>
-    <div id="gallerySearch" class="hidden" style="margin-bottom:10px">
-      <input type="search" id="galleryQ" placeholder="🔍 Oyun ya da hazırlayan ara" aria-label="Galeride ara" autocomplete="off">
-    </div>
-    <div class="lib" id="galleryList"></div>
-    <button class="btn light hidden" id="galleryMore" type="button" style="margin-top:12px;width:100%"></button>
-  </div>
-
-  <div class="panel">
-    <h2>👥 Oyuncular</h2>
-    <div class="row" style="margin-bottom:12px">
-      <label class="f" style="max-width:240px">Oyuncu / takım sayısı
-        <select id="pcount"></select>
-      </label>
-    </div>
-    <div id="pnames" class="players"></div>
-  </div>
-
-  <div class="panel">
-    <h2>🗺️ Tahta şekli</h2>
-    <div class="shapes" id="homeShapes"></div>
-    <p class="muted" id="shapeNote" style="margin:10px 0 0"></p>
-  </div>
-
-  <div class="panel">
-    <h2>⚙️ Ayarlar</h2>
-    <div id="homeSettings"></div>
-  </div>
-
-  <div class="panel">
-    <h2>📜 Kurallar</h2>
-    <ul class="rules" id="homeRules"></ul>
-  </div>
-
-  <div class="actions">
-    <button class="btn green big" id="startGame" type="button">Oyunu başlat ▶</button>
-  </div>
+  <footer class="homefoot">
+    <button class="btn light small finepointer" id="kbdBtn" type="button">⌨️ Klavye kısayolları</button>
+  </footer>
 </section>
 
 <!-- ================= OYUN ATÖLYESİ ================= -->
@@ -364,6 +438,7 @@
       <div class="legend" id="legend"></div>
     </div>
     <button class="btn light" id="rulesBtn" type="button">📜 Kurallar</button>
+    <button class="btn light finepointer" id="kbdBtn2" type="button">⌨️ Klavye kısayolları</button>
     <button class="btn light" id="endGame" type="button">🏁 Oyunu bitir</button>
   </aside>
 </section>
@@ -373,7 +448,7 @@
 <input type="file" id="fileIn" accept=".html,.htm,.json,text/html,application/json" class="hidden">
 
 <!-- Bu dosyanın içine kaydedilmiş oyun. "Oyunumu indir" düğmesi burayı doldurur. -->
-<script id="game-data" type="application/json">{"format": 3, "id": "gdeneme1796324761", "updatedAt": 1796324761483, "title": "Deneme Oyunu", "emoji": "🧪", "subtitle": "Galeri denemesi: bu oyun sonra silinecek.", "authors": "Deneme Grubu", "shape": "zigzag", "categories": [{"name": "Hayvanlar", "icon": "🐾", "color": "#22c55e", "questions": [{"q": "Hangisi memeli bir hayvandır?", "a": "Yunus", "wrong": ["Köpekbalığı", "Ahtapot", "Penguen"]}, {"q": "Arılar ne üretir?", "a": "Bal", "wrong": ["Süt", "Yün"]}, {"q": "Uçabilen bir memeli say.", "a": "Yarasa", "wrong": []}]}, {"name": "Sayılar", "icon": "🔢", "color": "#3b82f6", "questions": [{"q": "9 × 7 kaçtır?", "a": "63", "wrong": ["56", "72", "64"]}, {"q": "100'ün yarısı kaçtır?", "a": "50", "wrong": ["25", "20"]}, {"q": "En küçük iki basamaklı sayı kaçtır?", "a": "10", "wrong": ["11", "99"]}]}, {"name": "Renkler", "icon": "🎨", "color": "#ec4899", "questions": [{"q": "Mavi ile sarı karışınca hangi renk olur?", "a": "Yeşil", "wrong": ["Mor", "Turuncu"]}, {"q": "Gökkuşağında kaç renk vardır?", "a": "7", "wrong": ["5", "6", "8"]}, {"q": "Sevdiğin rengi ve nedenini söyle.", "a": "Her cevap doğru!", "wrong": []}]}], "cards": [{"icon": "🍀", "title": "Şanslı gün!", "text": "Yerde parlak bir arma buldun.", "effect": "gain", "n": 2}, {"icon": "🌪️", "title": "Hortum!", "text": "Rüzgâr seni geri savurdu.", "effect": "back", "n": 2}, {"icon": "🔁", "title": "Bir daha!", "text": "Zar senden yana.", "effect": "again", "n": 1}], "extraRules": "Bu bir deneme oyunudur.", "settings": {"target": 8, "reward": 1, "timer": 30, "lapBonus": 1}}</script>
+<script id="game-data" type="application/json">{"format": 3, "id": "gdogadedektif1", "updatedAt": 1796348404788, "title": "Doğa Dedektifi", "emoji": "🌱", "subtitle": "Kısa örnek oyun (10–15 dk): hayvanları ve bitkileri ne kadar tanıyorsun?", "authors": "", "shape": "square", "categories": [{"name": "Hayvanlar", "icon": "🐾", "color": "#f59e0b", "questions": [{"q": "Hangisi bir sürüngendir?", "a": "Kaplumbağa", "wrong": ["Kurbağa", "Penguen", "Yarasa"]}, {"q": "Kuşları diğer hayvanlardan ayıran özellik hangisidir?", "a": "Tüylerinin olması", "wrong": ["Uçabilmeleri", "Yumurtlamaları", "Bacaklarının olması"]}, {"q": "Yarasa hangi hayvan grubundandır?", "a": "Memeli", "wrong": ["Kuş", "Sürüngen", "Böcek"]}, {"q": "Böceklerin kaç bacağı vardır?", "a": "6", "wrong": ["4", "8", "10"]}, {"q": "Kurbağa yavrusuna ne ad verilir?", "a": "İribaş", "wrong": ["Tırtıl", "Pupa", "Civciv"]}, {"q": "Kış uykusuna yatan bir hayvan söyle.", "a": "Örnek: ayı, kirpi, yarasa", "wrong": []}]}, {"name": "Bitkiler", "icon": "🌱", "color": "#22c55e", "questions": [{"q": "Bitkiler besinlerini hangi olayla üretir?", "a": "Fotosentez", "wrong": ["Solunum", "Sindirim", "Terleme"]}, {"q": "Bitkinin suyu topraktan alan bölümü hangisidir?", "a": "Kök", "wrong": ["Yaprak", "Çiçek", "Meyve"]}, {"q": "Fotosentez yaparken bitkiler havadan hangi gazı alır?", "a": "Karbondioksit", "wrong": ["Oksijen", "Azot", "Hidrojen"]}, {"q": "Yapraklara yeşil rengini veren madde hangisidir?", "a": "Klorofil", "wrong": ["Nişasta", "Melanin", "Kalsiyum"]}, {"q": "Hangisi tohumla değil sporla çoğalır?", "a": "Eğrelti otu", "wrong": ["Elma ağacı", "Buğday", "Ayçiçeği"]}, {"q": "Meyvesini yediğimiz üç bitki söyle.", "a": "Örnek: elma, çilek, portakal", "wrong": []}]}], "squares": [{"type": "start"}, {"type": "q", "cat": 0}, {"type": "q", "cat": 1}, {"type": "chance"}, {"type": "q", "cat": 0}, {"type": "q", "cat": 1}, {"type": "gain", "n": 2}, {"type": "q", "cat": 0}, {"type": "q", "cat": 1}, {"type": "back", "n": 2}, {"type": "q", "cat": 0}, {"type": "chance"}, {"type": "q", "cat": 1}, {"type": "q", "cat": 0}, {"type": "again"}, {"type": "q", "cat": 1}, {"type": "q", "cat": 0}, {"type": "bonusQ"}, {"type": "q", "cat": 1}, {"type": "chance"}, {"type": "q", "cat": 0}, {"type": "q", "cat": 1}, {"type": "skip"}, {"type": "q", "cat": 0}], "cards": [{"icon": "🍀", "title": "Dört yapraklı yonca", "text": "Çimenlerin arasında dört yapraklı bir yonca buldun!", "effect": "gain", "n": 1}, {"icon": "🐝", "title": "Arı arkadaş", "text": "Bir arı seni çiçekten çiçeğe taşıyor.", "effect": "forward", "n": 2}, {"icon": "🌧️", "title": "Sağanak yağmur", "text": "Bir ağacın altına sığın, yağmur dinene kadar bekle.", "effect": "skip", "n": 1}], "extraRules": "", "settings": {"target": 5, "reward": 1, "timer": 30, "lapBonus": 1}}</script>
 
 <script>
 /* =========================================================
@@ -534,6 +609,8 @@ const newId = ()=>'g'+Date.now().toString(36)+Math.random().toString(36).slice(2
 const gTitle = g=>(g.title||'').trim()||'Adsız Oyun';
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 function btn(text,cls,onclick){const b=el('button',cls,text);b.type='button';if(onclick)b.onclick=onclick;return b}
+// Simgesi dar ekranda gizlenebilen düğme
+function icBtn(ic,text,cls,onclick){const b=btn(null,cls,onclick);b.append(el('span','ic',ic),text);return b}
 function panel(title){const p=el('div','panel');if(title)p.appendChild(el('h2',null,title));return p}
 function help(text){return el('div','help',text)}
 function field(label,control,cls){const w=el(control.tagName==='INPUT'||control.tagName==='SELECT'||control.tagName==='TEXTAREA'?'label':'div','f'+(cls?' '+cls:''));w.append(el('span',null,label),control);return w}
@@ -669,12 +746,24 @@ let PL = (()=>{ const p=store.get('players')||{}; return {count:int(p.count,2,6,
 const allGames = ()=>[EXAMPLE].concat(LIB);
 const findGame = id=>allGames().find(g=>g.id===id);
 let saveTimer=null;
-function persist(){ clearTimeout(saveTimer); saveTimer=null; store.set('games',LIB); store.set('current',CUR.id) }
+// SAVE_OK: son kayıt gerçekten yazıldı mı? Yazılamadıysa Atölye'de kalıcı kırmızı uyarı durur
+// ("Kaydedildi" yazmaz), öğrenci oyununu dosya olarak indirerek korur.
+let SAVE_OK=true;
+function persist(){ clearTimeout(saveTimer); saveTimer=null; const a=store.set('games',LIB), b=store.set('current',CUR.id); SAVE_OK=a&&b; return SAVE_OK }
+function savedLabel(){
+  const s=$('saved'); clearTimeout(s.t); s.classList.remove('just');
+  s.classList.toggle('fail',!SAVE_OK);
+  s.textContent=SAVE_OK?'💾 Bu cihazda kaydediliyor':'⚠️ Kaydedilemedi! Oyununu “Oyunumu indir” ile dosya olarak sakla';
+}
 function touch(){
   CUR.updatedAt=Date.now();
   if(CUR.id==='ornek'){ store.set('exampleSettings',CUR.settings); store.set('exampleShape',CUR.shape); return }
   clearTimeout(saveTimer);
-  saveTimer=setTimeout(()=>{ persist(); const s=$('saved'); s.textContent='✓ Kaydedildi'; s.classList.add('just'); clearTimeout(s.t); s.t=setTimeout(()=>{ s.textContent='💾 Bu cihazda kaydediliyor'; s.classList.remove('just') },1500); showDlState() },350);
+  saveTimer=setTimeout(()=>{
+    const ok=persist(); savedLabel();
+    if(ok){ const s=$('saved'); s.textContent='✓ Kaydedildi'; s.classList.add('just'); s.t=setTimeout(savedLabel,1500) }
+    showDlState();
+  },350);
 }
 function flush(){ if(saveTimer) persist() }
 // Son indirmeden sonra değişiklik var mı? (oyun dosyası = asıl yedek)
@@ -721,7 +810,7 @@ function exportGame(g){
   document.body.appendChild(a); a.click();
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000);
   EXP[g.id]=g.updatedAt||Date.now(); store.set('exported',EXP); showDlState();
-  toast('⬇️ “'+a.download+'” indiriliyor. Dosya “İndirilenler” klasörüne kaydedilir.',5000);
+  toast('⬇️ “'+a.download+'” indiriliyor. İndirilenler klasöründe olduğunu kontrol et.',6000);
 }
 function readGameFromText(t){
   const s=String(t).trim();
@@ -738,7 +827,7 @@ $('fileIn').onchange=()=>{
     let g=null; try{ g=readGameFromText(fr.result) }catch(e){ g=null }
     if(!g||typeof g!=='object'){ alertBox('Oyun bulunamadı','Bu dosyada kayıtlı bir oyun yok. “Oyunumu indir” düğmesiyle indirilmiş bir oyun dosyası seçin.'); return }
     g=normalizeGame(g); if(g.id==='ornek') g.id=newId();
-    CUR=mergeIncoming(g); if(!EXP[CUR.id]){ EXP[CUR.id]=CUR.updatedAt; store.set('exported',EXP) } persist(); closeModal(); show('home'); renderHome();
+    CUR=mergeIncoming(g); if(!EXP[CUR.id]){ EXP[CUR.id]=CUR.updatedAt; store.set('exported',EXP) } persist(); closeModal(); show('home'); renderHome(); focusMyGame(CUR.id);
     toast(CUR!==g?'Bu oyunun bu tarayıcıda daha yeni bir hâli var; o açıldı.':'✓ “'+gTitle(g)+'” yüklendi',4000);
   };
   fr.readAsText(file);
@@ -756,19 +845,20 @@ function show(page){ PAGES.forEach(p=>$(p).classList.toggle('hidden',p!==page));
    oyun ya da açık bir pencere) geçmişe bir kayıt eklenir. Geri tuşu bu kaydı
    tüketir, site de bir adım geri gider: pencereyi kapatır, ana ekrana döner,
    oyundaysa önce sorar. */
-const NAV={armed:false, ignore:false};
+// NAV.armed: geçmişte sitenin bir "geri" kaydı var mı. Kayıt hiçbir zaman kod
+// tarafından silinmez (Chrome, tıklama olmadan eklenen kayıtları geri giderken
+// atlayabildiği için silmeye çalışmak siteden çıkarabiliyordu). Ana ekranda kapatılacak
+// bir şey yokken geri tuşuna basılırsa site o zaman çıkar.
+const NAV={armed:false};
 const currentPage=()=>PAGES.find(p=>p!=='home'&&!$(p).classList.contains('hidden'))||'home';
 const modalIsOpen=()=>!$('overlay').classList.contains('hidden');
 function syncNav(){
   const need=currentPage()!=='home'||modalIsOpen();
-  try{
-    if(need&&!NAV.armed){ history.pushState({zarSoru:1},''); NAV.armed=true }
-    else if(!need&&NAV.armed){ NAV.armed=false; NAV.ignore=true; history.back() }
-  }catch(e){}
+  try{ if(need&&!NAV.armed){ history.pushState({zarSoru:1},''); NAV.armed=true } }catch(e){}
 }
 window.addEventListener('popstate',()=>{
-  if(NAV.ignore){ NAV.ignore=false; return }
   NAV.armed=false;
+  if(currentPage()==='home'&&!modalIsOpen()){ try{ history.back() }catch(e){} return }   // geri gidecek bir şey yok: siteden çık
   goBack();
   syncNav();
 });
@@ -778,9 +868,9 @@ function goBack(){
   if(page==='workshop') leaveWorkshop();
   else if(page==='review') closeReview();
   else if(page==='game'){
-    if(!G||G.over){ G=null; show('home'); renderHome(); return }
+    if(!G||G.over){ exitGame(); return }
     if(G.busy){ toast('Önce bu hamle bitsin.'); return }
-    confirmBox('Oyundan çıkılsın mı?','Oyun bitecek; armalar ve sıralama kaybolacak.','Evet, çık',()=>{ G=null; show('home'); renderHome() },'Hayır, devam et');
+    confirmBox('Oyundan çıkılsın mı?','Oyun bitecek; armalar ve sıralama kaybolacak.','Evet, çık',exitGame,'Hayır, devam et');
   }
 }
 
@@ -818,14 +908,31 @@ function cellInfo(sq,g){
     case 'empty': return {icon:'',label:''};
   }
   const E=EFFECTS[sq.type];
-  return E?{icon:E.icon,label:E.short(sq.n),color:SPECIAL}:{icon:'',label:''};
+  return E?{icon:E.icon,label:E.short(sq.n),color:SPECIAL,badge:E.hasN?(sq.type==='gain'?'+':sq.type==='lose'?'−':'')+sq.n:''}:{icon:'',label:''};
 }
+// Kareye dokununca alttaki mesajda çıkan açıklama
+function cellText(sq,g){
+  switch(sq.type){
+    case 'start': return '🚩 Başlangıç';
+    case 'finish': return '🏁 Bitiş';
+    case 'q': { const c=g.categories[sq.cat]||g.categories[0]; return c.icon+' '+c.name+' sorusu cevaplarsın.' }
+    case 'chance': return '🎁 Şans kartı çekersin.';
+    case 'empty': return 'Boş kare: hiçbir şey olmaz.';
+  }
+  const E=EFFECTS[sq.type]; return E?E.icon+' '+E.name+': '+E.you(sq.n):'';
+}
+// Kare genişliği küçükse tahtayı sade (compact) gösterir; ekran dönünce de yeniden bakar.
+const CELL_MIN=62;
+function fitBoard(b){ const cols=+b.dataset.cols||7; b.classList.toggle('compact',b.clientWidth>0&&b.clientWidth/cols<CELL_MIN) }
 function renderBoard(b,g,opts){
   opts=opts||{};
   const S=SHAPES[g.shape];
   b.innerHTML='';
   b.style.setProperty('--cols',S.cols); b.style.setProperty('--rows',S.rows); b.style.setProperty('--ar',S.cols+' / '+S.rows);
   b.classList.toggle('free',!S.loop);
+  b.dataset.cols=S.cols;
+  if(!b._ro&&window.ResizeObserver){ b._ro=new ResizeObserver(()=>fitBoard(b)); b._ro.observe(b) }
+  b.classList.toggle('tapinfo',!!opts.tapInfo);
   g.squares.forEach((sq,i)=>{
     const [r,c]=S.path[i], info=cellInfo(sq,g);
     const d=el(opts.onCell?'button':'div','cell'+(info.big?' big':''));
@@ -834,19 +941,52 @@ function renderBoard(b,g,opts){
     if(!info.big){ const band=el('div','band'); if(info.color) band.style.background=info.color; d.appendChild(band) }
     d.appendChild(el('div','ic',info.icon));
     d.appendChild(el('div','lb',info.label));
+    if(info.badge) d.appendChild(el('div','nb',info.badge));
     if(opts.numbers||!S.loop) d.appendChild(el('div','num',String(i+1)));
-    d.appendChild(el('div','pawns'));
+    if(opts.tapInfo&&!opts.onCell) d.onclick=()=>toast('Kare '+(i+1)+': '+cellText(sq,g));
     if(opts.onCell){ d.type='button'; d.title='Kare '+(i+1); d.setAttribute('aria-label','Kare '+(i+1)+': '+(info.label||'boş')); d.onclick=()=>opts.onCell(i) }
     b.appendChild(d);
   });
   if(opts.center && S.loop){ opts.center.style.gridArea=S.center; b.appendChild(opts.center) }
+  fitBoard(b);
 }
 
 /* ---------- Modal ---------- */
 // m.onback: geri tuşu ya da Esc'e basılınca ne olacağı. Boşsa pencere kapanmaz
 // (soru ve şans kartı pencereleri cevaplanmadan kapanmasın diye).
-function openModal(){ const m=$('modal'); m.innerHTML=''; m.onback=null; $('overlay').classList.remove('hidden'); m.scrollTop=0; syncNav(); return m }
-function closeModal(){ $('overlay').classList.add('hidden'); const m=$('modal'); m.innerHTML=''; m.onback=null; if(G) G.keys=null; syncNav() }
+// Odak düzeni: pencere açılınca klavye odağı pencereye girer, Tab pencerenin içinde döner,
+// arkadaki sayfa tıklanamaz/odaklanamaz olur; pencere kapanınca odak kaldığı yere döner.
+let RET_FOCUS=null;
+const FOCUSABLE='summary,button:not([disabled]),[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+const FINE_POINTER=window.matchMedia&&matchMedia('(pointer: fine)').matches;   // telefonda klavye kendiliğinden açılmasın
+function setBackgroundInert(on){ [...document.body.children].forEach(c=>{ if(c.id!=='overlay'&&c.id!=='toast'&&c.tagName!=='SCRIPT') c.inert=on }) }
+// Görünür olanlar (kapalı "ayarlar" bölümünün içindekiler sayılmaz)
+const isShown=e=>e.checkVisibility?e.checkVisibility():e.offsetParent!==null;
+function modalFocusables(){ return [...$('modal').querySelectorAll(FOCUSABLE)].filter(isShown) }
+function focusModal(){
+  const m=$('modal'); if(!modalIsOpen()) return;
+  const h=m.querySelector('.mhead span'); if(h) m.setAttribute('aria-label',h.textContent); else m.removeAttribute('aria-label');
+  if(m.contains(document.activeElement)) return;              // pencere kendi odağını seçtiyse ona dokunma
+  const all=modalFocusables();
+  const first=FINE_POINTER?all.find(e=>e.matches('input,select,textarea'))||all.find(e=>!e.classList.contains('x')):null;
+  (first||m).focus({preventScroll:true});
+}
+function openModal(){
+  const m=$('modal'), wasOpen=modalIsOpen();
+  if(!wasOpen){ const a=document.activeElement; RET_FOCUS=(a&&a!==document.body)?a:null }
+  m.innerHTML=''; m.onback=null; m.tabIndex=-1; $('overlay').classList.remove('hidden'); m.scrollTop=0;
+  setBackgroundInert(true); syncNav();
+  requestAnimationFrame(focusModal);
+  return m;
+}
+let Q_TIMER=null;   // açık soru penceresinin süre sayacı; pencere kapanınca durur
+function closeModal(){
+  if(Q_TIMER){ clearInterval(Q_TIMER); Q_TIMER=null }
+  $('overlay').classList.add('hidden'); const m=$('modal'); m.innerHTML=''; m.onback=null; if(G) G.keys=null;
+  setBackgroundInert(false); syncNav();
+  const r=RET_FOCUS; RET_FOCUS=null;
+  if(r&&document.contains(r)&&r.offsetParent!==null&&!r.disabled) r.focus({preventScroll:true});
+}
 function modalHead(title,color,closable){
   const h=el('div','mhead'); h.style.background=color||'#7c3aed'; h.appendChild(el('span',null,title));
   if(closable){ const x=btn('✕','x',closeModal); x.setAttribute('aria-label','Kapat'); h.appendChild(x); $('modal').onback=closeModal }
@@ -867,19 +1007,14 @@ function confirmBox(title,msg,okText,onOk,cancelText){
 /* =========================================================
    7) Ana ekran
    ========================================================= */
+// Ana ekran: büyük "Kendi oyununu yap", Oyunlarım listesi, Sınıfın oyunları ve
+// örnek oyun. Oyuncular, tahta ve ayarlar "Oyna"ya basınca açılan pencerede seçilir.
+let HL=null, MY_OPEN=false;          // HL: listede vurgulanacak (yeni açılan/oluşturulan) oyun
+const MY_SHOW=5;
 function renderHome(){
-  document.title=gTitle(CUR);
-  $('heroEmo').textContent=CUR.emoji; $('heroTitle').textContent=gTitle(CUR);
-  $('heroSub').textContent=CUR.subtitle||''; $('heroBy').textContent=CUR.authors?'Hazırlayanlar: '+CUR.authors:'';
-  $('curEmo').textContent=CUR.emoji;
-  const t=$('curTitle'); t.textContent=gTitle(CUR)+' ';
-  if(CUR.id==='ornek') t.appendChild(el('span','tag y','örnek oyun'));
-  $('curStats').textContent=gameStats(CUR); showDlState();
-  $('editBtn').textContent=CUR.id==='ornek'?'🛠️ Kendi oyununu yap':'🛠️ Düzenle';
-  const hs=$('homeSettings'); hs.innerHTML=''; hs.appendChild(settingsControls(CUR,()=>fillRules($('homeRules'),CUR)));
-  fillRules($('homeRules'),CUR);
-  renderHomeShapes();
-  renderPlayers();
+  document.title='Zar ve Soru Oyunu';
+  $('exStats').textContent=gameStats(EXAMPLE);
+  renderMyGames();
 }
 // Tahta şeklini değiştirir. Örnek oyunda kareler yeniden dağıtılır;
 // kendi oyunlarında elle düzenlenen kareler olabildiğince korunur.
@@ -888,70 +1023,71 @@ function setShape(g,k){
   g.squares=g.id==='ornek'?autoSquares(k,g.categories.length):fitSquares(g.squares,k,g.categories.length);
   g.shape=k; g.squares=normalizeGame(g).squares;
 }
-function renderHomeShapes(){
-  const box=$('homeShapes'); box.innerHTML='';
-  Object.keys(SHAPES).forEach(k=>{
-    const b=btn('','shape'+(k===CUR.shape?' on':''),()=>{ setShape(CUR,k); touch(); renderHome() });
-    b.innerHTML=shapeIcon(k); b.append(el('span',null,SHAPES[k].name),el('small',null,SHAPES[k].path.length+' kare'));
-    box.appendChild(b);
-  });
-  $('shapeNote').textContent=CUR.id==='ornek'
-    ?'Karelerde ne olacağını değiştirmek için “Kendi oyununu yap” ile kendi oyununu oluştur.'
-    :'Karelerde ne olacağını “Düzenle” → “Tahta” adımında değiştirebilirsin.';
-}
-function renderPlayers(){
-  const pc=$('pcount'); if(!pc.options.length){ for(let n=2;n<=6;n++){const o=el('option',null,n+' oyuncu');o.value=n;pc.appendChild(o)} }
-  pc.value=PL.count;
-  const box=$('pnames'); box.innerHTML='';
-  for(let i=0;i<PL.count;i++){
-    const w=el('div','pinput'); const d=el('span','dot'); d.style.background=PLAYER_COLORS[i];
-    const inp=el('input'); inp.maxLength=18; inp.value=PL.names[i]||PLAYER_DEFAULTS[i]; inp.dataset.i=i;
-    inp.setAttribute('aria-label',(i+1)+'. oyuncunun adı');
-    inp.onchange=()=>{readNames();store.set('players',PL)};
-    w.append(d,inp); box.appendChild(w);
-  }
-}
-function readNames(){ document.querySelectorAll('#pnames input').forEach(inp=>{PL.names[+inp.dataset.i]=inp.value.trim()||PLAYER_DEFAULTS[+inp.dataset.i]}) }
-$('pcount').onchange=()=>{ readNames(); PL.count=+$('pcount').value; store.set('players',PL); renderPlayers() };
-$('libBtn').onclick=openLibrary;
-$('reviewBtn').onclick=()=>openReview(CUR,'home');
-$('editBtn').onclick=()=>{ if(CUR.id==='ornek') newGameModal(true); else openWorkshop('info') };
-$('startGame').onclick=()=>{ readNames(); store.set('players',PL); startGame(CUR) };
-
 /* ---------- Oyunlarım ---------- */
-function openLibrary(){
-  const m=openModal(); const body=el('div','mbody');
-  body.appendChild(el('p','mtext','Bu tarayıcıda kayıtlı oyunlar. Oynamak ya da düzenlemek istediğin oyunu seç.'));
-  const top=el('div','row'); top.style.marginBottom='12px';
-  top.append(btn('＋ Yeni oyun','btn green',()=>newGameModal(false)), btn('📂 Dosyadan oyun yükle','btn light',pickFile));
-  body.appendChild(top);
-  body.appendChild(el('p','muted','📱 Telefonda bir oyun dosyasını açmak için “Dosyadan oyun yükle”yi kullan; dosyaya dokunmak oyunu açmaz.')).style.margin='-4px 0 12px';
-  const list=el('div','lib');
-  allGames().forEach(g=>{
-    const it=el('div','libitem'+(g===CUR?' on':''));
-    const gt=el('div','gt'); const b=el('b',null,gTitle(g)+' ');
-    if(g.id==='ornek') b.appendChild(el('span','tag y','örnek'));
-    if(g===CUR) b.appendChild(el('span','tag g','seçili'));
-    gt.append(b);
-    if(g.authors) gt.append(el('span','muted',g.authors),el('br'));
-    gt.append(el('span','muted',gameStats(g)));
-    const bs=el('div','bs');
-    if(g!==CUR) bs.appendChild(btn('Seç','btn small',()=>{selectGame(g.id);closeModal();toast('“'+gTitle(g)+'” seçildi')}));
-    bs.appendChild(btn('👁 İncele','btn light small',()=>{ closeModal(); openReview(g,'home') }));
-    bs.appendChild(btn('⧉ Kopyala','btn light small',()=>{
-      const c=clone(g); c.id=newId(); delete c.origin; c.title=gTitle(g).slice(0,32)+' (kopya)'; addGame(c); renderHome(); openLibrary(); toast('Kopya oluşturuldu ve seçildi');
-    }));
-    if(g.id!=='ornek'){
-      bs.appendChild(btn('⬇️ İndir','btn light small',()=>exportGame(g)));
-      bs.appendChild(btn('🗑️ Sil','btn light small',()=>confirmBox('Oyun silinsin mi?','“'+gTitle(g)+'” bu tarayıcıdan silinecek. Bu geri alınamaz. Saklamak istiyorsan önce “İndir” düğmesine bas.','Sil',()=>{
-        LIB=LIB.filter(x=>x!==g); if(CUR===g) CUR=EXAMPLE; persist(); renderHome(); openLibrary(); toast('Oyun silindi');
-      })));
-    }
-    it.append(el('div','gi',g.emoji),gt,bs); list.appendChild(it);
-  });
-  body.appendChild(list);
-  m.append(modalHead('📚 Oyunlarım','#7c3aed',true),body);
+function selectForPlay(g){ CUR=g; store.set('current',g.id) }
+function renderMyGames(){
+  const list=$('myList'), more=$('myMore'); list.innerHTML='';
+  const games=LIB.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+  $('myTitle').textContent='📚 Oyunlarım'+(games.length?' ('+games.length+')':'');
+  if(!games.length){
+    const e=el('div','empty');
+    e.append(el('div','big','🧩'),el('b',null,'Henüz bir oyunun yok'),el('span',null,'Yukarıdaki “Kendi oyununu yap” ile başla ya da sana gönderilen bir oyun dosyasını “Dosyadan oyun yükle” ile aç.'));
+    list.appendChild(e); more.classList.add('hidden'); return;
+  }
+  (MY_OPEN?games:games.slice(0,MY_SHOW)).forEach(g=>list.appendChild(myGameItem(g)));
+  more.classList.toggle('hidden',games.length<=MY_SHOW);
+  more.textContent=MY_OPEN?'▲ Daha az göster':'▼ Tümünü göster ('+games.length+')';
 }
+function myGameItem(g){
+  const it=el('div','libitem'+(g.id===HL?' on':''));
+  const gt=el('div','gt'); gt.append(el('b',null,gTitle(g)));
+  if(g.authors) gt.append(el('span','muted',g.authors));
+  gt.append(el('span','muted',gameStats(g)));
+  const st=dlState(g); if(st) gt.append(el('span','tag '+st.cls,st.text));
+  const bs=el('div','bs');
+  bs.append(
+    icBtn('▶','Oyna','btn green small',()=>playModal(g)),
+    icBtn('🛠️','Düzenle','btn small',()=>{ selectForPlay(g); openWorkshop('info') }),
+    icBtn('👁','İncele','btn light small',()=>openReview(g,'home')));
+  const moreRow=el('div','more-row hidden');
+  moreRow.append(
+    btn('⬇️ Dosya olarak indir','btn light small',()=>{ exportGame(g); renderMyGames() }),
+    btn('⧉ Kopyala','btn light small',()=>{
+      const c=clone(g); c.id=newId(); delete c.origin; c.title=gTitle(g).slice(0,32)+' (kopya)';
+      addGame(c); HL=c.id; renderMyGames(); toast('Kopya oluşturuldu');
+    }),
+    btn('🗑️ Sil','btn light small',()=>confirmBox('Oyun silinsin mi?','“'+gTitle(g)+'” bu cihazdan silinecek. Bu geri alınamaz. Saklamak istiyorsan önce “Dosya olarak indir”e bas.','Sil',()=>{
+      LIB=LIB.filter(x=>x!==g); if(CUR===g) CUR=EXAMPLE; persist(); renderMyGames(); toast('Oyun silindi');
+    })));
+  const mb=btn('⋯','btn light small more',()=>{ moreRow.classList.toggle('hidden'); mb.setAttribute('aria-expanded',String(!moreRow.classList.contains('hidden'))) });
+  mb.title='Diğer işlemler: indir, kopyala, sil'; mb.setAttribute('aria-label','Diğer işlemler'); mb.setAttribute('aria-expanded','false');
+  bs.append(mb);
+  it.append(el('div','gi',g.emoji),gt,bs,moreRow);
+  return it;
+}
+// Eski "Oyunlarım" penceresinin yerine: listeye kaydırır.
+function openLibrary(){ show('home'); renderHome(); $('myPanel').scrollIntoView({block:'start',behavior:'smooth'}) }
+function focusMyGame(id){
+  HL=id; renderMyGames();
+  setTimeout(()=>{ const on=document.querySelector('#myList .libitem.on'); if(on) on.scrollIntoView({block:'center',behavior:'smooth'}) },60);
+}
+function showShortcuts(){
+  const m=openModal(), body=el('div','mbody');
+  m.append(modalHead('⌨️ Klavye kısayolları','#7c3aed',true),body);
+  body.appendChild(el('p','mtext','Bilgisayarda oyunu fare yerine klavyeyle de yönetebilirsin; projeksiyonda oynarken işe yarar.'));
+  const t=el('div','kbdlist');
+  [['Boşluk','Oyun ekranında zar atar'],['A B C D','Soru açıkken şık seçer (1 2 3 4 de olur)'],['Enter','Seçili düğmeye basar, örneğin cevaptan sonra “Devam”'],['Esc','Sağ üstünde ✕ olan pencereyi kapatır'],['Tab','Düğmeler arasında gezinir; seçili düğmenin etrafında mavi çerçeve görünür']]
+    .forEach(([k,v])=>{ const r=el('div'); r.append(el('kbd',null,k),el('span',null,v)); t.appendChild(r) });
+  body.appendChild(t);
+  const f=el('div','mfoot'); f.appendChild(btn('Tamam','btn',closeModal)); body.appendChild(f);
+}
+$('createBtn').onclick=()=>newGameModal(false);
+$('importBtn').onclick=pickFile;
+$('myMore').onclick=()=>{ MY_OPEN=!MY_OPEN; renderMyGames() };
+$('exPlay').onclick=()=>playModal(EXAMPLE);
+$('exReview').onclick=()=>openReview(EXAMPLE,'home');
+$('kbdBtn').onclick=showShortcuts;
+$('kbdBtn2').onclick=()=>{ if(!G||!G.busy) showShortcuts() };
 function newGameModal(fromEdit){
   const m=openModal(); const body=el('div','mbody');
   if(fromEdit) body.appendChild(help('Örnek oyun herkes için aynı kalsın diye değiştirilemez. Kendi oyununu oluştur; istersen örnek oyunun soruları ve kareleriyle başla, sonra istediğini değiştir.'));
@@ -964,7 +1100,7 @@ function newGameModal(fromEdit){
   const mk=(key,icon,title,sub)=>{ const b=btn('','tbtn'+(from===key?' on':''),()=>{from=key;choice.querySelectorAll('.tbtn').forEach(x=>x.classList.toggle('on',x===b))});
     const t=el('span'); t.append(el('b',null,title),el('br'),el('span','muted',sub)); b.append(el('span','ti',icon),t); choice.appendChild(b) };
   mk('example','📋','Örnek oyunla başla','Sorular, kareler ve kartlar hazır gelir; istediğini değiştirirsin.');
-  mk('blank','📄','Boş başla','Sorular boş gelir, kendin yazarsın. Tahta ve şans kartları hazır gelir; istediğini değiştirirsin.');
+  mk('blank','📄','Hazır tahtayla başla','Sorular boş gelir, kendin yazarsın. Tahta ve şans kartları hazır gelir; istediğini değiştirirsin.');
   body.appendChild(el('div','f wide',null)).appendChild(el('span',null,'Nereden başlayalım?'));
   body.appendChild(choice);
   const foot=el('div','mfoot');
@@ -973,7 +1109,7 @@ function newGameModal(fromEdit){
     g.id=newId(); g.title=name.value.trim()||'Benim Oyunum'; g.authors=grp.value.trim();
     if(from==='example'){ g.subtitle=''; }
     const prevId=CUR.id;
-    addGame(g); closeModal(); renderHome(); openWorkshop('info',{isNew:true,prevId});
+    addGame(g); HL=g.id; closeModal(); renderHome(); openWorkshop('info',{isNew:true,prevId});
     toast('✓ “'+gTitle(g)+'” oluşturuldu');
   }));
   body.appendChild(foot);
@@ -993,7 +1129,7 @@ function openWorkshop(tab,opts){
   if(tab) WS_TAB=tab;
   WS_SNAP=clone(CUR); WS_NEW=!!(opts&&opts.isNew); WS_PREV=opts&&opts.prevId; WS_RETURN=(opts&&opts.returnTo)||null;
   WS_CAT=Math.min(WS_CAT,CUR.categories.length-1);
-  show('workshop'); renderWorkshop();
+  show('workshop'); renderWorkshop(); savedLabel();
 }
 function renderWorkshop(){
   showDlState();
@@ -1019,7 +1155,7 @@ function leaveWorkshop(){
   const ret=WS_RETURN; WS_RETURN=null;
   flush(); WS_SNAP=null; WS_NEW=false;
   if(ret==='review'&&LIB.includes(CUR)){ openReview(CUR,'home'); return }
-  show('home'); renderHome();
+  HL=CUR.id; show('home'); renderHome();
 }
 function cancelWorkshop(){
   if(WS_NEW){
@@ -1101,29 +1237,50 @@ function tabCats(box){
   box.appendChild(p);
 
   const qp=panel('📝 '+(cat.name||'Kategori')+' soruları');
-  const list=el('div'); qp.appendChild(list);
-  if(!cat.questions.length) list.appendChild(el('p','muted','Henüz soru yok. Aşağıdaki “Soru ekle” düğmesine bas.'));
-  cat.questions.forEach((q,qi)=>list.appendChild(qCard(cat,q,qi,drawChips)));
-  const add=btn('＋ Soru ekle','btn green',()=>{
+  const addQ=()=>{
     if(cat.questions.length>=MAX_Q){ toast('Bir kategoride en fazla '+MAX_Q+' soru olabilir.'); return }
-    cat.questions.push({q:'',a:'',wrong:[]}); touch(); renderWorkshop();
+    const nq={q:'',a:'',wrong:[]}; cat.questions.push(nq); Q_OPEN.add(nq); touch(); renderWorkshop();
     const cards=document.querySelectorAll('.qcard'); const last=cards[cards.length-1];
     if(last){ last.scrollIntoView({block:'center'}); last.querySelector('textarea').focus() }
-  });
-  qp.appendChild(add);
+  };
+  // Üst araç çubuğu: soru ekle, hepsini aç/kapat, sayım
+  const tools=el('div','qtools'), stat=el('span','qstat');
+  const allOpen=()=>cat.questions.length>0&&cat.questions.every(q=>Q_OPEN.has(q));
+  const tog=btn('','btn light small',()=>{ const open=!allOpen(); cat.questions.forEach(q=>open?Q_OPEN.add(q):Q_OPEN.delete(q)); renderWorkshop() });
+  tools.append(btn('＋ Soru ekle','btn green small',addQ));
+  if(cat.questions.length){ tog.textContent=allOpen()?'▴ Hepsini kapat':'▾ Hepsini aç'; tools.appendChild(tog) }
+  tools.appendChild(stat); qp.appendChild(tools);
+  const drawStat=()=>{ const n=cat.questions.length, ok=cat.questions.filter(qValid).length;
+    stat.textContent=n?n+' soru · '+ok+' tamam'+(n-ok?' · '+(n-ok)+' eksik':''):'' };
+  const list=el('div'); qp.appendChild(list);
+  if(!cat.questions.length) list.appendChild(el('p','muted','Henüz soru yok. “＋ Soru ekle” düğmesine bas.'));
+  cat.questions.forEach((q,qi)=>list.appendChild(qCard(cat,q,qi,()=>{drawChips();drawStat()})));
+  drawStat();
+  if(cat.questions.length>2) qp.appendChild(btn('＋ Soru ekle','btn green',addQ));
   box.appendChild(qp);
 }
+// Açık duran soru kartları (soru nesnesine göre; Atölye yeniden çizilince de açık kalır).
+const Q_OPEN=new Set();
 function qCard(cat,q,qi,onCount){
-  const card=el('div','qcard'); card.style.setProperty('--qc',cat.color);
-  const top=el('div','qtop'); const tag=el('span','tag');
-  top.append(el('span','qnum','Soru '+(qi+1)),tag,btn('🗑️ Sil','btn light small',()=>confirmBox('Soru silinsin mi?','“'+(q.q.trim()||'Boş soru').slice(0,80)+'” silinecek.','Sil',()=>{cat.questions.splice(qi,1);touch();renderWorkshop()})));
-  const grid=el('div','qgrid'); const warn=el('div','qwarn');
+  const card=el('div','qcard'+(Q_OPEN.has(q)?'':' closed')); card.style.setProperty('--qc',cat.color);
+  const top=el('div','qtop'); const tag=el('span','tag'), sum=el('span','qsum');
+  const bodyId='qb'+Math.random().toString(36).slice(2,8);
+  const head=btn('','qhead',()=>{
+    const open=card.classList.toggle('closed')===false; head.setAttribute('aria-expanded',open);
+    if(open){ Q_OPEN.add(q); const t=card.querySelector('textarea'); if(t) t.focus() } else Q_OPEN.delete(q);
+  });
+  head.setAttribute('aria-expanded',Q_OPEN.has(q)); head.setAttribute('aria-controls',bodyId);
+  head.append(el('span','chev','▶'),el('span','qnum','Soru '+(qi+1)),sum,tag);
+  top.append(head,btn('🗑️ Sil','btn light small',()=>confirmBox('Soru silinsin mi?','“'+(q.q.trim()||'Boş soru').slice(0,80)+'” silinecek.','Sil',()=>{cat.questions.splice(qi,1);Q_OPEN.delete(q);touch();renderWorkshop()})));
+  const grid=el('div','qgrid'); grid.id=bodyId; const warn=el('div','qwarn');
   const lab=(text,ctrl,full)=>{ const l=el('label','fl'+(full?' full':'')); l.append(el('span',null,text),ctrl); grid.appendChild(l); return ctrl };
   const upd=()=>{
     const wr=q.wrong.filter(w=>(w||'').trim());
-    if(!qValid(q)){ tag.className='tag r'; tag.textContent='⚠️ Eksik'; warn.textContent='Soru ve doğru cevap yazılmadan bu soru oyunda çıkmaz.' }
-    else if(!wr.length){ tag.className='tag y'; tag.textContent='Açık uçlu'; warn.textContent='' }
-    else { tag.className='tag'; tag.textContent='Çoktan seçmeli · '+(wr.length+1)+' şık'; warn.textContent='' }
+    const qt=q.q.trim(); sum.textContent=qt||'(soru yazılmadı)'; sum.classList.toggle('qempty',!qt); sum.title=qt;
+    const setTag=(cls,long,short)=>{ tag.className='tag'+(cls?' '+cls:''); tag.innerHTML=''; tag.append(el('span','tl',long),el('span','ts',short)); tag.title=long };
+    if(!qValid(q)){ setTag('r','⚠️ Eksik','⚠️ Eksik'); warn.textContent='Soru ve doğru cevap yazılmadan bu soru oyunda çıkmaz.' }
+    else if(!wr.length){ setTag('y','Açık uçlu','Açık uçlu'); warn.textContent='' }
+    else { setTag('','Çoktan seçmeli · '+(wr.length+1)+' şık',(wr.length+1)+' şık'); warn.textContent='' }
     const a=q.a.trim().toLocaleLowerCase('tr');
     if(a && wr.some(w=>w.trim().toLocaleLowerCase('tr')===a)) warn.textContent='Yanlış cevaplardan biri doğru cevapla aynı. Onu değiştir.';
     onCount();
@@ -1264,6 +1421,11 @@ function tabShare(box){
   cp.appendChild(btn('👁 Oyunumu incele','btn light',()=>openReview(CUR,'workshop')));
   box.appendChild(cp);
 
+  const tp=panel('🎲 Oyunumu test et');
+  tp.appendChild(el('p','mtext','İndirmeden önce oyununu bir kez oyna: soruların, karelerin ve kartların nasıl çalıştığını gör. Oyun bitince ya da çıkınca buraya, Atölye’ye dönersin.'));
+  tp.appendChild(btn('🎲 Oyunumu test et','btn big',()=>{ flush(); playModal(CUR,false,{returnTo:'workshop'}) }));
+  box.appendChild(tp);
+
   const dp=panel('💾 Oyununu dosya olarak kaydet');
   dp.appendChild(el('p','mtext','“Oyunumu indir” düğmesi oyununu tek bir dosya olarak indirir. Bu dosyayı bilgisayarda çift tıklayarak açıp oynayabilir, öğretmenine gönderebilir ya da başka bir cihazda “Dosyadan oyun yükle” ile açabilirsin.'));
   dp.appendChild(btn('⬇️ Oyunumu indir','btn green big',()=>exportGame(CUR)));
@@ -1346,12 +1508,16 @@ async function openGalleryGame(slug){
   }catch(e){ alertBox('Oyun açılamadı','Bu oyun şu an yüklenemedi. İnternet bağlantını kontrol edip tekrar dene.'); return }
   playModal(g,true);
 }
-function playModal(g,fromGallery){
+// "Oyna" penceresi: oyuncular burada seçilir. Kendi oyunlarında ve örnek oyunda
+// tahta şekli ve ayarlar katlanmış bir bölümde değiştirilebilir; galeri oyunlarında
+// (locked) hazırlayan grubun ayarları geçerlidir.
+function playModal(g,locked,opts){
+  if(!locked) selectForPlay(g);
   const m=openModal(); const body=el('div','mbody');
-  m.append(modalHead(g.emoji+' '+gTitle(g),'#7c3aed',true),body);
+  m.append(modalHead('▶ '+g.emoji+' '+gTitle(g),'#16a34a',true),body);
   if(g.subtitle) body.appendChild(el('p','mtext',g.subtitle));
   if(g.authors) body.appendChild(el('p','muted','Hazırlayanlar: '+g.authors));
-  if(fromGallery) body.appendChild(el('p','muted','Bu oyun, hazırlayan grubun tahtası, kuralları ve ayarlarıyla oynanır; burada değiştirilemez.'));
+  if(locked) body.appendChild(el('p','muted','Bu oyun, hazırlayan grubun tahtası, kuralları ve ayarlarıyla oynanır; burada değiştirilemez.'));
   const sel=el('select');
   for(let n=2;n<=6;n++){ const o=el('option',null,n+' oyuncu'); o.value=n; sel.appendChild(o) }
   sel.value=PL.count;
@@ -1368,13 +1534,29 @@ function playModal(g,fromGallery){
   sel.onchange=draw; draw();
   const pf=field('Oyuncu / takım sayısı',sel); pf.style.maxWidth='240px'; pf.style.marginTop='4px';
   body.append(pf,names);
-  const det=el('details','rulebox'); det.appendChild(el('summary',null,'📜 Bu oyunun kuralları'));
-  const ul=el('ul','rules'); fillRules(ul,g); det.appendChild(ul); body.appendChild(det);
+  const ul=el('ul','rules'); fillRules(ul,g);
+  if(!locked){
+    const det=el('details','rulebox'); det.appendChild(el('summary',null,'⚙️ Tahta ve ayarlar'));
+    const shapes=el('div','shapes mini'), setBox=el('div');
+    const drawSet=()=>{ setBox.innerHTML=''; setBox.appendChild(settingsControls(g,()=>fillRules(ul,g))) };
+    const drawShapes=()=>{
+      shapes.innerHTML='';
+      Object.keys(SHAPES).forEach(k=>{
+        const b=btn('','shape'+(k===g.shape?' on':''),()=>{ setShape(g,k); touch(); drawShapes(); drawSet(); fillRules(ul,g) });
+        b.innerHTML=shapeIcon(k); b.append(el('span',null,SHAPES[k].name)); b.setAttribute('aria-label','Tahta şekli: '+SHAPES[k].name);
+        shapes.appendChild(b);
+      });
+    };
+    drawShapes(); drawSet();
+    det.append(el('p','muted',g.id==='ornek'?'Örnek oyunun tahta şekli ve ayarları bu cihazda hatırlanır.':'Burada yaptığın değişiklikler oyununa kaydedilir. Karelerde ne olacağını “Düzenle” → “Tahta” adımında değiştirebilirsin.'),shapes,setBox);
+    body.appendChild(det);
+  }
+  const det2=el('details','rulebox'); det2.appendChild(el('summary',null,'📜 Bu oyunun kuralları')); det2.appendChild(ul); body.appendChild(det2);
   const foot=el('div','mfoot');
   foot.append(btn('Vazgeç','btn light',closeModal),btn('Oyunu başlat ▶','btn green',()=>{
     PL.count=+sel.value;
     names.querySelectorAll('input').forEach((x,i)=>{ PL.names[i]=x.value.trim()||PLAYER_DEFAULTS[i] });
-    store.set('players',PL); closeModal(); startGame(g);
+    store.set('players',PL); closeModal(); PLAY_RETURN=(opts&&opts.returnTo)||null; startGame(g);
   }));
   body.appendChild(foot);
 }
@@ -1394,7 +1576,8 @@ async function shareGalleryLink(it){
    ========================================================= */
 // Oyundaki olası sorunların listesi (Atölye'nin 6. adımında ve İnceleme'de kullanılır).
 function checkItems(g){
-  const L=[], it=(ok,text)=>L.push({ok,text});
+  // ok: tamam (✅) · tip: öneri (💡, oyunu bozmaz) · ikisi de değilse düzeltilmesi gereken hata (⚠️)
+  const L=[], it=(ok,text,tip)=>L.push({ok,text,tip:!ok&&!!tip});
   it(!!g.title.trim(),g.title.trim()?'Oyunun bir adı var: '+g.title.trim():'Oyunun adı yok (Atölye 1. adım).');
   // Galeri herkese açık: hazırlayanlarda soyad olmamalı. İki kelimelik adları uyarır
   // (grup/sınıf adları ve sayı içerenler hariç); "Ayşe Nur" gibi çift adlar da uyarı verebilir.
@@ -1403,8 +1586,9 @@ function checkItems(g){
   const onBoard=new Set(g.squares.filter(s=>s.type==='q').map(s=>s.cat));
   g.categories.forEach((c,i)=>{
     const n=c.questions.filter(qValid).length, nm=c.name.trim()||('Kategori '+(i+1));
-    it(n>=3,c.icon+' '+nm+': '+n+' soru'+(n<3?' (en az 3 soru önerilir)':''));
-    if(!onBoard.has(i)) it(false,'“'+nm+'” kategorisinin tahtada karesi yok; soruları sadece bonus sorularda çıkar.');
+    if(n===0) it(false,c.icon+' '+nm+': hiç tamamlanmış soru yok. Bu kategoriden soru çıkmaz; soru ekle ya da kategoriyi sil.');
+    else it(n>=3,c.icon+' '+nm+': '+n+' soru'+(n<3?' (en az 3 soru önerilir; az olunca aynı sorular sık tekrar eder)':''),true);
+    if(!onBoard.has(i)) it(false,'“'+nm+'” kategorisinin tahtada karesi yok; soruları sadece bonus sorularda çıkar.',true);
   });
   const all=g.categories.flatMap(c=>c.questions);
   const bad=all.filter(q=>!qValid(q)&&(q.q.trim()||q.a.trim()||q.wrong.some(w=>(w||'').trim()))).length;
@@ -1418,8 +1602,11 @@ function checkItems(g){
 }
 function checklistEl(g){
   const ul=el('ul','checklist');
-  checkItems(g).forEach(({ok,text})=>{ const li=el('li'); li.append(el('span',null,ok?'✅':'⚠️'),el('span',null,text)); ul.appendChild(li) });
-  return ul;
+  const items=checkItems(g);
+  items.forEach(({ok,text,tip})=>{ const li=el('li',tip?'tip':(!ok?'err':null)); li.append(el('span',null,ok?'✅':tip?'💡':'⚠️'),el('span',null,text)); ul.appendChild(li) });
+  const errs=items.filter(x=>!x.ok&&!x.tip).length;
+  const box=el('div'); box.append(el('p','hint',errs?'⚠️ olanları düzeltmelisin. 💡 olanlar öneridir; istersen uygula.':'Düzeltilmesi gereken bir şey yok. 💡 olanlar öneridir; istersen uygula.'),ul);
+  return box;
 }
 let RV={game:null,from:'home'};
 function openReview(g,from){ flush(); RV={game:g,from:from||'home'}; show('review'); renderReview() }
@@ -1482,7 +1669,7 @@ function renderReview(){
 
   const p4=panel('🗺️ Tahta'), b=el('div','board rvboard');
   const center=el('div','center'); center.appendChild(el('div','chint',g.emoji+' '+gTitle(g)));
-  p4.appendChild(b); renderBoard(b,g,{numbers:true,center});
+  p4.appendChild(b); renderBoard(b,g,{numbers:true,center,tapInfo:true});
   box.appendChild(p4);
 
   const p5=panel('🎁 Şans kartları ('+g.cards.length+')');
@@ -1497,11 +1684,11 @@ function renderReview(){
   box.appendChild(p5);
 
   const p6=panel('📜 Kurallar'), ul=el('ul','rules'); fillRules(ul,g); p6.appendChild(ul); box.appendChild(p6);
-  const p7=panel('📝 Öğretmen değerlendirmesi / notlar'); p7.classList.add('printonly'); p7.appendChild(el('div','notesbox')); box.appendChild(p7);
+  const p7=panel('📝 Öğretmen değerlendirmesi / notlar'); p7.classList.add('printonly','notespanel'); p7.appendChild(el('div','notesbox')); box.appendChild(p7);
 }
 $('rvClose').onclick=closeReview;
 $('rvPrint').onclick=()=>window.print();
-$('rvPlay').onclick=()=>{ if(RV.game) playModal(normalizeGame(clone(RV.game))) };
+$('rvPlay').onclick=()=>{ if(RV.game) playModal(RV.game,!(LIB.includes(RV.game)||RV.game===EXAMPLE)) };
 $('rvEdit').onclick=()=>{ if(rvEditable()) editFromReview('info') };
 $('rvDownload').onclick=()=>{ if(rvEditable()) exportGame(RV.game) };
 
@@ -1509,11 +1696,17 @@ $('rvDownload').onclick=()=>{ if(rvEditable()) exportGame(RV.game) };
    9) Oyun
    ========================================================= */
 let G=null;
+let PLAY_RETURN=null;   // 'workshop': Atölye'den test için açıldı; oyundan çıkınca Atölye'ye dönülür
+function exitGame(){
+  G=null; const ret=PLAY_RETURN; PLAY_RETURN=null;
+  if(ret==='workshop'&&LIB.includes(CUR)){ show('workshop'); renderWorkshop(); window.scrollTo(0,0); return }
+  show('home'); renderHome();
+}
 function startGame(game){
   game=game||CUR; flush();
   const g=normalizeGame(clone(game));   // boş kategori adı vb. oyunda düzgün görünsün
   const lists=g.categories.map(c=>c.questions.filter(qValid).map(q=>({q:q.q.trim(),a:q.a.trim(),wrong:q.wrong.map(w=>(w||'').trim()).filter(Boolean)})));
-  if(lists.every(l=>!l.length)){ alertBox('Hiç soru yok','Bu oyunda henüz tamamlanmış soru yok. “Düzenle” düğmesiyle Oyun Atölyesi’ne girip soru ekleyin.'); return }
+  if(lists.every(l=>!l.length)){ PLAY_RETURN=null; alertBox('Hiç soru yok','Bu oyunda henüz tamamlanmış soru yok. “Düzenle” düğmesiyle Oyun Atölyesi’ne girip soru ekleyin.'); return }
   G={
     src:game, g, S:SHAPES[g.shape], sq:g.squares, set:g.settings, lists, decks:lists.map(()=>[]), cardDeck:[],
     players:Array.from({length:PL.count},(_,i)=>({name:PL.names[i]||PLAYER_DEFAULTS[i],color:PLAYER_COLORS[i],pos:0,tokens:0,skip:false})),
@@ -1522,6 +1715,7 @@ function startGame(game){
   show('game'); buildGameBoard(); drawDie(1); renderAll();
   log('Oyun başladı! İlk zar '+G.players[0].name+' için.');
   $('rollBtn').disabled=false;
+  if(FINE_POINTER) requestAnimationFrame(()=>{ if(!modalIsOpen()) $('rollBtn').focus({preventScroll:true}) });   // bilgisayarda Enter ya da boşluk zar atar
 }
 function buildGameBoard(){
   const b=$('board'), ctrl=$('ctrl'), S=G.S;
@@ -1530,7 +1724,9 @@ function buildGameBoard(){
   b.style.setProperty('--w',w); ctrl.style.setProperty('--w',w);
   if(S.loop){ ctrl.classList.remove('topbar') }
   else { ctrl.classList.add('topbar'); ctrl.style.gridArea=''; b.parentNode.insertBefore(ctrl,b) }
-  renderBoard(b,G.g,{center:S.loop?ctrl:null,ids:true});
+  renderBoard(b,G.g,{center:S.loop?ctrl:null,ids:true,tapInfo:true});
+  buildPawns();
+  if(!b._ro2&&window.ResizeObserver){ b._ro2=new ResizeObserver(()=>placePawns(true)); b._ro2.observe(b) }   // ekran boyu değişince piyonlar yerinde kalsın
   renderLegend();
 }
 function renderLegend(){
@@ -1541,13 +1737,34 @@ function renderLegend(){
   Object.keys(EFFECTS).forEach(k=>{ if(used.has(k)) lg.appendChild(el('div',null,EFFECTS[k].icon+' '+EFFECTS[k].name)) });
   lg.appendChild(el('div',null,G.S.loop?'🚩 Başlangıç':'🏁 Bitiş: başa dön'));
 }
-function renderPawns(){
-  document.querySelectorAll('#board .pawns').forEach(p=>p.innerHTML='');
-  G.players.forEach((p,i)=>{
-    const pw=el('div','pawn'+(i===G.turn?' active':'')); pw.style.background=p.color; pw.title=p.name;
-    const c=$('c'+p.pos); if(c) c.querySelector('.pawns').appendChild(pw);
-  });
+// Piyonlar bir kez oluşturulur; konumları değişince CSS geçişiyle yeni kareye kayar.
+function buildPawns(){
+  const layer=el('div','pawnlayer'); $('board').appendChild(layer); G.pawnLayer=layer;
+  G.pawnEls=G.players.map(p=>{ const pw=el('div','pawn'); pw.title=p.name; const i=el('i'); i.style.background=p.color; pw.appendChild(i); layer.appendChild(pw); return pw });
+  placePawns(true);
 }
+function placePawns(still){
+  if(!G||!G.pawnEls) return;
+  const layer=G.pawnLayer; if(still) layer.classList.add('still');
+  const at={}; G.players.forEach(p=>{ (at[p.pos]=at[p.pos]||[]).push(p) });
+  G.players.forEach((p,i)=>{
+    const pw=G.pawnEls[i], here=at[p.pos], spot=pawnSpot(p.pos,here.indexOf(p),here.length); if(!spot) return;
+    pw.style.setProperty('--pw',spot.size+'px'); pw.style.transform=spot.t;
+    pw.classList.toggle('active',i===G.turn);
+  });
+  if(still){ void layer.offsetWidth; layer.classList.remove('still') }
+}
+// Bir karede k. piyonun yeri (aynı karede birden çok piyon yan yana dizilir)
+function pawnSpot(pos,k,count){
+  const c=$('c'+pos); if(!c) return null;
+  const w=c.offsetWidth, h=c.offsetHeight, size=Math.max(10,w*.26);
+  // 4'ten fazla piyon aynı karedeyse iki sıra olur; kareden taşmazlar.
+  const per=count>4?Math.ceil(count/2):count, row=Math.floor(k/per), col=k%per, inRow=row?count-per:per;
+  const x=c.offsetLeft+w/2+(col-(inRow-1)/2)*size*.75-size/2, y=c.offsetTop+h*.93-size-row*size*.85;
+  return {size, t:'translate('+x+'px,'+y+'px)'};
+}
+function renderPawns(){ placePawns(false) }
+const CALM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 function renderScore(){
   const box=$('scoreList'); box.innerHTML='';
   $('targetLbl').textContent='(hedef: '+G.set.target+')';
@@ -1577,8 +1794,21 @@ function floatText(txt,color){
   document.body.appendChild(f); setTimeout(()=>f.remove(),1300);
 }
 
+// Hamlede beklenmedik bir hata olursa oyun donmasın: sıra devam eder, kısa bir uyarı çıkar.
 async function rollTurn(){
   if(!G||G.busy||G.over) return;
+  const game=G;
+  try{ await playTurn() }
+  catch(e){
+    console.error(e);
+    if(G!==game||!G) return;
+    if(modalIsOpen()) closeModal();
+    try{ placePawns(true); nextTurn() }catch(e2){}
+    toast('⚠️ Bir şeyler ters gitti; sıra bir sonraki oyuncuya geçti.',4000);
+    G.busy=false; $('rollBtn').disabled=false;
+  }
+}
+async function playTurn(){
   G.busy=true; $('rollBtn').disabled=true;
   const p=G.players[G.turn];
   const d=$('die'); d.classList.remove('roll'); void d.offsetWidth; d.classList.add('roll');
@@ -1592,18 +1822,41 @@ async function rollTurn(){
   if(checkWin()) return;
   nextTurn();
   G.busy=false; $('rollBtn').disabled=false;
+  const a=document.activeElement; if(!modalIsOpen()&&(!a||a===document.body)) $('rollBtn').focus({preventScroll:true});   // klavyeyle oynayan Enter'la yeniden atabilir
 }
+const STEP_MS=220;   // piyonun bir kare ilerleme süresi
 async function move(p,steps){
   const N=G.sq.length, dir=steps>0?1:-1;
+  // Önce gidilecek kareler hesaplanır, sonra piyon hepsinden tek ve kesintisiz bir hareketle geçer
+  // (her karede durup kalkmaz; bu, hareketi akıcı gösterir).
+  const path=[]; let pos=p.pos;
   for(let k=0;k<Math.abs(steps);k++){
-    if(dir<0 && !G.S.loop && p.pos===0) break;           // düz yolda başlangıçtan geri gidilmez
-    p.pos=(p.pos+dir+N)%N;
-    if(dir>0 && p.pos===0 && G.set.lapBonus>0){
+    if(dir<0 && !G.S.loop && pos===0) break;             // düz yolda başlangıçtan geri gidilmez
+    pos=(pos+dir+N)%N; path.push(pos);
+  }
+  const i=G.players.indexOf(p), pw=G.pawnEls&&G.pawnEls[i];
+  let anim=null;
+  if(path.length&&pw&&!CALM&&pw.animate){
+    const frames=[{transform:pw.style.transform}], end=path[path.length-1];
+    const atEnd=G.players.filter(x=>x===p||x.pos===end);   // son karede başka piyon varsa yanına dizilir
+    path.forEach((q,n)=>{ const s=n===path.length-1?pawnSpot(q,atEnd.indexOf(p),atEnd.length):pawnSpot(q,0,1); if(s) frames.push({transform:s.t}) });
+    pw.getAnimations().forEach(a=>a.cancel());
+    anim=pw.animate(frames,{duration:STEP_MS*path.length,easing:'linear',fill:'forwards'});
+    pw.firstChild.animate([{transform:'none'},{transform:'translateY(-55%) scale(1.1)',easing:'ease-in'},{transform:'none'}],{duration:STEP_MS,iterations:path.length,easing:'ease-out'});
+  }
+  for(const q of path){
+    p.pos=q;
+    if(dir>0 && q===0 && G.set.lapBonus>0){
       p.tokens+=G.set.lapBonus; floatText('+'+G.set.lapBonus+' 🛡️');
       log(p.name+(G.S.loop?' başlangıçtan geçti':' turu tamamlayıp başa döndü')+': +'+G.set.lapBonus+' arma');
+      renderScore();
     }
-    renderAll(); await sleep(230);
+    await sleep(STEP_MS);
   }
+  // Hareket bitti: piyon son karesine yerleşir, aynı karedeki diğer piyonlar yer açmak için kayar.
+  if(anim){ pw.style.transition='none'; placePawns(false); void pw.offsetWidth; anim.cancel(); requestAnimationFrame(()=>{ pw.style.transition='' }) }
+  else placePawns(false);
+  renderScore();
   const c=$('c'+p.pos); c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash');
   await sleep(250);
 }
@@ -1652,14 +1905,14 @@ function askQuestion(p,catIdx,mult){
     const head=el('div','mhead'); head.style.background=C.color;
     head.append(el('span',null,C.icon+' '+C.name+(mult>1?' · ⭐ BONUS':'')),el('span',null,p.name+' · +'+prize+' 🛡️'));
     const body=el('div','mbody');
-    let tbar=null, timerId=null, done=false;
-    if(G.set.timer>0){ tbar=el('div','timer'); tbar.appendChild(el('i')); body.appendChild(tbar) }
+    let tbar=null, tsec=null, timerId=null, done=false;
+    if(G.set.timer>0){ const tb=el('div','timerbox'); tbar=el('div','timer'); tbar.appendChild(el('i')); tsec=el('span','tsec',G.set.timer+' sn'); tsec.setAttribute('aria-label','Kalan süre'); tb.append(tbar,tsec); body.appendChild(tb) }
     body.appendChild(el('p','qtext',item.q));
     const res=el('div','result');
     const foot=el('div','mfoot'); const next=btn('Devam ▶','btn hidden',()=>{closeModal();resolve()}); foot.appendChild(next);
-    const stopTimer=()=>{ clearInterval(timerId); timerId=null };
+    const stopTimer=()=>{ clearInterval(timerId); timerId=null; Q_TIMER=null };
     const win=()=>{ p.tokens+=prize; res.className='result ok'; res.textContent='🎉 Doğru! +'+prize+' arma'; floatText('+'+prize+' 🛡️'); log(p.name+' doğru bildi ve '+prize+' arma kazandı!') };
-    const end=()=>{ done=true; G.keys=null; renderScore(); next.classList.remove('hidden'); next.focus() };
+    const end=()=>{ done=true; if(!G) return; G.keys=null; renderScore(); next.classList.remove('hidden'); next.focus() };
     let onTimeout;
 
     if(!open){
@@ -1668,6 +1921,7 @@ function askQuestion(p,catIdx,mult){
       const opts=el('div','opts');
       const btns=order.map((oi,k)=>{ const b=btn('','opt',()=>choose(oi,b)); b.append(el('span','k','ABCD'[k]),el('span',null,options[oi])); opts.appendChild(b); return b });
       body.appendChild(opts);
+      body.appendChild(el('p','hint','Bilgisayarda A, B, C, D tuşlarıyla da seçebilirsin; Enter ile devam edersin.')).style.margin='10px 0 0';
       function choose(oi,b){
         if(done) return; stopTimer();
         btns.forEach((bb,k)=>{ bb.disabled=true; if(order[k]===0) bb.classList.add('ok') });
@@ -1678,7 +1932,7 @@ function askQuestion(p,catIdx,mult){
       onTimeout=()=>choose(null,null);
       G.keys=key=>{ const i='ABCD'.indexOf(String(key).toUpperCase()), j='1234'.indexOf(key), k=i>=0?i:j; if(k>=0&&btns[k]&&!done) btns[k].click() };
     }else{
-      body.appendChild(el('p','muted','Cevabını yüksek sesle söyle, sonra “Cevabı göster” düğmesine bas.'));
+      body.appendChild(el('p','muted','Cevabını yüksek sesle söyle, sonra süre bitmeden “Cevabı göster” düğmesine bas.'));
       const reveal=btn('👀 Cevabı göster','btn',()=>doReveal(false)); reveal.style.width='100%';
       const ans=el('div','answer hidden');
       const judge=el('div','judge hidden');
@@ -1689,8 +1943,10 @@ function askQuestion(p,catIdx,mult){
       function doReveal(timeUp){
         if(!reveal.isConnected||reveal.classList.contains('hidden')) return;
         stopTimer(); reveal.classList.add('hidden');
-        ans.textContent=(timeUp?'⏰ Süre doldu. ':'')+'Doğru cevap: '+item.a; ans.classList.remove('hidden');
-        if(timeUp) ans.after(el('p','muted','Cevap süre bitmeden söylendiyse “Bildi”yi, söylenmediyse “Bilemedi”yi seçin.'));
+        ans.textContent='Doğru cevap: '+item.a; ans.classList.remove('hidden');
+        if(timeUp){   // süre dolunca, çoktan seçmelide olduğu gibi soru bilinmemiş sayılır
+          res.className='result no'; res.textContent='⏰ Süre doldu! Bu soru bilinemedi.'; log(p.name+' zamanında cevaplayamadı.'); end(); return;
+        }
         judge.classList.remove('hidden'); yes.focus();
       }
       onTimeout=()=>doReveal(true);
@@ -1700,9 +1956,10 @@ function askQuestion(p,catIdx,mult){
     m.append(head,body);
     if(tbar){
       const fill=tbar.firstChild, total=G.set.timer*1000, t0=Date.now();
-      timerId=setInterval(()=>{
+      timerId=Q_TIMER=setInterval(()=>{
         const left=Math.max(0,1-(Date.now()-t0)/total);
         fill.style.width=(left*100)+'%'; fill.style.background=left<.25?'#dc2626':'#7c3aed';
+        tsec.textContent=Math.ceil(left*G.set.timer)+' sn'; tsec.classList.toggle('low',left<.25);
         if(left<=0){ stopTimer(); onTimeout() }
       },100);
     }
@@ -1758,8 +2015,8 @@ function showRanking(winner){
   sorted.forEach((p,i)=>{ const r=el('div'); const d=el('span','dot'); d.style.background=p.color; r.append(el('span','m',medals[i]||(i+1)+'.'),d,el('span','n',p.name),el('span',null,'🛡️ '+p.tokens)); rk.appendChild(r) });
   body.appendChild(rk);
   const foot=el('div','mfoot');
-  const toMenu=()=>{closeModal();G=null;show('home');renderHome()};
-  foot.append(btn('Aynı oyuncularla tekrar','btn light',()=>{const src=G.src;closeModal();startGame(src)}), btn('Ana menü','btn',toMenu));
+  const toMenu=()=>{closeModal();exitGame()};
+  foot.append(btn('Aynı oyuncularla tekrar','btn light',()=>{const src=G.src;closeModal();startGame(src)}), btn(PLAY_RETURN==='workshop'?'🛠️ Atölyeye dön':'Ana menü','btn',toMenu));
   body.appendChild(foot); m.append(head,body);
   m.onback=toMenu;   // oyun bittiyse geri tuşu ana menüye döner
 }
@@ -1775,6 +2032,13 @@ $('rulesBtn').onclick=()=>{
 };
 document.addEventListener('keydown',e=>{
   if(!$('overlay').classList.contains('hidden')){
+    if(e.key==='Tab'){   // Tab pencerenin içinde döner
+      const f=modalFocusables(); if(!f.length){ e.preventDefault(); $('modal').focus(); return }
+      const i=f.indexOf(document.activeElement);
+      if(e.shiftKey&&(i<=0)){ e.preventDefault(); f[f.length-1].focus() }
+      else if(!e.shiftKey&&(i===-1||i===f.length-1)){ e.preventDefault(); f[0].focus() }
+      return;
+    }
     // Esc = geri tuşu: kapatılabilen pencereleri kapatır (soru ve şans kartı pencereleri kapanmaz).
     if(e.key==='Escape'){ const m=$('modal'); if(m.onback) m.onback(); return }
     if(G&&G.keys&&!e.ctrlKey&&!e.metaKey&&!e.altKey) G.keys(e.key);
@@ -1784,6 +2048,16 @@ document.addEventListener('keydown',e=>{
   if(e.code==='Space' && G && !G.over && !$('game').classList.contains('hidden') && !['INPUT','TEXTAREA','SELECT'].includes(tag)){ e.preventDefault(); rollTurn() }
 });
 
+// Beklenmedik hatalarda sayfa sessizce bozulmasın: bir kez uyarı gösterilir.
+let ERR_AT=0;
+function softError(e){
+  try{ console.error(e) }catch(_){}
+  const now=Date.now(); if(now-ERR_AT<8000) return; ERR_AT=now;
+  try{ toast('⚠️ Küçük bir hata oldu. Sorun sürerse sayfayı yenile; oyunların bu cihazda kayıtlı kalır.',5000) }catch(_){}
+}
+window.addEventListener('error',e=>{ if(e.error) softError(e.error) });   // tarayıcı eklentilerinin hataları sayılmaz
+window.addEventListener('unhandledrejection',e=>softError(e.reason));
+
 /* =========================================================
    10) Başlat
    ========================================================= */
@@ -1791,11 +2065,12 @@ document.addEventListener('keydown',e=>{
   let emb=null;
   try{ const t=$('game-data').textContent.trim(); if(t&&t!=='null') emb=normalizeGame(JSON.parse(t)) }catch(e){ emb=null }
   if(emb && emb.id!=='ornek'){
-    CUR=mergeIncoming(emb); persist();
+    CUR=mergeIncoming(emb); persist(); HL=CUR.id;
   }else{
     CUR=findGame(store.get('current'))||EXAMPLE;
   }
   renderHome();
+  if(HL){ focusMyGame(HL); toast('“'+gTitle(CUR)+'” Oyunlarım listesinde. Oynamak, düzenlemek ya da incelemek için düğmelerini kullan.',5000) }
   // Galeri linki: ...?oyun=uzay-macerasi doğrudan o oyunu açar.
   loadGallery().then(list=>{
     const slug=new URLSearchParams(location.search).get('oyun');
