@@ -230,6 +230,11 @@
   .qgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .qgrid .full{grid-column:1/-1}
   .fl{display:flex;flex-direction:column;gap:3px;font-size:13px;font-weight:800;color:#57534e;min-width:0}
+  /* Karakter sayacı: sınıra yaklaşınca kutunun sağ alt köşesinde görünür */
+  .f,.fl{position:relative}
+  .lim{position:absolute;right:9px;bottom:7px;font-size:12px;font-weight:800;color:#78716c;background:rgba(255,255,255,.92);border-radius:6px;padding:1px 5px;pointer-events:none;font-variant-numeric:tabular-nums}
+  .lim.max{color:#fff;background:var(--bad)}
+  .nearlim{padding-right:68px!important}
   .in-ok{border-color:#86efac;background:#f0fdf4}
   .in-no{border-color:#fecaca;background:#fff7f7}
   .qwarn{font-size:13px;font-weight:800;color:#b45309;margin-top:6px}
@@ -386,7 +391,7 @@
   <section class="panel expanel" aria-label="Örnek oyun">
     <div class="curgame">
       <div class="gi" aria-hidden="true">🎲</div>
-      <div class="gt"><b>Örnek oyun</b><span class="muted">Platformu tanımak için hazır bir oyun. Ders başında birlikte oynamak için ideal.</span><span class="muted" id="exStats"></span></div>
+      <div class="gt"><b>Örnek oyun</b><span class="muted">Platformu tanımak için hazır bir oyun.</span><span class="muted" id="exStats"></span></div>
       <div class="bs">
         <button class="btn green small" id="exPlay" type="button">▶ Oyna</button>
         <button class="btn light small" id="exReview" type="button">👁 İncele</button>
@@ -623,8 +628,26 @@ function icBtn(ic,text,cls,onclick){const b=btn(null,cls,onclick);b.append(el('s
 function panel(title){const p=el('div','panel');if(title)p.appendChild(el('h2',null,title));return p}
 function help(text){return el('div','help',text)}
 function field(label,control,cls){const w=el(control.tagName==='INPUT'||control.tagName==='SELECT'||control.tagName==='TEXTAREA'?'label':'div','f'+(cls?' '+cls:''));w.append(el('span',null,label),control);return w}
-function textIn(val,max,ph,on){const i=el('input');i.value=val||'';i.maxLength=max;if(ph)i.placeholder=ph;i.oninput=()=>{on(i.value);touch()};return i}
-function textArea(val,max,ph,on,rows){const t=el('textarea');t.value=val||'';t.maxLength=max;t.rows=rows||2;if(ph)t.placeholder=ph;t.oninput=()=>{on(t.value);touch()};return t}
+function textIn(val,max,ph,on){const i=el('input');i.value=val||'';i.maxLength=max;if(ph)i.placeholder=ph;i.oninput=()=>{on(i.value);touch()};return limitize(i,max)}
+function textArea(val,max,ph,on,rows){const t=el('textarea');t.value=val||'';t.maxLength=max;t.rows=rows||2;if(ph)t.placeholder=ph;t.oninput=()=>{on(t.value);touch()};return limitize(t,max)}
+// Sınıra yaklaşınca "14 / 16" sayacı gösterir; sınırdayken bir harf daha yazılmak istenirse uyarır.
+let LIM_TOAST=0;
+function limitize(box,max){
+  const near=Math.max(5,Math.ceil(max*0.2)); let tag=null;
+  const upd=()=>{
+    const n=box.value.length, show=n>=max-near;
+    if(show&&!tag){ tag=el('span','lim'); tag.setAttribute('aria-hidden','true') }
+    if(tag){ if(show&&!tag.isConnected) box.after(tag); if(!show&&tag.isConnected) tag.remove();
+      tag.textContent=n+' / '+max; tag.classList.toggle('max',n>=max) }
+    box.classList.toggle('nearlim',show);
+  };
+  box.addEventListener('input',upd); box.addEventListener('focus',upd);
+  box.addEventListener('beforeinput',e=>{
+    if(!/^insert/.test(e.inputType)||box.value.length<max||box.selectionStart!==box.selectionEnd) return;
+    if(Date.now()-LIM_TOAST>3000){ LIM_TOAST=Date.now(); toast('✋ Bu kutuya en fazla '+max+' harf yazılabilir (boşluklar da sayılır).',3500) }
+  });
+  return box;
+}
 function selectIn(options,val,on){const s=el('select');options.forEach(([v,t])=>{const o=el('option',null,t);o.value=v;s.appendChild(o)});s.value=String(val);s.onchange=()=>{on(s.value);touch()};return s}
 function toast(msg,ms){const t=$('toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.add('hidden'),ms||2600)}
 function fileName(t){return (t||'').replace(/[\\/:*?"<>|]+/g,'').trim().slice(0,60)||'oyunum'}
@@ -1976,7 +1999,7 @@ function askQuestion(p,catIdx,mult){
 }
 
 function drawChance(p,depth){
-  return new Promise(resolve=>{
+  return new Promise((resolve,reject)=>{
     const cards=G.g.cards;
     if(!cards.length){ log(p.name+' şans karesine geldi ama hiç şans kartı yok.'); resolve(); return }
     if(!G.cardDeck.length) G.cardDeck=shuffle(cards);
@@ -1988,7 +2011,17 @@ function drawChance(p,depth){
     if(card.text) body.appendChild(el('p','ctext2',card.text));
     body.appendChild(el('div','effline',E.icon+' '+E.you(card.n)));
     const foot=el('div','mfoot');
-    const ok=btn('Tamam','btn',async()=>{ ok.disabled=true; closeModal(); await runEffect(p,card.effect,card.n,depth); renderAll(); resolve() });
+    const ok=btn('Tamam','btn',async()=>{
+      ok.disabled=true;
+      try{
+        closeModal();
+        await runEffect(p,card.effect,card.n,depth);
+        renderAll();
+        resolve();
+      }catch(e){
+        reject(e);
+      }
+    });
     foot.appendChild(ok); body.appendChild(foot);
     m.append(head,body); ok.focus();
   });
