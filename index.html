@@ -923,7 +923,8 @@ function renderBoard(b,g,opts){
 // m.onback: geri tuşu ya da Esc'e basılınca ne olacağı. Boşsa pencere kapanmaz
 // (soru ve şans kartı pencereleri cevaplanmadan kapanmasın diye).
 function openModal(){ const m=$('modal'); m.innerHTML=''; m.onback=null; $('overlay').classList.remove('hidden'); m.scrollTop=0; syncNav(); return m }
-function closeModal(){ $('overlay').classList.add('hidden'); const m=$('modal'); m.innerHTML=''; m.onback=null; if(G) G.keys=null; syncNav() }
+let Q_TIMER=null;   // açık soru penceresinin süre sayacı; pencere kapanınca durur
+function closeModal(){ if(Q_TIMER){ clearInterval(Q_TIMER); Q_TIMER=null } $('overlay').classList.add('hidden'); const m=$('modal'); m.innerHTML=''; m.onback=null; if(G) G.keys=null; syncNav() }
 function modalHead(title,color,closable){
   const h=el('div','mhead'); h.style.background=color||'#7c3aed'; h.appendChild(el('span',null,title));
   if(closable){ const x=btn('✕','x',closeModal); x.setAttribute('aria-label','Kapat'); h.appendChild(x); $('modal').onback=closeModal }
@@ -1647,20 +1648,21 @@ function placePawns(still){
   const layer=G.pawnLayer; if(still) layer.classList.add('still');
   const at={}; G.players.forEach(p=>{ (at[p.pos]=at[p.pos]||[]).push(p) });
   G.players.forEach((p,i)=>{
-    const c=$('c'+p.pos), pw=G.pawnEls[i]; if(!c) return;
-    const w=c.offsetWidth, h=c.offsetHeight, size=Math.max(10,w*.26), here=at[p.pos], k=here.indexOf(p);
-    const x=c.offsetLeft+w/2+(k-(here.length-1)/2)*size*.75-size/2, y=c.offsetTop+h*.93-size;
-    pw.style.setProperty('--pw',size+'px'); pw.style.transform='translate('+x+'px,'+y+'px)';
+    const pw=G.pawnEls[i], here=at[p.pos], spot=pawnSpot(p.pos,here.indexOf(p),here.length); if(!spot) return;
+    pw.style.setProperty('--pw',spot.size+'px'); pw.style.transform=spot.t;
     pw.classList.toggle('active',i===G.turn);
   });
   if(still){ void layer.offsetWidth; layer.classList.remove('still') }
 }
+// Bir karede k. piyonun yeri (aynı karede birden çok piyon yan yana dizilir)
+function pawnSpot(pos,k,count){
+  const c=$('c'+pos); if(!c) return null;
+  const w=c.offsetWidth, h=c.offsetHeight, size=Math.max(10,w*.26);
+  const x=c.offsetLeft+w/2+(k-(count-1)/2)*size*.75-size/2, y=c.offsetTop+h*.93-size;
+  return {size, t:'translate('+x+'px,'+y+'px)'};
+}
 function renderPawns(){ placePawns(false) }
 const CALM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-function hopPawn(p){
-  const pw=G.pawnEls&&G.pawnEls[G.players.indexOf(p)]; if(!pw||CALM||!pw.firstChild.animate) return;
-  pw.firstChild.animate([{transform:'none'},{transform:'translateY(-55%) scale(1.1)'},{transform:'none'}],{duration:220,easing:'ease-out'});
-}
 function renderScore(){
   const box=$('scoreList'); box.innerHTML='';
   $('targetLbl').textContent='(hedef: '+G.set.target+')';
@@ -1690,8 +1692,21 @@ function floatText(txt,color){
   document.body.appendChild(f); setTimeout(()=>f.remove(),1300);
 }
 
+// Hamlede beklenmedik bir hata olursa oyun donmasın: sıra devam eder, kısa bir uyarı çıkar.
 async function rollTurn(){
   if(!G||G.busy||G.over) return;
+  const game=G;
+  try{ await playTurn() }
+  catch(e){
+    console.error(e);
+    if(G!==game||!G) return;
+    if(modalIsOpen()) closeModal();
+    try{ placePawns(true); nextTurn() }catch(e2){}
+    toast('⚠️ Bir şeyler ters gitti; sıra bir sonraki oyuncuya geçti.',4000);
+    G.busy=false; $('rollBtn').disabled=false;
+  }
+}
+async function playTurn(){
   G.busy=true; $('rollBtn').disabled=true;
   const p=G.players[G.turn];
   const d=$('die'); d.classList.remove('roll'); void d.offsetWidth; d.classList.add('roll');
@@ -1706,17 +1721,39 @@ async function rollTurn(){
   nextTurn();
   G.busy=false; $('rollBtn').disabled=false;
 }
+const STEP_MS=220;   // piyonun bir kare ilerleme süresi
 async function move(p,steps){
   const N=G.sq.length, dir=steps>0?1:-1;
+  // Önce gidilecek kareler hesaplanır, sonra piyon hepsinden tek ve kesintisiz bir hareketle geçer
+  // (her karede durup kalkmaz; bu, hareketi akıcı gösterir).
+  const path=[]; let pos=p.pos;
   for(let k=0;k<Math.abs(steps);k++){
-    if(dir<0 && !G.S.loop && p.pos===0) break;           // düz yolda başlangıçtan geri gidilmez
-    p.pos=(p.pos+dir+N)%N;
-    if(dir>0 && p.pos===0 && G.set.lapBonus>0){
+    if(dir<0 && !G.S.loop && pos===0) break;             // düz yolda başlangıçtan geri gidilmez
+    pos=(pos+dir+N)%N; path.push(pos);
+  }
+  const i=G.players.indexOf(p), pw=G.pawnEls&&G.pawnEls[i];
+  let anim=null;
+  if(path.length&&pw&&!CALM&&pw.animate){
+    const frames=[{transform:pw.style.transform}], end=path[path.length-1];
+    const atEnd=G.players.filter(x=>x===p||x.pos===end);   // son karede başka piyon varsa yanına dizilir
+    path.forEach((q,n)=>{ const s=n===path.length-1?pawnSpot(q,atEnd.indexOf(p),atEnd.length):pawnSpot(q,0,1); if(s) frames.push({transform:s.t}) });
+    pw.getAnimations().forEach(a=>a.cancel());
+    anim=pw.animate(frames,{duration:STEP_MS*path.length,easing:'linear',fill:'forwards'});
+    pw.firstChild.animate([{transform:'none'},{transform:'translateY(-55%) scale(1.1)',easing:'ease-in'},{transform:'none'}],{duration:STEP_MS,iterations:path.length,easing:'ease-out'});
+  }
+  for(const q of path){
+    p.pos=q;
+    if(dir>0 && q===0 && G.set.lapBonus>0){
       p.tokens+=G.set.lapBonus; floatText('+'+G.set.lapBonus+' 🛡️');
       log(p.name+(G.S.loop?' başlangıçtan geçti':' turu tamamlayıp başa döndü')+': +'+G.set.lapBonus+' arma');
+      renderScore();
     }
-    renderAll(); hopPawn(p); await sleep(230);
+    await sleep(STEP_MS);
   }
+  // Hareket bitti: piyon son karesine yerleşir, aynı karedeki diğer piyonlar yer açmak için kayar.
+  if(anim){ pw.style.transition='none'; placePawns(false); void pw.offsetWidth; anim.cancel(); requestAnimationFrame(()=>{ pw.style.transition='' }) }
+  else placePawns(false);
+  renderScore();
   const c=$('c'+p.pos); c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash');
   await sleep(250);
 }
@@ -1770,9 +1807,9 @@ function askQuestion(p,catIdx,mult){
     body.appendChild(el('p','qtext',item.q));
     const res=el('div','result');
     const foot=el('div','mfoot'); const next=btn('Devam ▶','btn hidden',()=>{closeModal();resolve()}); foot.appendChild(next);
-    const stopTimer=()=>{ clearInterval(timerId); timerId=null };
+    const stopTimer=()=>{ clearInterval(timerId); timerId=null; Q_TIMER=null };
     const win=()=>{ p.tokens+=prize; res.className='result ok'; res.textContent='🎉 Doğru! +'+prize+' arma'; floatText('+'+prize+' 🛡️'); log(p.name+' doğru bildi ve '+prize+' arma kazandı!') };
-    const end=()=>{ done=true; G.keys=null; renderScore(); next.classList.remove('hidden'); next.focus() };
+    const end=()=>{ done=true; if(!G) return; G.keys=null; renderScore(); next.classList.remove('hidden'); next.focus() };
     let onTimeout;
 
     if(!open){
@@ -1816,7 +1853,7 @@ function askQuestion(p,catIdx,mult){
     m.append(head,body);
     if(tbar){
       const fill=tbar.firstChild, total=G.set.timer*1000, t0=Date.now();
-      timerId=setInterval(()=>{
+      timerId=Q_TIMER=setInterval(()=>{
         const left=Math.max(0,1-(Date.now()-t0)/total);
         fill.style.width=(left*100)+'%'; fill.style.background=left<.25?'#dc2626':'#7c3aed';
         if(left<=0){ stopTimer(); onTimeout() }
@@ -1899,6 +1936,16 @@ document.addEventListener('keydown',e=>{
   const tag=document.activeElement&&document.activeElement.tagName;
   if(e.code==='Space' && G && !G.over && !$('game').classList.contains('hidden') && !['INPUT','TEXTAREA','SELECT'].includes(tag)){ e.preventDefault(); rollTurn() }
 });
+
+// Beklenmedik hatalarda sayfa sessizce bozulmasın: bir kez uyarı gösterilir.
+let ERR_AT=0;
+function softError(e){
+  try{ console.error(e) }catch(_){}
+  const now=Date.now(); if(now-ERR_AT<8000) return; ERR_AT=now;
+  try{ toast('⚠️ Küçük bir hata oldu. Sorun sürerse sayfayı yenile; oyunların bu cihazda kayıtlı kalır.',5000) }catch(_){}
+}
+window.addEventListener('error',e=>{ if(e.error) softError(e.error) });   // tarayıcı eklentilerinin hataları sayılmaz
+window.addEventListener('unhandledrejection',e=>softError(e.reason));
 
 /* =========================================================
    10) Başlat
