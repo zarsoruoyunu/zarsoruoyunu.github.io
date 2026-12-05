@@ -792,7 +792,38 @@ let saveTimer=null;
 // SAVE_OK: son kayıt gerçekten yazıldı mı? Yazılamadıysa Atölye'de kalıcı kırmızı uyarı durur
 // ("Kaydedildi" yazmaz), öğrenci oyununu dosya olarak indirerek korur.
 let SAVE_OK=true;
-function persist(){ clearTimeout(saveTimer); saveTimer=null; const a=store.set('games',LIB), b=store.set('current',CUR.id); SAVE_OK=a&&b; return SAVE_OK }
+/* İki sekme: her sekme oyunları kendi belleğinde tutar. Kaydetmeden önce depodakiyle
+   oyun oyun birleştirilir (en son değişen kazanır); böylece bir sekme ötekinin
+   değişikliğini silmez. Silinen oyunlar 'deleted' kaydında 30 gün hatırlanır, yoksa
+   eski bir sekme onları geri getirirdi. */
+const DEL_KEEP=30*86400000;
+let DEL=store.get('deleted')||{};
+function mergeDel(o){
+  if(o&&typeof o==='object') for(const k in o) if(!(DEL[k]>=o[k])) DEL[k]=+o[k]||0;
+  const lim=Date.now()-DEL_KEEP; for(const k in DEL) if(!(DEL[k]>=lim)) delete DEL[k];
+}
+function removeGame(g){ LIB=LIB.filter(x=>x!==g); DEL[g.id]=Date.now() }
+// Depodaki oyunları LIB'e katar. keepCur: açık oyun (CUR) bu sekmede düzenleniyor ya da
+// oynanıyorsa, nesnesi değiştirilmez (yazarken altından kaymasın); bu durum clash ile bildirilir.
+function mergeStored(keepCur){
+  mergeDel(store.get('deleted'));
+  const raw=store.get('games'), stored=(Array.isArray(raw)?raw:[]).map(normalizeGame).filter(g=>g.id!=='ornek');
+  const byId=new Map(LIB.map(g=>[g.id,g])); let clash=false;
+  stored.forEach(sg=>{
+    const l=byId.get(sg.id);
+    if(!l) byId.set(sg.id,sg);
+    else if((sg.updatedAt||0)>(l.updatedAt||0)){ if(l===CUR&&keepCur) clash=true; else byId.set(sg.id,sg) }
+  });
+  const next=[...byId.values()].filter(g=>!(DEL[g.id]>=(g.updatedAt||0)) || (g===CUR&&keepCur));
+  const changed=next.length!==LIB.length || next.some((g,i)=>g!==LIB[i]);
+  const curWasIn=LIB.includes(CUR); LIB=next;
+  if(curWasIn&&!LIB.includes(CUR)) CUR=findGame(CUR.id)||EXAMPLE;   // yenisiyle değişti ya da başka sekmede silindi
+  return {changed,clash};
+}
+function persist(){
+  clearTimeout(saveTimer); saveTimer=null; mergeStored(true);
+  const d=store.set('deleted',DEL), a=store.set('games',LIB), b=store.set('current',CUR.id); SAVE_OK=a&&b&&d; return SAVE_OK;
+}
 function savedLabel(){
   const s=$('saved'); clearTimeout(s.t); s.classList.remove('just');
   s.classList.toggle('fail',!SAVE_OK);
@@ -812,6 +843,8 @@ function touch(){
 function flush(){ if(saveTimer) persist() }
 // Son indirmeden sonra değişiklik var mı? (oyun dosyası = asıl yedek)
 const EXP=store.get('exported')||{};
+function mergeExp(){ const s=store.get('exported'); if(s&&typeof s==='object') for(const k in s) if(!(EXP[k]>=s[k])) EXP[k]=s[k] }
+function saveExp(){ mergeExp(); store.set('exported',EXP) }   // öteki sekmenin indirme kaydını silmesin
 function dlState(g){
   if(!g||g.id==='ornek') return null;
   if(!EXP[g.id]) return {cls:'y',text:'⬇️ Henüz indirilmedi'};
@@ -823,6 +856,15 @@ function showDlState(){
   [$('dlState'),$('curDl')].forEach(e=>{ if(!e) return; e.classList.toggle('hidden',!st); if(st){ e.className='tag '+st.cls; e.textContent=st.text } });
 }
 window.addEventListener('pagehide',flush);
+// Başka sekme kaydedince bu sekme de güncellensin (ana ekrandaysa liste hemen yenilenir).
+let CLASH_T=0;
+window.addEventListener('storage',e=>{
+  if(e.key===STORE+'_exported'){ mergeExp(); showDlState(); if(!$('home').classList.contains('hidden')) renderMyGames(); return }
+  if(e.key!==STORE+'_games') return;
+  const onHome=!$('home').classList.contains('hidden'), r=mergeStored(!onHome);
+  if(r.clash&&!$('workshop').classList.contains('hidden')&&Date.now()-CLASH_T>60000){ CLASH_T=Date.now(); toast('⚠️ Bu oyun başka bir sekmede de değiştirildi. Burada devam edersen bu sekmedeki hâli kaydedilir.',6000); }   // her harfte tekrar çıkmasın: dakikada bir
+  if(r.changed&&onHome) renderHome();
+});
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden') flush() });
 
 function selectGame(id){ CUR=findGame(id)||EXAMPLE; store.set('current',CUR.id); renderHome() }
@@ -830,7 +872,16 @@ function addGame(g){ g.updatedAt=Date.now(); LIB.push(g); CUR=g; persist() }
 // Dışarıdan gelen bir oyunu listeye ekler. Aynı kimlikli ama farklı adlı bir oyun
 // zaten varsa (örneğin öğretmenin dağıttığı aynı başlangıç dosyasından türeyen
 // grup oyunları) birbirinin üzerine yazmasın diye yeni kimlik verilir.
+// Dosyadan yeniden açılan oyun, daha önce silinmiş olsa bile geri gelsin.
+// Silme kaydından yeni sayılsın diye değişme zamanı "şimdi" yapılır (öteki sekmeler de görsün);
+// dosyanın kendisi indirilmiş bir kopya olduğu için indirme durumu da buna eşitlenir.
 function mergeIncoming(g){
+  mergeDel(store.get('deleted'));   // başka sekmede silinmiş olabilir
+  const wasDel=DEL[g.id]!=null, r=mergeIncomingRaw(g);
+  if(wasDel||DEL[r.id]!=null){ delete DEL[g.id]; delete DEL[r.id]; r.updatedAt=Math.max(r.updatedAt||0,Date.now()); if(EXP[r.id]){ EXP[r.id]=r.updatedAt; saveExp() } }
+  return r;
+}
+function mergeIncomingRaw(g){
   let k=LIB.findIndex(x=>x.id===g.id);
   if(k>=0 && gTitle(LIB[k])!==gTitle(g)){
     k=LIB.findIndex(x=>x.origin===g.id && gTitle(x)===gTitle(g));
@@ -853,7 +904,7 @@ function exportGame(g){
   const a=el('a'); a.href=URL.createObjectURL(blob); a.download=fileName(gTitle(g))+'.html';
   document.body.appendChild(a); a.click();
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000);
-  EXP[g.id]=g.updatedAt||Date.now(); store.set('exported',EXP); showDlState();
+  EXP[g.id]=g.updatedAt||Date.now(); saveExp(); showDlState();
   toast('⬇️ “'+a.download+'” indiriliyor. İndirilenler klasöründe olduğunu kontrol et.',6000);
 }
 function readGameFromText(t){
@@ -871,7 +922,7 @@ $('fileIn').onchange=()=>{
     let g=null; try{ g=readGameFromText(fr.result) }catch(e){ g=null }
     if(!g||typeof g!=='object'){ alertBox('Oyun bulunamadı','Bu dosyada kayıtlı bir oyun yok. “Oyunumu indir” düğmesiyle indirilmiş bir oyun dosyası seçin.'); return }
     g=normalizeGame(g); if(g.id==='ornek') g.id=newId();
-    CUR=mergeIncoming(g); if(!EXP[CUR.id]){ EXP[CUR.id]=CUR.updatedAt; store.set('exported',EXP) } persist(); closeModal(); show('home'); renderHome(); focusMyGame(CUR.id);
+    CUR=mergeIncoming(g); if(!EXP[CUR.id]){ EXP[CUR.id]=CUR.updatedAt; saveExp() } persist(); closeModal(); show('home'); renderHome(); focusMyGame(CUR.id);
     toast(CUR!==g?'Bu oyunun bu tarayıcıda daha yeni bir hâli var; o açıldı.':'✓ “'+gTitle(g)+'” yüklendi',4000);
   };
   fr.readAsText(file);
@@ -1108,7 +1159,7 @@ function myGameItem(g){
       addGame(c); HL=c.id; renderMyGames(); toast('Kopya oluşturuldu');
     }),
     btn('🗑️ Sil','btn light small',()=>confirmBox('Oyun silinsin mi?','“'+gTitle(g)+'” bu cihazdan silinecek. Bu geri alınamaz. Saklamak istiyorsan önce “Dosya olarak indir”e bas.','Sil',()=>{
-      LIB=LIB.filter(x=>x!==g); if(CUR===g) CUR=EXAMPLE; persist(); renderMyGames(); toast('Oyun silindi');
+      removeGame(g); if(CUR===g) CUR=EXAMPLE; persist(); renderMyGames(); toast('Oyun silindi');
     })));
   const mb=btn('⋯','btn light small more',()=>{ moreRow.classList.toggle('hidden'); mb.setAttribute('aria-expanded',String(!moreRow.classList.contains('hidden'))) });
   mb.title='Diğer işlemler: indir, kopyala, sil'; mb.setAttribute('aria-label','Diğer işlemler'); mb.setAttribute('aria-expanded','false');
@@ -1211,7 +1262,7 @@ function leaveWorkshop(){
 function cancelWorkshop(){
   if(WS_NEW){
     confirmBox('Oyunu oluşturmaktan vazgeçiyor musun?','“'+gTitle(CUR)+'” silinecek ve ana ekrana dönülecek.','Evet, sil',()=>{
-      LIB=LIB.filter(x=>x!==CUR); CUR=findGame(WS_PREV)||EXAMPLE; persist(); leaveWorkshop(); toast('Yeni oyun silindi');
+      removeGame(CUR); CUR=findGame(WS_PREV)||EXAMPLE; persist(); leaveWorkshop(); toast('Yeni oyun silindi');
     },'Hayır, devam et');
     return;
   }
@@ -1490,7 +1541,7 @@ function tabShare(box){
   const xp=panel('🗑️ Oyunu sil');
   xp.appendChild(el('p','mtext','Bu oyunu bu tarayıcıdan siler. Silmeden önce indirmeyi unutma!'));
   xp.appendChild(btn('🗑️ Bu oyunu sil','btn light',()=>confirmBox('Oyun silinsin mi?','“'+gTitle(CUR)+'” bu tarayıcıdan silinecek. Bu geri alınamaz.','Sil',()=>{
-    LIB=LIB.filter(x=>x!==CUR); CUR=EXAMPLE; persist(); show('home'); renderHome(); toast('Oyun silindi');
+    removeGame(CUR); CUR=EXAMPLE; persist(); show('home'); renderHome(); toast('Oyun silindi');
   })));
   box.appendChild(xp);
 }
