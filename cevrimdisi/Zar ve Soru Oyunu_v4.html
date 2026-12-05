@@ -322,6 +322,10 @@
   .empty .big{font-size:38px;line-height:1.2}
   .empty b{display:block;color:var(--ink);font-size:16px;margin:4px 0}
   .expanel{margin-top:14px}
+  .expanel.first{margin-top:0}   /* hiç oyunu olmayanlarda "Kendi oyununu yap"ın hemen altında */
+  #myPanel.isempty .pdesc{display:none}
+  .empty.slim{display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px}
+  .empty.slim .big{font-size:24px;flex-shrink:0}
   .expanel .gt>span{display:block;font-size:14px}
   .homefoot{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:22px;font-weight:800;color:var(--muted);font-size:14px}
   .homefoot a{color:var(--accent);font-weight:900}
@@ -393,7 +397,7 @@
     </section>
   </div>
 
-  <section class="panel expanel" aria-label="Örnek oyun">
+  <section class="panel expanel" id="exPanel" aria-label="Örnek oyun">
     <div class="curgame">
       <div class="gi" aria-hidden="true">🎲</div>
       <div class="gt"><b>Örnek oyun</b><span class="muted">Platformu tanımak için hazır bir oyun.</span><span class="muted" id="exStats"></span></div>
@@ -1127,15 +1131,24 @@ function setShape(g,k){
 }
 /* ---------- Oyunlarım ---------- */
 function selectForPlay(g){ CUR=g; store.set('current',g.id) }
+// Hiç oyunu olmayan (yeni gelen) için örnek oyun en üstte; oyunu olanlarda listelerin altında.
+function placeExample(first){
+  const ex=$('exPanel'), grid=document.querySelector('#home .homegrid');
+  if(first){ if(ex.previousElementSibling!==$('createBtn')) $('createBtn').after(ex) }
+  else if(ex.previousElementSibling!==grid) grid.after(ex);
+  ex.classList.toggle('first',first); $('myPanel').classList.toggle('isempty',first);
+}
 function renderMyGames(){
   const list=$('myList'), more=$('myMore'); list.innerHTML='';
   const games=LIB.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
   $('myTitle').textContent='📚 Oyunlarım'+(games.length?' ('+games.length+')':'');
   if(!games.length){
-    const e=el('div','empty');
-    e.append(el('div','big','🧩'),el('b',null,'Henüz bir oyunun yok'),el('span',null,'Yukarıdaki “Kendi oyununu yap” ile başla ya da sana gönderilen bir oyun dosyasını “Dosyadan oyun yükle” ile aç.'));
-    list.appendChild(e); more.classList.add('hidden'); return;
+    // Boşken kısa: telefonda örnek oyun ve galeri kaydırmadan görünsün.
+    const e=el('div','empty slim'), tx=el('span');
+    tx.append(el('b',null,'Henüz bir oyunun yok.'),document.createTextNode('Yukarıdan yeni oyun yap ya da sana gönderilen oyun dosyasını “Dosyadan oyun yükle” ile aç.'));
+    e.append(el('div','big','🧩'),tx); list.appendChild(e); more.classList.add('hidden'); placeExample(true); return;
   }
+  placeExample(false);
   (MY_OPEN?games:games.slice(0,MY_SHOW)).forEach(g=>list.appendChild(myGameItem(g)));
   more.classList.toggle('hidden',games.length<=MY_SHOW);
   more.textContent=MY_OPEN?'▲ Daha az göster':'▼ Tümünü göster ('+games.length+')';
