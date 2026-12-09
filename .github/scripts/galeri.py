@@ -95,6 +95,8 @@ def main():
         shutil.rmtree(OUT)
     (OUT / "oyunlar").mkdir(parents=True)
     shutil.copy(ROOT / "index.html", OUT / "index.html")
+    # Yalnız öğrenci rehberi yayınlanır; öğretmen rehberi depoda kalır.
+    shutil.copy(ROOT / "rehberler" / "ogrenci-rehberi.pdf", OUT / "ogrenci-rehberi.pdf")
 
     games, used, skipped = [], set(), 0
     files = sorted(SRC.iterdir()) if SRC.exists() else []
