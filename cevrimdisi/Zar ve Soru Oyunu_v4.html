@@ -2180,7 +2180,7 @@ function showRanking(winner){
 }
 
 $('rollBtn').onclick=rollTurn;
-$('endGame').onclick=()=>{ if(G&&!G.busy&&!G.over) showRanking(null) };
+$('endGame').onclick=()=>{ if(G&&!G.busy&&!G.over) confirmBox('Oyun bitirilsin mi?','Sıralama açılacak; bu maça geri dönülemez.','Evet, bitir',()=>{ if(G&&!G.over) showRanking(null) },'Hayır, devam et') };
 $('rulesBtn').onclick=()=>{
   if(!G||G.busy) return;
   const m=openModal(), body=el('div','mbody'), ul=el('ul','rules'); fillRules(ul,G.g);
