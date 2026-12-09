@@ -1541,7 +1541,13 @@ function tabShare(box){
 
   const tp=panel('🎲 Oyunumu test et');
   tp.appendChild(el('p','mtext','İndirmeden önce oyununu bir kez oyna: soruların, karelerin ve kartların nasıl çalıştığını gör. Oyun bitince ya da çıkınca buraya, Atölye’ye dönersin.'));
-  tp.appendChild(btn('🎲 Oyunumu test et','btn big',()=>{ flush(); playModal(CUR,false,{returnTo:'workshop'}) }));
+  tp.appendChild(btn('🎲 Oyunumu test et','btn big',()=>{
+    flush();
+    const ls=matchLists(CUR), onB=new Set(CUR.squares.filter(s=>s.type==='q').map(s=>s.cat));
+    const empty=CUR.categories.filter((c,i)=>!ls[i].length&&onB.has(i)).map(c=>c.name);
+    if(empty.length&&empty.length<ls.length) confirmBox('Boş kategori var','“'+empty.join('”, “')+'” kategorisinde soru yok. Tahtada bu kategorinin karesine gelen oyuncuya başka bir kategoriden soru çıkar. Soru ekleyebilir ya da kullanmadığın kategoriyi silebilirsin (kareleri otomatik dağılır).','Yine de test et',()=>playModal(CUR,false,{returnTo:'workshop'}),'Geri dön');
+    else playModal(CUR,false,{returnTo:'workshop'});
+  }));
   box.appendChild(tp);
 
   const dp=panel('💾 Oyununu dosya olarak kaydet');
