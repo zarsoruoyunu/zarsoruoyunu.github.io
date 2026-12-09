@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fef6e4">
 <title>Zar ve Soru Oyunu</title>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet"></noscript>
 <style>
   :root{
     --bg:#fef6e4; --ink:#1f2937; --muted:#6b7280; --card:#ffffff; --line:#e5d9c3;
@@ -1210,12 +1212,12 @@ function newGameModal(fromEdit){
   body.appendChild(field('Oyununun adı ne olsun?',name,'wide'));
   const grp=el('input'); grp.maxLength=120; grp.placeholder='Örn: 5-A Grup 2'; limitize(grp,120);
   const gf=field('Grup adı (isteğe bağlı, soyad yazma)',grp,'wide'); gf.style.marginTop='12px'; body.appendChild(gf);
-  let from='example';
+  let from='blank';
   const choice=el('div','choice');
   const mk=(key,icon,title,sub)=>{ const b=btn('','tbtn'+(from===key?' on':''),()=>{from=key;choice.querySelectorAll('.tbtn').forEach(x=>x.classList.toggle('on',x===b))});
     const t=el('span'); t.append(el('b',null,title),el('br'),el('span','muted',sub)); b.append(el('span','ti',icon),t); choice.appendChild(b) };
-  mk('example','📋','Örnek oyunla başla','Sorular, kareler ve kartlar hazır gelir; istediğini değiştirirsin.');
-  mk('blank','📄','Hazır tahtayla başla','Sorular boş gelir, kendin yazarsın. Tahta ve şans kartları hazır gelir; istediğini değiştirirsin.');
+  mk('blank','📄','Kendi oyunumu yazacağım','Tahta ve şans kartları hazır gelir, sorular boş. Soruları sen yazarsın.');
+  mk('example','📋','Örnek oyunun kopyası','Hazır sorular gelir. Örnek oyunun nasıl hazırlandığına bakmak içindir.');
   body.appendChild(el('div','f wide',null)).appendChild(el('span',null,'Nereden başlayalım?'));
   body.appendChild(choice);
   const foot=el('div','mfoot');
