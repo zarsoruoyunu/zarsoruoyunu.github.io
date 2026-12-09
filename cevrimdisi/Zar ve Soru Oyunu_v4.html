@@ -1846,14 +1846,68 @@ $('rvDownload').onclick=()=>{ if(rvEditable()) exportGame(RV.game) };
 let G=null;
 let PLAY_RETURN=null;   // 'workshop': Atölye'den test için açıldı; oyundan çıkınca Atölye'ye dönülür
 function exitGame(){
-  G=null; const ret=PLAY_RETURN; PLAY_RETURN=null;
+  clearMatch(); G=null; const ret=PLAY_RETURN; PLAY_RETURN=null;
   if(ret==='workshop'&&LIB.includes(CUR)){ show('workshop'); renderWorkshop(); window.scrollTo(0,0); return }
   show('home'); renderHome();
+}
+const matchLists=g=>g.categories.map(c=>c.questions.filter(qValid).map(q=>({q:q.q.trim(),a:q.a.trim(),wrong:q.wrong.map(w=>(w||'').trim()).filter(Boolean)})));
+
+/* ---------- Maç kaydı ----------
+   Her tur başında maçın durumu tarayıcıya yazılır; sayfa yenilenirse açılışta
+   "Devam edilsin mi?" diye sorulur. Kayıt hiçbir zaman maçı bozmaz: yazılamazsa ya da
+   okunamazsa maç eskisi gibi oynanır (yalnızca yenilemede kaybolur). Soru açıkken
+   yenilenirse o oyuncu zarını yeniden atar. */
+const MATCH_KEY=STORE+'_match', MATCH_TTL=12*3600*1000;
+function clearMatch(){ try{ localStorage.removeItem(MATCH_KEY) }catch(e){} }
+function saveMatch(){
+  try{
+    if(!G||G.over){ clearMatch(); return }
+    localStorage.setItem(MATCH_KEY,JSON.stringify({v:1,ts:Date.now(),gid:G.src&&G.src.id,g:G.g,decks:G.decks,cardDeck:G.cardDeck,
+      players:G.players.map(p=>({name:p.name,color:p.color,pos:p.pos,tokens:p.tokens,skip:!!p.skip})),turn:G.turn,again:!!G.again,ret:PLAY_RETURN}));
+  }catch(e){}
+}
+function readMatch(){
+  try{
+    const m=JSON.parse(localStorage.getItem(MATCH_KEY)); if(!m||m.v!==1||!(Date.now()-m.ts<MATCH_TTL)) return null;
+    const g=normalizeGame(clone(m.g)), N=g.squares.length, P=m.players;
+    if(!Array.isArray(P)||P.length<2||P.length>6||!SHAPES[g.shape]||!N) return null;
+    if(!P.every(p=>p&&typeof p.name==='string'&&Number.isInteger(p.pos)&&p.pos>=0&&p.pos<N&&Number.isFinite(p.tokens))) return null;
+    if(!Number.isInteger(m.turn)||m.turn<0||m.turn>=P.length) return null;
+    const lists=matchLists(g); if(lists.every(l=>!l.length)) return null;
+    const dk=Array.isArray(m.decks)&&m.decks.length===lists.length&&m.decks.every(Array.isArray)?m.decks:lists.map(()=>[]);
+    return {m,g,lists,decks:dk};
+  }catch(e){ return null }
+}
+function resumeMatch(r){
+  const m=r.m, g=r.g;
+  const src=m.gid==='ornek'?EXAMPLE:(LIB.find(x=>x.id===m.gid)||g);
+  if(LIB.includes(src)||src===EXAMPLE) CUR=src;
+  PLAY_RETURN=(m.ret==='workshop'&&LIB.includes(src))?'workshop':null;
+  G={
+    src, g, S:SHAPES[g.shape], sq:g.squares, set:g.settings, lists:r.lists, decks:r.decks, cardDeck:Array.isArray(m.cardDeck)?m.cardDeck:[],
+    players:m.players.map(p=>({name:p.name,color:p.color,pos:p.pos,tokens:p.tokens,skip:!!p.skip})),
+    turn:m.turn, busy:false, over:false, again:!!m.again, keys:null
+  };
+  show('game'); buildGameBoard(); drawDie(1); renderAll();
+  log('Maç kalınan yerden devam ediyor. Sıra '+G.players[G.turn].name+'.');
+  $('rollBtn').disabled=false;
+}
+function offerResume(){
+  const r=readMatch(); if(!r){ clearMatch(); return }
+  if(modalIsOpen()) return;
+  const m=openModal(), body=el('div','mbody');
+  const who=r.m.players.map(p=>p.name+' 🛡️'+p.tokens).join(' · ');
+  body.appendChild(el('p','mtext','“'+gTitle(r.g)+'” oyununda bir maç yarım kalmış. '+who+'. Sıra '+r.m.players[r.m.turn].name+'. Devam edilsin mi?'));
+  const foot=el('div','mfoot');
+  const yes=btn('Evet, devam et ▶','btn green',()=>{ closeModal(); resumeMatch(r) });
+  foot.append(btn('Hayır, sil','btn light',()=>{ clearMatch(); closeModal() }), yes);
+  body.appendChild(foot); m.append(modalHead('🎲 Yarım kalan maç','var(--good)',false),body);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{ if(modalIsOpen()) yes.focus() }));   // yanlışlıkla Enter'a basan maçı silmesin
 }
 function startGame(game){
   game=game||CUR; flush();
   const g=normalizeGame(clone(game));   // boş kategori adı vb. oyunda düzgün görünsün
-  const lists=g.categories.map(c=>c.questions.filter(qValid).map(q=>({q:q.q.trim(),a:q.a.trim(),wrong:q.wrong.map(w=>(w||'').trim()).filter(Boolean)})));
+  const lists=matchLists(g);
   if(lists.every(l=>!l.length)){ PLAY_RETURN=null; alertBox('Hiç soru yok','Bu oyunda henüz tamamlanmış soru yok. “Düzenle” düğmesiyle Oyun Atölyesi’ne girip soru ekleyin.'); return }
   G={
     src:game, g, S:SHAPES[g.shape], sq:g.squares, set:g.settings, lists, decks:lists.map(()=>[]), cardDeck:[],
@@ -1862,6 +1916,7 @@ function startGame(game){
   };
   show('game'); buildGameBoard(); drawDie(1); renderAll();
   log('Oyun başladı! İlk zar '+G.players[0].name+' için.');
+  saveMatch();
   $('rollBtn').disabled=false;
   if(FINE_POINTER) requestAnimationFrame(()=>{ if(!modalIsOpen()) $('rollBtn').focus({preventScroll:true}) });   // bilgisayarda Enter ya da boşluk zar atar
 }
@@ -1951,7 +2006,7 @@ async function rollTurn(){
     console.error(e);
     if(G!==game||!G) return;
     if(modalIsOpen()) closeModal();
-    try{ placePawns(true); nextTurn() }catch(e2){}
+    try{ placePawns(true); nextTurn(); saveMatch() }catch(e2){}
     toast('⚠️ Bir şeyler ters gitti; sıra bir sonraki oyuncuya geçti.',4000);
     G.busy=false; $('rollBtn').disabled=false;
   }
@@ -1969,6 +2024,7 @@ async function playTurn(){
   renderAll();
   if(checkWin()) return;
   nextTurn();
+  saveMatch();
   G.busy=false; $('rollBtn').disabled=false;
   const a=document.activeElement; if(!modalIsOpen()&&(!a||a===document.body)) $('rollBtn').focus({preventScroll:true});   // klavyeyle oynayan Enter'la yeniden atabilir
 }
@@ -2161,7 +2217,7 @@ function checkWin(){
   showRanking(w); return true;
 }
 function showRanking(winner){
-  G.over=true; G.busy=false; $('rollBtn').disabled=true;
+  clearMatch(); G.over=true; G.busy=false; $('rollBtn').disabled=true;
   const m=openModal();
   const head=el('div','mhead'); head.style.background='var(--good)'; head.appendChild(el('span',null,'🏆 Oyun bitti!'));
   const body=el('div','mbody');
@@ -2229,6 +2285,7 @@ window.addEventListener('unhandledrejection',e=>softError(e.reason));
   }
   renderHome();
   if(HL){ focusMyGame(HL); toast('“'+gTitle(CUR)+'” Oyunlarım listesinde. Oynamak, düzenlemek ya da incelemek için düğmelerini kullan.',5000) }
+  if(!LINK_SLUG && !emb) offerResume();   // yarım kalan maç varsa devam sorusu (galeri linki açıldıysa sorulmaz)
   // Galeri linki: ...?oyun=uzay-macerasi doğrudan o oyunu açar.
   loadGallery().then(()=>{
     galleryLinkGame();
