@@ -1084,7 +1084,23 @@ function cellText(sq,g){
 // Kare genişliği küçükse tahtayı sade (compact) gösterir; ekran dönünce de yeniden bakar.
 const CELL_MIN=62;
 const CELL_MID=92;   // bundan küçük karede simge küçülür, iki satırlık ad sığar
-function fitBoard(b){ const cols=+b.dataset.cols||7, c=b.clientWidth/cols, on=b.clientWidth>0; b.classList.toggle('compact',on&&c<CELL_MIN); b.classList.toggle('mid',on&&c>=CELL_MIN&&c<CELL_MID) }
+function fitBoard(b){ const cols=+b.dataset.cols||7, c=b.clientWidth/cols, on=b.clientWidth>0; b.classList.toggle('compact',on&&c<CELL_MIN); b.classList.toggle('mid',on&&c>=CELL_MIN&&c<CELL_MID); fitLabels(b) }
+// Yazı tipi sonradan yüklenince kelimeler genişler: kare yazıları yeniden ölçülür.
+if(document.fonts&&document.fonts.addEventListener) document.fonts.addEventListener('loadingdone',()=>document.querySelectorAll('.board').forEach(fitLabels));
+// Kareye sığmayan uzun tek kelime ("Buharlaşma") ortadan bölünmesin: o karenin yazısı biraz küçülür.
+function fitLabels(b){
+  b.querySelectorAll('.cell .lb').forEach(l=>{
+    l.style.fontSize=''; if(!l.textContent||b.classList.contains('compact')) return;
+    const avail=l.parentNode.clientWidth; if(avail<=0) return;   // .lb kendi iç boşluğunu taşır; birden çok kelimeli ad zaten bu genişlikte sarılır
+    l.style.overflowWrap='normal';
+    if(l.scrollWidth>avail){   // önce orana göre, sonra sığana kadar küçük adımlarla (genişlikler tam sayıya yuvarlanır)
+      const cs=getComputedStyle(l), pad=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight);
+      let f=Math.max(7,parseFloat(cs.fontSize)*(avail-pad)/(l.scrollWidth-pad)); l.style.fontSize=f+'px';
+      for(let k=0;k<12&&l.scrollWidth>avail&&f>7;k++){ f=Math.max(7,f-0.25); l.style.fontSize=f+'px' }
+    }
+    l.style.overflowWrap='';
+  });
+}
 function renderBoard(b,g,opts){
   opts=opts||{};
   const S=SHAPES[g.shape];

@@ -69,6 +69,7 @@
   button.cell:hover{outline:3px solid var(--accent);outline-offset:-3px}
   .cell .band{width:100%;height:20%;flex:none}
   .cell .ic{font-size:calc(var(--c) * .34);margin-top:4%;line-height:1.15}
+  .board.mid .cell .ic{font-size:calc(var(--c) * .27);margin-top:3%}
   .cell .lb{padding:0 2px;margin-top:1%;overflow-wrap:anywhere}
   .cell.big{background:#fff7d6}
   .cell.big .ic{font-size:calc(var(--c) * .44);margin-top:12%}
@@ -188,7 +189,9 @@
   /* ---------- Workshop ---------- */
   .wshead{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
   .wshead h1{font-size:clamp(19px,4.6vw,28px);flex:1 1 200px;min-width:0;overflow-wrap:anywhere}
-  .saved{font-size:13px;font-weight:800;color:var(--muted)}
+  .saved{font-size:13px;font-weight:800;color:var(--muted);display:inline-grid;justify-items:end;text-align:right;max-width:9.5em;line-height:1.25}
+  .saved>span,.saved::after{grid-area:1/1}
+  .saved::after{content:'💾 Bu tarayıcıya kaydedildi';visibility:hidden}   /* en uzun yazı kadar yer ayırır: yazı değişince başlık zıplamaz */
   .saved.just{color:var(--good)}
   .saved.fail{color:#fff;background:var(--bad);padding:3px 8px;border-radius:8px}
   .tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;margin-bottom:6px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
@@ -200,8 +203,14 @@
   .picks{display:flex;flex-wrap:wrap;gap:6px}
   .pick{width:44px;height:44px;border:2px solid var(--line);background:#fff;border-radius:10px;font-size:22px;display:flex;align-items:center;justify-content:center;padding:0}
   .pick.on{border-color:var(--accent);background:#f5f3ff}
+  .pick svg{width:30px;height:30px}
+  .ci{display:inline-block;line-height:1}
+  .ci svg{display:inline-block;width:1.2em;height:1.2em;vertical-align:-.25em}
+  .cell .ic .ci{display:block}   /* karede satır boşluğu eklenmesin: simge emoji kadar yer kaplar, yazı kesilmez */
+  .cell .ic .ci svg{display:block;margin:0 auto;width:1.15em;height:1.15em}
   .emojirow{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}
   .emojirow input{width:76px;flex:none;text-align:center;font-size:24px;padding:6px}
+  .emojirow input::placeholder{font-size:14px}
   .swatches{display:flex;gap:8px;flex-wrap:wrap}
   .swatch{width:44px;height:44px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line);padding:0}
   .swatch.on{box-shadow:0 0 0 3px var(--ink)}
@@ -419,7 +428,7 @@
 <section id="workshop" class="page hidden">
   <div class="wshead">
     <h1 id="wsTitle">🛠️ Oyun Atölyesi</h1>
-    <span class="saved" id="saved">💾 Bu tarayıcıya kaydedildi</span>
+    <span class="saved" id="saved"><span id="savedTxt">💾 Bu tarayıcıya kaydedildi</span></span>
     <span class="tag" id="dlState"></span>
     <button class="btn light" id="wsCancel" type="button">✕ Vazgeç</button>
     <button class="btn green" id="wsDone" type="button">✔ Bitti</button>
@@ -473,7 +482,7 @@
 <input type="file" id="fileIn" accept=".html,.htm,.json,text/html,application/json" class="hidden">
 
 <!-- Bu dosyanın içine kaydedilmiş oyun. "Oyunumu indir" düğmesi burayı doldurur. -->
-<script id="game-data" type="application/json">{"format":3,"id":"gmxhrun9ob9jkd","updatedAt":1796922762449,"title":"kavram yanılgısı","emoji":"🎲","subtitle":"kavramları bil oyunu kazan!","authors":"kimya","shape":"spiral","categories":[{"name":"Hava","icon":"🧪","color":"#3b82f6","questions":[{"q":"Bir huni şişenin ağzına hamurla sıkıca yapıştırılıp huniden su dökülüyor. Ne olur?","a":"Su şişeye çok zor akar ya da hiç akmaz","wrong":["Su kolayca akar, çünkü şişe boştur","Su kolayca akar, çünkü su havayı ezer","Su akmaz, çünkü huninin ağzı dardır"]},{"q":"Sönük bir top tartılıyor, sonra şişirilip tekrar tartılıyor. Ne olur?","a":"Şişkin top biraz daha ağır gelir","wrong":["İkisi aynı gelir, havanın ağırlığı yoktur","Şişkin top daha hafif gelir, hava onu yukarı çeker","İkisi aynı gelir, çünkü hava görünmez"]},{"q":"Hangisi madde DEĞİLDİR?","a":"Gölge","wrong":["Bisiklet tekerleğindeki hava","Çaydanlıktan çıkan su buharı","Odaya yayılan parfüm kokusu"]}]},{"name":"Çözünme","icon":"🧪","color":"#ef4444","questions":[{"q":"Bir kaşık şeker sıcak tavaya, bir kaşık şeker suya konuyor. Hangisi doğrudur?","a":"Tavadaki şeker erir, sudaki şeker çözünür","wrong":["İkisi de erir","İkisi de çözünür","Tavadaki çözünür, sudaki erir"]},{"q":"Suya atılan bir buz küpü görünmez oluyor. Bu olay nedir?","a":"Erime, çünkü buz ve su aynı maddedir","wrong":["Çözünme, çünkü buz suda kaybolur","Buharlaşma","Karışım oluşması"]},{"q":"Çözünme için en az kaç farklı madde gerekir?","a":"İki","wrong":["Bir","Isı varsa bir madde yeter","Üç"]}]},{"name":"Buharlaşma","icon":"🧪","color":"#22c55e","questions":[{"q":"Soğuk bir kaşık kaynayan çaydanlığın buharına tutuluyor. Kaşığın üstünde ne görülür?","a":"Su damlaları","wrong":["Kaşık terler","Kaşık ıslanır ama bu su değil buhardır","Hiçbir şey görülmez"]},{"q":"Bardağa mavi mürekkepli buzlu su konuyor. Bardağın dışındaki damlalar ne renk olur?","a":"Renksiz","wrong":["Mavi, çünkü su camdan sızar","Açık mavi","Koyu mavi"]},{"q":"Beton zemindeki su birikintisi güneşte kuruyor. Su nereye gitti?","a":"Su buharı olarak havaya karıştı","wrong":["Güneş suyu yakıp yok etti","Su yok oldu","Bulutlar suyu emdi"]}]}],"squares":[{"type":"start"},{"type":"q","cat":0},{"type":"q","cat":1},{"type":"q","cat":2},{"type":"q","cat":0},{"type":"q","cat":0},{"type":"bonusQ"},{"type":"q","cat":1},{"type":"q","cat":2},{"type":"chance"},{"type":"q","cat":1},{"type":"q","cat":0},{"type":"skip"},{"type":"q","cat":1},{"type":"q","cat":2},{"type":"q","cat":2},{"type":"q","cat":0},{"type":"q","cat":1},{"type":"chance"},{"type":"q","cat":2},{"type":"q","cat":0},{"type":"chance"},{"type":"q","cat":0},{"type":"q","cat":1},{"type":"q","cat":1},{"type":"q","cat":2},{"type":"q","cat":0},{"type":"chance"},{"type":"q","cat":1},{"type":"q","cat":2},{"type":"finish"}],"cards":[{"icon":"💰","title":"Hazine buldun!","text":"Eski bir sandığın içinden altınlar çıktı.","effect":"takeEach","n":1},{"icon":"🔁","title":"Tekrar Zar At","text":"Her şey yolunda gidiyor.","effect":"again","n":1},{"icon":"🕳️","title":"Cebin delindi!","text":"Armalarından biri yere düştü.","effect":"lose","n":2},{"icon":"💨","title":"Rüzgâr arkanda!","text":"Rüzgâr seni ileri itiyor.","effect":"forward","n":2},{"icon":"🧭","title":"Yolunu kaybettin!","text":"Pusulan şaşırdı.","effect":"back","n":3}],"extraRules":"","settings":{"target":30,"reward":2,"timer":30,"lapBonus":2}}</script>
+<script id="game-data" type="application/json">{"format":3,"id":"gmxhrun9ob9jkd","updatedAt":1796922762449,"title":"kavram yanılgısı","emoji":"🎲","subtitle":"kavramları bil oyunu kazan!","authors":"kimya","shape":"spiral","categories":[{"name":"Hava","icon":"💨","svg":"ruzgar","color":"#3b82f6","questions":[{"q":"Bir huni şişenin ağzına hamurla sıkıca yapıştırılıp huniden su dökülüyor. Ne olur?","a":"Su şişeye çok zor akar ya da hiç akmaz","wrong":["Su kolayca akar, çünkü şişe boştur","Su kolayca akar, çünkü su havayı ezer","Su akmaz, çünkü huninin ağzı dardır"]},{"q":"Sönük bir top tartılıyor, sonra şişirilip tekrar tartılıyor. Ne olur?","a":"Şişkin top biraz daha ağır gelir","wrong":["İkisi aynı gelir, havanın ağırlığı yoktur","Şişkin top daha hafif gelir, hava onu yukarı çeker","İkisi aynı gelir, çünkü hava görünmez"]},{"q":"Hangisi madde DEĞİLDİR?","a":"Gölge","wrong":["Bisiklet tekerleğindeki hava","Çaydanlıktan çıkan su buharı","Odaya yayılan parfüm kokusu"]}]},{"name":"Çözünme","icon":"🥛","svg":"cozunme","color":"#ef4444","questions":[{"q":"Bir kaşık şeker sıcak tavaya, bir kaşık şeker suya konuyor. Hangisi doğrudur?","a":"Tavadaki şeker erir, sudaki şeker çözünür","wrong":["İkisi de erir","İkisi de çözünür","Tavadaki çözünür, sudaki erir"]},{"q":"Suya atılan bir buz küpü görünmez oluyor. Bu olay nedir?","a":"Erime, çünkü buz ve su aynı maddedir","wrong":["Çözünme, çünkü buz suda kaybolur","Buharlaşma","Karışım oluşması"]},{"q":"Çözünme için en az kaç farklı madde gerekir?","a":"İki","wrong":["Bir","Isı varsa bir madde yeter","Üç"]}]},{"name":"Buharlaşma","icon":"♨️","svg":"buhar","color":"#22c55e","questions":[{"q":"Soğuk bir kaşık kaynayan çaydanlığın buharına tutuluyor. Kaşığın üstünde ne görülür?","a":"Su damlaları","wrong":["Kaşık terler","Kaşık ıslanır ama bu su değil buhardır","Hiçbir şey görülmez"]},{"q":"Bardağa mavi mürekkepli buzlu su konuyor. Bardağın dışındaki damlalar ne renk olur?","a":"Renksiz","wrong":["Mavi, çünkü su camdan sızar","Açık mavi","Koyu mavi"]},{"q":"Beton zemindeki su birikintisi güneşte kuruyor. Su nereye gitti?","a":"Su buharı olarak havaya karıştı","wrong":["Güneş suyu yakıp yok etti","Su yok oldu","Bulutlar suyu emdi"]}]}],"squares":[{"type":"start"},{"type":"q","cat":0},{"type":"q","cat":1},{"type":"q","cat":2},{"type":"q","cat":0},{"type":"q","cat":0},{"type":"bonusQ"},{"type":"q","cat":1},{"type":"q","cat":2},{"type":"chance"},{"type":"q","cat":1},{"type":"q","cat":0},{"type":"skip"},{"type":"q","cat":1},{"type":"q","cat":2},{"type":"q","cat":2},{"type":"q","cat":0},{"type":"q","cat":1},{"type":"chance"},{"type":"q","cat":2},{"type":"q","cat":0},{"type":"chance"},{"type":"q","cat":0},{"type":"q","cat":1},{"type":"q","cat":1},{"type":"q","cat":2},{"type":"q","cat":0},{"type":"chance"},{"type":"q","cat":1},{"type":"q","cat":2},{"type":"finish"}],"cards":[{"icon":"💰","title":"Hazine buldun!","text":"Eski bir sandığın içinden altınlar çıktı.","effect":"takeEach","n":1},{"icon":"🔁","title":"Tekrar Zar At","text":"Her şey yolunda gidiyor.","effect":"again","n":1},{"icon":"🕳️","title":"Cebin delindi!","text":"Armalarından biri yere düştü.","effect":"lose","n":2},{"icon":"💨","title":"Rüzgâr arkanda!","text":"Rüzgâr seni ileri itiyor.","effect":"forward","n":2},{"icon":"🧭","title":"Yolunu kaybettin!","text":"Pusulan şaşırdı.","effect":"back","n":3}],"extraRules":"","settings":{"target":30,"reward":2,"timer":30,"lapBonus":2}}</script>
 
 <script>
 /* =========================================================
@@ -492,11 +501,59 @@ const PLAYER_COLORS = ['#e11d48','#2563eb','#16a34a','#9333ea','#ea580c','#0891b
 const PLAYER_DEFAULTS = ['Oyuncu 1','Oyuncu 2','Oyuncu 3','Oyuncu 4','Oyuncu 5','Oyuncu 6'];
 const CAT_COLORS = ['#3b82f6','#ef4444','#22c55e','#f59e0b','#ec4899','#14b8a6','#f97316','#92400e'];
 const CAT_ICONS = ['➗','📖','🔬','🌍','🎨','🎵'];
+const CAT_DEFAULT_SVG = ['hesap','kitap','atom','kure','palet','nota'];   // yeni oyun ve yeni kategoride (CAT_SVGS'te)
 const PICKS = {
   game:['🎲','🚀','🏰','🐉','🌊','🦁','🌋','🏝️','🎪','🧙','🤖','🌟','🦖','🍕'],
-  cat:['➗','📖','🔬','🌍','🎨','🎵','⚽','💻','🧠','🌱','🏛️','🗣️','🧪','🐾','🍎','🔤'],
   card:['💰','🌞','🕳️','💨','🧭','🧠','🤝','🎂','🔁','😴','⚡','🍀','🌪️','🎁']
 };
+// Kategori simgeleri (SVG). Oyun dosyasında kategori {svg:"anahtar"} olarak tutulur; "icon" yedek emojidir:
+// bu tabloyu bilmeyen eski sürümler emojiyi gösterir. innerHTML yalnızca bu tablodaki SVG ile kullanılır.
+const CAT_SVGS = {
+  kutup:{name:"Kutuplar", emoji:"🌍", svg:'<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="33" r="23" fill="#3b82f6" stroke="#342865" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 22Q32 0 52 22L42 27L31 23L21 27ZM12 45L22 39L33 43L40 39L52 45Q32 68 12 45Z" fill="#fffaf0" stroke="#342865" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 33H52" fill="none" stroke="#fffaf0" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 4H40L32 15ZM24 60H40L32 49Z" fill="#ff5d68" stroke="#342865" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'},
+  ayi:{name:"Kutup ayısı", emoji:"🐻", svg:'<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#fef6e4" d="M10 27C-3 15 13 1 23 14Q32 11 41 14C51 1 67 15 54 27C68 49 49 57 32 57S-4 49 10 27Z" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="32" cy="43" rx="14" ry="10" fill="#99efe9" stroke="none"/><circle cx="21" cy="30" r="3" fill="#1f2937" stroke="none"/><circle cx="43" cy="30" r="3" fill="#1f2937" stroke="none"/><path fill="#1f2937" d="M25 38Q32 35 39 38Q32 50 25 38Z" stroke="none"/><path fill="none" d="M32 42V46Q29 50 26 47M32 46Q35 50 38 47" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'},
+  penguen:{name:"Penguen", emoji:"🐧", svg:'<svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="32" rx="23" ry="28" fill="#1f2937" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path fill="#fef6e4" d="M32 17C16 6 6 49 23 54Q32 58 41 54C58 49 48 6 32 17Z" stroke="none"/><circle cx="23" cy="24" r="3" fill="#1f2937" stroke="none"/><circle cx="41" cy="24" r="3" fill="#1f2937" stroke="none"/><path fill="#f59e0b" d="M24 33L32 29L40 33L32 40Z" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="21" cy="56" rx="9" ry="4" fill="#f59e0b" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="43" cy="56" rx="9" ry="4" fill="#f59e0b" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'},
+  buzul:{name:"Eriyen buzul", emoji:"🧊", svg:'<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="5" y="6" width="34" height="34" rx="8" fill="#91e5ff" stroke="#342865" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 28Q13 23 20 29Q27 35 38 27V42Q31 55 26 43V38Q21 48 15 38L8 39Z" fill="#3b82f6" stroke="#342865" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="29" cy="55" rx="24" ry="5" fill="#3b82f6" stroke="#342865" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M48 10V32L45 27M48 32L55 26" fill="none" stroke="#ff5d68" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'},
+  koruyan:{name:"Dünyayı koruyan buz", emoji:"🌍", svg:'<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="29" cy="31" r="24" fill="#3b82f6" stroke="#1f2937" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 25Q16 7 34 10L28 21L35 25L21 33ZM25 37L41 34L41 45L31 52Z" fill="#22c55e"/><path d="M7 20Q26 -5 52 20L42 25L29 20L19 26Z" fill="#fef6e4" stroke="#1f2937" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M44 58C15 40 37 27 44 39C53 27 71 41 44 58Z" fill="#fef6e4" stroke="#1f2937" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>'},
+  kiyi:{name:"Yükselen deniz", emoji:"🌊", svg:'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M5 44V25L21 10L37 25V44Z" fill="#ffc435" stroke="#342865" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 27L21 10L39 27M13 43V33H23V43" fill="none" stroke="#342865" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="46" y="6" width="12" height="46" rx="1" fill="#fffaf0" stroke="#342865" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M47 14H53M47 24H53M47 34H53" fill="none" stroke="#342865" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 44Q11 38 18 44T32 44T46 44T60 44V55Q53 61 46 55T32 55T18 55T4 55Z" fill="#3b82f6" stroke="#342865" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'},
+  hesap:{name:"Hesap makinesi", emoji:"➗", svg:'<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="4" width="44" height="56" rx="8" fill="#3b82f6" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" transform="translate(2 2) scale(.9375) rotate(-8 32 32)"/><rect x="16" y="10" width="32" height="14" rx="4" fill="#fef6e4" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" transform="translate(2 2) scale(.9375) rotate(-8 32 32)"/><path fill="#1f2937" d="M18 36H30M24 30V42M37 36H46M19 48L28 55M28 48L19 55M37 48H46M37 55H46" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" transform="translate(2 2) scale(.9375) rotate(-8 32 32)"/></svg>'},
+  cetvel:{name:"Cetvel ve gönye", emoji:"📐", svg:'<svg viewBox="0 0 64 64" aria-hidden="true"><rect transform="rotate(-38 32 32)" x="20" y="5" width="24" height="54" rx="4" fill="#f59e0b" stroke="#1f2937" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path transform="rotate(-38 32 32)" d="M21 16H31M21 26H27M21 36H31M21 46H27" fill="none" stroke="#1f2937" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 42L24 59H6Z" fill="#3b82f6" stroke="#1f2937" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>'},
+  kitap:{name:"Açık kitap", emoji:"📖", svg:'<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#ec4899" d="M3 14H61V54Q45 50 32 57Q17 50 3 54Z" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path fill="#fef6e4" d="M32 15Q21 7 8 10V46Q22 44 32 52Q43 44 56 46V10Q43 7 32 15V52" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path fill="none" d="M15 22L25 24M15 31L25 33M39 33L49 31" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path fill="#f59e0b" d="M40 11V26L45 22L50 25V9Z" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'},
+  okuma:{name:"Konuşan kitap", emoji:"🗣️", svg:'<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#7c3aed" d="M5 17Q5 6 17 6H47Q59 6 59 17V37Q59 47 48 47H32L15 59V47Q5 47 5 37Z" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path fill="#fef6e4" d="M32 20Q22 14 14 17V36Q23 33 32 39Q40 33 50 36V17Q41 14 32 20V39" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'},
+  atom:{name:"Atom", emoji:"⚛️", svg:'<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="7" fill="#f59e0b" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="32" cy="32" rx="29" ry="12" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" transform="rotate(0 32 32)"/><ellipse cx="32" cy="32" rx="29" ry="12" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" transform="rotate(60 32 32)"/><ellipse cx="32" cy="32" rx="29" ry="12" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" transform="rotate(120 32 32)"/><circle cx="8" cy="25" r="5" fill="#14b8a6" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="48" cy="51" r="5" fill="#14b8a6" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'},
+  mikro:{name:"Mikroskop", emoji:"🔬", svg:'<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#3b82f6" d="M29 20C60 12 66 54 37 55H27V46C52 50 53 25 30 30Z" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" transform="translate(2 2) scale(.9375)"/><rect x="14" y="11" width="17" height="26" rx="3" fill="#3b82f6" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" transform="translate(2 2) scale(.9375) rotate(32 32 32)"/><rect x="17" y="5" width="11" height="6" rx="1" fill="#f59e0b" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" transform="translate(2 2) scale(.9375) rotate(32 32 32)"/><rect x="18" y="37" width="9" height="7" rx="1" fill="#fef6e4" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" transform="translate(2 2) scale(.9375) rotate(32 32 32)"/><circle cx="33" cy="24" r="6" fill="#f59e0b" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" transform="translate(2 2) scale(.9375)"/><path fill="none" d="M6 42H29" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" transform="translate(2 2) scale(.9375)"/><rect x="8" y="51" width="48" height="9" rx="4" fill="#3b82f6" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" transform="translate(2 2) scale(.9375)"/></svg>'},
+  kure:{name:"Dünya maketi", emoji:"🌍", svg:'<svg viewBox="0 0 64 64" aria-hidden="true"><path transform="translate(3 3) scale(.90625) rotate(15 32 32)" d="M32 4V60" fill="none" stroke="#1f2937" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle transform="translate(3 3) scale(.90625) rotate(15 32 32)" cx="32" cy="32" r="22" fill="#3b82f6" stroke="#1f2937" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path transform="translate(3 3) scale(.90625) rotate(15 32 32)" d="M13 25Q18 11 32 12L26 22L33 29L24 34ZM36 35L46 28L52 34Q50 47 36 51Z" fill="#22c55e"/><path transform="translate(3 3) scale(.90625) rotate(15 32 32)" d="M9 15A28 28 0 0 0 48 55" fill="none" stroke="#1f2937" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 60H44" fill="none" stroke="#1f2937" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" transform="translate(3 3) scale(.90625)"/></svg>'},
+  toplum:{name:"Toplum", emoji:"👥", svg:'<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="16" cy="19" r="8" fill="#f59e0b" stroke="#1f2937" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="48" cy="19" r="8" fill="#f59e0b" stroke="#1f2937" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="4" y="29" width="56" height="19" rx="9" fill="#14b8a6" stroke="#1f2937" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="15" r="11" fill="#fef6e4" stroke="#1f2937" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 55V44Q16 31 32 31Q48 31 48 44V55Z" fill="#14b8a6" stroke="#1f2937" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 42C23 33 20 46 32 51C44 46 41 33 32 42Z" fill="#fef6e4"/></svg>'},
+  kale:{name:"Kale", emoji:"🏰", svg:'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M5 12H16V21H25V12H39V21H48V12H59V56H5Z" fill="#f59e0b" stroke="#1f2937" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M23 56V44A9 9 0 0 1 41 44V56Z" fill="#7c3aed" stroke="#1f2937" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 32V37M50 32V37" fill="none" stroke="#1f2937" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>'},
+  kumsaat:{name:"Kum saati", emoji:"⏳", svg:'<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#99efe9" d="M13 10H51Q51 24 37 32Q51 40 51 54H13Q13 40 27 32Q13 24 13 10Z" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path fill="#f59e0b" d="M18 19H46L32 32ZM16 53L32 40L48 53Z" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><rect x="9" y="4" width="46" height="8" rx="3" fill="#f59e0b" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><rect x="9" y="52" width="46" height="8" rx="3" fill="#f59e0b" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'},
+  palet:{name:"Boya paleti", emoji:"🎨", svg:'<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#f59e0b" d="M32 5C-3 5 -5 55 25 59C45 62 27 42 42 42C69 46 65 5 32 5Z" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="15" cy="31" r="5" fill="#3b82f6" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="25" cy="18" r="5" fill="#ec4899" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="41" cy="18" r="5" fill="#3b82f6" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="49" cy="31" r="5" fill="#ec4899" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'},
+  nota:{name:"Nota", emoji:"🎵", svg:'<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#7c3aed" d="M16 44V14L53 5V42H45V21L24 26V47Z" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" transform="translate(2 2) scale(.9375)"/><circle cx="15" cy="49" r="10" fill="#ec4899" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" transform="translate(2 2) scale(.9375)"/><circle cx="44" cy="42" r="10" fill="#ec4899" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" transform="translate(2 2) scale(.9375)"/><path fill="#f59e0b" d="M0 -10Q1 -2 9 0Q1 2 0 10Q-1 2 -9 0Q-1 -2 0 -10Z" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" transform="translate(2 2) scale(.9375) translate(12 13)"/></svg>'},
+  beher:{name:"Beher", emoji:"🧪", svg:'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M9 17H53V50Q53 59 44 59H18Q9 59 9 50Z" fill="#98e8fa" stroke="#1f2937" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 37Q20 30 31 37T51 37V51Q51 57 43 57H19Q11 57 11 51Z" fill="#7c3aed"/><path d="M7 17H57M11 25H20M11 32H17" fill="none" stroke="#1f2937" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="25" cy="45" r="4" fill="#fef6e4"/><circle cx="38" cy="49" r="3" fill="#fef6e4"/><circle cx="42" cy="9" r="5" fill="#7c3aed" stroke="#1f2937" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="31" cy="23" r="4" fill="#7c3aed"/></svg>'},
+  tup:{name:"Deney tüpleri", emoji:"🧪", svg:'<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="11" y="9" width="15" height="39" rx="7" fill="#91e5ff" stroke="#342865" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="37" y="9" width="15" height="39" rx="7" fill="#91e5ff" stroke="#342865" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="13" y="24" width="11" height="22" rx="5" fill="#00bba6"/><rect x="39" y="19" width="11" height="27" rx="5" fill="#ff5d68"/><path d="M8 9H29M34 9H55M4 30H60M7 30V56H57V30M4 56H60" fill="none" stroke="#342865" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'},
+  cozunme:{name:"Çözünme", emoji:"🥛", svg:'<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#99efe9" d="M7 23H57L51 58H13Z" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><rect x="19" y="5" width="17" height="17" rx="3" fill="#fef6e4" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" transform="rotate(17 32 32)"/><circle cx="24" cy="37" r="3" fill="#1f2937" stroke="none"/><circle cx="39" cy="45" r="3" fill="#1f2937" stroke="none"/><circle cx="30" cy="50" r="3" fill="#1f2937" stroke="none"/><circle cx="45" cy="32" r="3" fill="#1f2937" stroke="none"/></svg>'},
+  buhar:{name:"Buharlaşma", emoji:"♨️", svg:'<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="46" cy="16" r="11" fill="#f59e0b" stroke="#1f2937" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 44Q11 38 18 44T32 44T46 44T60 44V55Q53 61 46 55T32 55T18 55T4 55Z" fill="#3b82f6" stroke="#1f2937" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 36Q20 30 13 24T13 10M29 36Q35 31 29 24" fill="none" stroke="#3b82f6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 14L14 7L21 13" fill="none" stroke="#1f2937" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>'},
+  termo:{name:"Termometre", emoji:"🌡️", svg:'<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#fef6e4" d="M17 36V13A9 9 0 0 1 35 13V36A14 14 0 1 1 17 36Z" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26" cy="46" r="8" fill="#ec4899" stroke="none"/><rect x="23" y="20" width="6" height="26" rx="3" fill="#ec4899" stroke="none"/><path fill="none" d="M44 12H55M44 22H51M44 32H55" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'},
+  ruzgar:{name:"Rüzgâr", emoji:"💨", svg:'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M13 59V10" fill="none" stroke="#1f2937" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 8L59 21V39L13 34Z" fill="#ec4899" stroke="#1f2937" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 12L29 15V34L21 33ZM38 17L46 20V36L38 35Z" fill="#fef6e4"/><path d="M34 46H56M25 54H47" fill="none" stroke="#14b8a6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>'},
+  sarkit:{name:"Buz sarkıtı", emoji:"🧊", svg:'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M4 14Q19 7 28 13T60 12L54 32L45 26L37 56L27 31L19 44L14 26L7 31Z" fill="#3b82f6" stroke="#1f2937" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 13Q13 3 27 8Q43 13 60 6V20L44 21L35 29L25 21L4 24Z" fill="#fef6e4" stroke="#1f2937" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>'},
+  kar:{name:"Kar tanesi", emoji:"❄️", svg:'<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="none" d="M32 4V60M24 10L32 18L40 10M24 54L32 46L40 54" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" transform="rotate(0 32 32)"/><path fill="none" d="M32 4V60M24 10L32 18L40 10M24 54L32 46L40 54" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" transform="rotate(60 32 32)"/><path fill="none" d="M32 4V60M24 10L32 18L40 10M24 54L32 46L40 54" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" transform="rotate(120 32 32)"/><path fill="#99efe9" d="M32 22L41 27V37L32 42L23 37V27Z" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'},
+  agac:{name:"Ağaç", emoji:"🌳", svg:'<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="27" y="34" width="10" height="25" rx="2" fill="#f59e0b" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path fill="#22c55e" d="M16 43C3 43 1 26 12 22C8 1 35 0 39 12Q55 9 53 26C65 34 55 49 41 44Q29 51 16 43Z" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path fill="none" d="M32 47V26M32 36L23 29M32 39L42 30" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'},
+  filiz:{name:"Filiz", emoji:"🌱", svg:'<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#22c55e" d="M31 39Q8 43 4 16Q29 14 31 39ZM32 30Q32 4 60 6Q59 31 32 30Z" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path fill="none" d="M17 28L32 40V53M32 40V30L47 17" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path fill="#f59e0b" d="M9 58Q10 50 21 50Q32 39 43 50Q54 50 55 58Z" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'},
+  pati:{name:"Pati", emoji:"🐾", svg:'<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#f59e0b" d="M13 48C13 40 24 29 32 29S51 40 51 48Q51 61 39 57Q32 54 25 57Q13 61 13 48Z" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="10" cy="28" rx="6.5" ry="9" fill="#f59e0b" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="24" cy="15" rx="6.5" ry="9" fill="#f59e0b" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="40" cy="15" rx="6.5" ry="9" fill="#f59e0b" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="54" cy="28" rx="6.5" ry="9" fill="#f59e0b" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'},
+  dalga:{name:"Dalga", emoji:"🌊", svg:'<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#3b82f6" d="M4 51Q13 48 17 30C22 6 52 1 60 26C40 11 32 45 58 47Q42 64 4 51Z" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path fill="#99efe9" d="M17 30C22 6 52 1 60 26Q46 17 41 30Q35 38 30 28Q24 38 17 30Z" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'},
+  pusula:{name:"Pusula", emoji:"🧭", svg:'<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#fef6e4" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path fill="none" d="M32 5V10M32 54V59M5 32H10M54 32H59" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path fill="#ec4899" d="M15 49L25 25L49 15L39 39Z" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path fill="#3b82f6" d="M15 49L25 25L39 39Z" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'},
+  harita:{name:"Harita", emoji:"🗺️", svg:'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M4 13L25 7L42 13L60 7V51L42 57L25 51L4 57Z" fill="#ffc435" stroke="#342865" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 8V50M42 14V56" fill="none" stroke="#342865" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 43Q12 23 26 32T51 19" fill="none" stroke="#ff5d68" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="43" r="4" fill="#342865"/><circle cx="51" cy="19" r="4" fill="#342865"/></svg>'},
+  top:{name:"Top", emoji:"⚽", svg:'<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#fef6e4" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path fill="#1f2937" d="M32 20L44 29L39 42H25L20 29ZM22 7L32 12L42 7Q32 2 22 7M5 25L12 35L7 43M59 25L52 35L57 43M13 52L25 51L27 59M51 52L39 51L37 59" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path fill="none" d="M32 12V20M20 29L12 35M44 29L52 35M25 42L22 52M39 42L42 52" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'},
+  bilgisay:{name:"Bilgisayar", emoji:"💻", svg:'<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="7" y="9" width="50" height="39" rx="6" fill="#7c3aed" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><rect x="13" y="15" width="38" height="26" rx="3" fill="#fef6e4" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path fill="none" d="M25 23L20 28L25 33M39 23L44 28L39 33M34 22L30 34" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path fill="#3b82f6" d="M3 47H61Q61 56 54 56H10Q3 56 3 47Z" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'},
+  strateji:{name:"Strateji oyunu", emoji:"♟️", svg:'<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="5" y="5" width="54" height="54" rx="8" fill="#fffaf0" stroke="#342865" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 23H58M6 41H58M23 6V58M41 6V58" fill="none" stroke="#342865" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="14" cy="14" r="5" fill="#ff5d68" stroke="#342865" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="32" r="5" fill="#ff5d68" stroke="#342865" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="50" r="5" fill="#ff5d68" stroke="#342865" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="45" y="9" width="10" height="10" rx="1" fill="#00bba6" stroke="#342865" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="9" y="45" width="10" height="10" rx="1" fill="#00bba6" stroke="#342865" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'},
+  yapboz:{name:"Yapboz", emoji:"🧩", svg:'<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#f59e0b" d="M6 17H23C15 0 49 0 41 17H55V31C39 23 39 55 55 47V58H6V45C22 53 22 21 6 29Z" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'},
+  sohbet:{name:"Konuşma balonları", emoji:"💬", svg:'<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#3b82f6" d="M15 6H37Q48 6 48 17V27Q48 39 37 39H23L10 48L12 38Q4 36 4 27V17Q4 6 15 6Z" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path fill="none" d="M14 17H36M14 26H24" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path fill="#f59e0b" d="M36 26H51Q60 26 60 35V43Q60 49 54 51L55 59L44 52H36Q27 52 27 43V35Q27 26 36 26Z" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="36" cy="39" r="2" fill="#1f2937" stroke="none"/><circle cx="44" cy="39" r="2" fill="#1f2937" stroke="none"/><circle cx="52" cy="39" r="2" fill="#1f2937" stroke="none"/></svg>'},
+  elma:{name:"Elma", emoji:"🍎", svg:'<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#22c55e" d="M32 18Q32 4 51 4Q49 20 32 18Z" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path fill="none" d="M32 23L25 8" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path fill="#ec4899" d="M32 22C3 7 -1 43 18 58Q24 62 32 58Q40 62 46 58C65 43 61 7 32 22Z" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path fill="#fef6e4" d="M15 37Q15 27 24 28Z" stroke="none"/></svg>'},
+  maske:{name:"Tiyatro maskeleri", emoji:"🎭", svg:'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M5 10Q16 19 32 10Q46 19 59 10L55 46Q45 54 32 43Q19 54 9 46Z" fill="#ff5d68" stroke="#342865" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 10Q46 19 59 10L55 46Q45 54 32 43Z" fill="#ffc435" stroke="#342865" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 27Q19 19 26 27M38 24Q45 32 52 24M14 35Q19 43 25 35M39 40Q44 32 50 40" fill="none" stroke="#342865" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'},
+  comlek:{name:"Çömlek", emoji:"🏺", svg:'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M23 7H41Q38 18 47 24Q61 37 42 58H22Q3 37 17 24Q26 18 23 7Z" fill="#f59e0b" stroke="#1f2937" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 7H44M20 58H44" fill="none" stroke="#1f2937" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 30H50V43H14Z" fill="#7c3aed"/><path d="M18 36L24 31L30 36L24 42ZM34 36L40 31L46 36L40 42Z" fill="#fef6e4"/></svg>'}
+};
+function catSvg(c){ return c&&typeof c.svg==='string'&&Object.prototype.hasOwnProperty.call(CAT_SVGS,c.svg)?CAT_SVGS[c.svg]:null }
+function newCat(i,color){ const k=CAT_DEFAULT_SVG[i%CAT_DEFAULT_SVG.length]; return {name:'Kategori '+(i+1),icon:CAT_SVGS[k].emoji,svg:k,color,questions:[]} }
+// Kategori simgesi: tablodaki SVG ya da (eski oyunlarda / elle yazılanda) emoji
+function catIc(c){ const e=el('span','ci'), S=catSvg(c); if(S) e.innerHTML=S.svg; else e.textContent=c.icon; return e }
 const SPECIAL = '#a855f7';
 const MAX_CATS = 6, MAX_Q = 80, MAX_CARDS = 24, MAX_CHAIN = 3;
 const TARGETS = [5,8,10,12,15,20,25,30];
@@ -557,7 +614,7 @@ function shapeIcon(key){
 /* ---------- Örnek oyun ---------- */
 // Her satır: Soru | Doğru cevap | Yanlış 1 | Yanlış 2 | Yanlış 3
 const EXAMPLE_CATS = [
-  {name:'Matematik', icon:'➗', color:'#3b82f6', text:
+  {name:'Matematik', icon:'➗', svg:'hesap', color:'#3b82f6', text:
 `3/4 + 1/4 kaçtır? | 1 | 4/8 | 3/8 | 2
 48 ÷ 6 kaçtır? | 8 | 6 | 7 | 9
 Çevresi 36 cm olan bir karenin bir kenarı kaç cm'dir? | 9 | 6 | 12 | 18
@@ -569,7 +626,7 @@ Bir üçgenin iç açıları toplamı kaç derecedir? | 180 | 90 | 360 | 270
 150'nin %10'u kaçtır? | 15 | 10 | 1,5 | 50
 Hangisi asal sayıdır? | 17 | 9 | 15 | 21
 (-3) + 5 kaçtır? | 2 | -8 | 8 | -2`},
-  {name:'Türkçe', icon:'📖', color:'#ef4444', text:
+  {name:'Türkçe', icon:'📖', svg:'kitap', color:'#ef4444', text:
 `"Kitap" kelimesinin çoğulu hangisidir? | Kitaplar | Kitaplık | Kitapçı | Kitapsız
 "Siyah" kelimesinin eş anlamlısı hangisidir? | Kara | Ak | Koyu | Gri
 "Uzun" kelimesinin zıt anlamlısı hangisidir? | Kısa | Yüksek | Geniş | Büyük
@@ -581,7 +638,7 @@ Hangisi doğru yazılmıştır? | herkes | herkez | her kes | herkesz
 Hangi cümlede "de" doğru yazılmıştır? | Ben de geleceğim. | Bende geleceğim. | Okul'da kaldım. | Evde de kaldım de.
 Türk alfabesinde kaç harf vardır? | 29 | 26 | 28 | 30
 "Merhaba" kelimesini tersten yazınca ne olur? (Sesli söyle!) | abahreM`},
-  {name:'Fen', icon:'🔬', color:'#22c55e', text:
+  {name:'Fen', icon:'⚛️', svg:'atom', color:'#22c55e', text:
 `Su, deniz seviyesinde kaç derecede kaynar? | 100 °C | 50 °C | 0 °C | 200 °C
 Bitkiler besinlerini hangi olayla üretir? | Fotosentez | Solunum | Sindirim | Terleme
 Güneş sistemindeki en büyük gezegen hangisidir? | Jüpiter | Dünya | Mars | Satürn
@@ -593,7 +650,7 @@ Kemiklerin sağlığı için hangi mineral önemlidir? | Kalsiyum | Demir | Tuz 
 Hangisi omurgalı bir hayvandır? | Kurbağa | Solucan | Kelebek | Ahtapot
 Bitkilerin su ve mineralleri aldığı kısım hangisidir? | Kök | Yaprak | Çiçek | Meyve
 Omurgalı üç hayvan say. | Örnek: kedi, balık, kartal`},
-  {name:'Sosyal', icon:'🌍', color:'#f59e0b', text:
+  {name:'Sosyal', icon:'👥', svg:'toplum', color:'#f59e0b', text:
 `Türkiye'nin başkenti neresidir? | Ankara | İstanbul | İzmir | Bursa
 TBMM hangi yıl açıldı? | 1920 | 1923 | 1919 | 1938
 Cumhuriyet hangi yıl ilan edildi? | 1923 | 1920 | 1919 | 1930
@@ -718,6 +775,7 @@ function normalizeGame(g){
     return {
       name:str(c.name,16)||('Kategori '+(i+1)),
       icon:str(c.icon,8)||CAT_ICONS[i%CAT_ICONS.length],
+      ...(catSvg(c)?{svg:c.svg}:{}),
       color:/^#[0-9a-f]{6}$/i.test(c.color||'')?c.color:CAT_COLORS[i%CAT_COLORS.length],
       questions:(Array.isArray(c.questions)?c.questions:[]).slice(0,MAX_Q).map(q=>{
         q=(q&&typeof q==='object')?q:{};
@@ -759,14 +817,14 @@ function makeExample(){
   return normalizeGame({
     id:'ornek', title:'Zar ve Soru Oyunu', emoji:'🎲', subtitle:'Zarı at, ilerle, soruyu bil, armaları topla!',
     shape:'square',
-    categories:EXAMPLE_CATS.map(c=>({name:c.name,icon:c.icon,color:c.color,questions:parseLines(c.text)})),
+    categories:EXAMPLE_CATS.map(c=>({name:c.name,icon:c.icon,svg:c.svg,color:c.color,questions:parseLines(c.text)})),
     squares:autoSquares('square',4), cards:EXAMPLE_CARDS, settings:DEFAULT_SETTINGS
   });
 }
 function blankGame(){
   return normalizeGame({
     title:'', emoji:'🎲', shape:'square',
-    categories:[0,1,2,3].map(i=>({name:'Kategori '+(i+1),icon:CAT_ICONS[i],color:CAT_COLORS[i],questions:[]})),
+    categories:[0,1,2,3].map(i=>newCat(i,CAT_COLORS[i])),
     squares:autoSquares('square',4), cards:EXAMPLE_CARDS, settings:DEFAULT_SETTINGS
   });
 }
@@ -833,16 +891,16 @@ function persist(){
 function savedLabel(){
   const s=$('saved'); clearTimeout(s.t); s.classList.remove('just');
   s.classList.toggle('fail',!SAVE_OK);
-  s.textContent=SAVE_OK?'💾 Bu tarayıcıya kaydedildi':'⚠️ Kaydedilemedi! Oyununu “Oyunumu indir” ile dosya olarak sakla';
+  $('savedTxt').textContent=SAVE_OK?'💾 Bu tarayıcıya kaydedildi':'⚠️ Kaydedilemedi! Oyununu “Oyunumu indir” ile dosya olarak sakla';
 }
 function touch(){
   CUR.updatedAt=Date.now();
   if(CUR.id==='ornek'){ store.set('exampleSettings',CUR.settings); store.set('exampleShape',CUR.shape); return }
   clearTimeout(saveTimer);
-  { const s=$('saved'); if(SAVE_OK&&s){ clearTimeout(s.t); s.classList.remove('just'); s.textContent='⏳ Kaydediliyor…' } }   // yazarken: henüz kaydedilmedi
+  { const s=$('saved'); if(SAVE_OK&&s){ clearTimeout(s.t); s.classList.remove('just'); $('savedTxt').textContent='⏳ Kaydediliyor…' } }   // yazarken: henüz kaydedilmedi
   saveTimer=setTimeout(()=>{
     const ok=persist(); savedLabel();
-    if(ok){ const s=$('saved'); s.textContent='✓ Kaydedildi'; s.classList.add('just'); s.t=setTimeout(savedLabel,1500) }
+    if(ok){ const s=$('saved'); $('savedTxt').textContent='✓ Kaydedildi'; s.classList.add('just'); s.t=setTimeout(savedLabel,1500) }
     showDlState();
   },350);
 }
@@ -1004,7 +1062,7 @@ function cellInfo(sq,g){
   switch(sq.type){
     case 'start': return {icon:'🚩',label:'Başlangıç',big:true};
     case 'finish': return {icon:'🏁',label:'Bitiş',big:true};
-    case 'q': { const c=g.categories[sq.cat]||g.categories[0]; return {icon:c.icon,label:c.name,color:c.color} }
+    case 'q': { const c=g.categories[sq.cat]||g.categories[0]; return {icon:c.icon,cat:c,label:c.name,color:c.color} }
     case 'chance': return {icon:'🎁',label:'Şans',color:SPECIAL};
     case 'empty': return {icon:'',label:''};
   }
@@ -1024,7 +1082,24 @@ function cellText(sq,g){
 }
 // Kare genişliği küçükse tahtayı sade (compact) gösterir; ekran dönünce de yeniden bakar.
 const CELL_MIN=62;
-function fitBoard(b){ const cols=+b.dataset.cols||7; b.classList.toggle('compact',b.clientWidth>0&&b.clientWidth/cols<CELL_MIN) }
+const CELL_MID=92;   // bundan küçük karede simge küçülür, iki satırlık ad sığar
+function fitBoard(b){ const cols=+b.dataset.cols||7, c=b.clientWidth/cols, on=b.clientWidth>0; b.classList.toggle('compact',on&&c<CELL_MIN); b.classList.toggle('mid',on&&c>=CELL_MIN&&c<CELL_MID); fitLabels(b) }
+// Yazı tipi sonradan yüklenince kelimeler genişler: kare yazıları yeniden ölçülür.
+if(document.fonts&&document.fonts.addEventListener) document.fonts.addEventListener('loadingdone',()=>document.querySelectorAll('.board').forEach(fitLabels));
+// Kareye sığmayan uzun tek kelime ("Buharlaşma") ortadan bölünmesin: o karenin yazısı biraz küçülür.
+function fitLabels(b){
+  b.querySelectorAll('.cell .lb').forEach(l=>{
+    l.style.fontSize=''; if(!l.textContent||b.classList.contains('compact')) return;
+    const avail=l.parentNode.clientWidth; if(avail<=0) return;   // .lb kendi iç boşluğunu taşır; birden çok kelimeli ad zaten bu genişlikte sarılır
+    l.style.overflowWrap='normal';
+    if(l.scrollWidth>avail){   // önce orana göre, sonra sığana kadar küçük adımlarla (genişlikler tam sayıya yuvarlanır)
+      const cs=getComputedStyle(l), pad=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight);
+      let f=Math.max(7,parseFloat(cs.fontSize)*(avail-pad)/(l.scrollWidth-pad)); l.style.fontSize=f+'px';
+      for(let k=0;k<12&&l.scrollWidth>avail&&f>7;k++){ f=Math.max(7,f-0.25); l.style.fontSize=f+'px' }
+    }
+    l.style.overflowWrap='';
+  });
+}
 function renderBoard(b,g,opts){
   opts=opts||{};
   const S=SHAPES[g.shape];
@@ -1040,7 +1115,7 @@ function renderBoard(b,g,opts){
     d.style.gridRow=r; d.style.gridColumn=c;
     if(opts.ids) d.id='c'+i;
     if(!info.big){ const band=el('div','band'); if(info.color) band.style.background=info.color; d.appendChild(band) }
-    d.appendChild(el('div','ic',info.icon));
+    { const ic=el('div','ic'); if(info.cat) ic.appendChild(catIc(info.cat)); else ic.textContent=info.icon; d.appendChild(ic) }
     d.appendChild(el('div','lb',info.label));
     if(info.badge) d.appendChild(el('div','nb',info.badge));
     if(opts.numbers||!S.loop) d.appendChild(el('div','num',String(i+1)));
@@ -1301,6 +1376,21 @@ function emojiPicker(value,picks,on){
   wrap.append(inp,row); sync(); return wrap;
 }
 
+// Kategori simgesi seçici: tablodaki SVG simgeler + emoji yazma kutusu.
+// SVG seçilince kategoriye svg anahtarı ve yedek emoji yazılır; kutuya yazılınca svg silinir.
+function catPicker(cat,changed){
+  const wrap=el('div','emojirow');
+  const inp=el('input'); inp.maxLength=8; inp.placeholder='emoji'; inp.setAttribute('aria-label','Emoji ile simge');
+  inp.value=catSvg(cat)?'':cat.icon;
+  const row=el('div','picks');
+  const sync=()=>row.querySelectorAll('.pick').forEach(b=>{ const on=b.dataset.k===cat.svg; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on) });
+  inp.oninput=()=>{ const v=inp.value.trim(); if(v){ delete cat.svg; cat.icon=v; touch(); changed() } sync() };
+  Object.keys(CAT_SVGS).forEach(k=>{ const S=CAT_SVGS[k];
+    const b=btn('','pick',()=>{ cat.svg=k; cat.icon=S.emoji; inp.value=''; touch(); changed(); sync() });
+    b.dataset.k=k; b.title=S.name; b.setAttribute('aria-label',S.name); b.innerHTML=S.svg; row.appendChild(b) });
+  wrap.append(inp,row); sync(); return wrap;
+}
+
 /* ---- 1. Oyun bilgisi ---- */
 function tabInfo(box){
   box.appendChild(help('Önce oyununa bir ad ver. Bu bilgiler ana ekranda görünür. Yaptığın her değişiklik otomatik kaydedilir.'));
@@ -1322,12 +1412,13 @@ function tabCats(box){
     CUR.categories.forEach((c,i)=>{
       const ch=btn('','chip'+(i===WS_CAT?' on':''),()=>{WS_CAT=i;renderWorkshop()});
       const d=el('span','cdot'); d.style.background=c.color;
-      ch.append(d,el('span',null,c.icon+' '+(c.name||'Kategori')),el('span','cc','('+c.questions.filter(qValid).length+')'));
+      const nm=el('span'); nm.append(catIc(c),' '+(c.name||'Kategori'));
+      ch.append(d,nm,el('span','cc','('+c.questions.filter(qValid).length+')'));
       chips.appendChild(ch);
     });
     if(CUR.categories.length<MAX_CATS) chips.appendChild(btn('＋ Kategori ekle','chip',()=>{
       const used=CUR.categories.map(c=>c.color), n=CUR.categories.length;
-      CUR.categories.push({name:'Kategori '+(n+1),icon:CAT_ICONS[n%CAT_ICONS.length],color:CAT_COLORS.find(c=>!used.includes(c))||CAT_COLORS[0],questions:[]});
+      CUR.categories.push(newCat(n,CAT_COLORS.find(c=>!used.includes(c))||CAT_COLORS[0]));
       WS_CAT=n; touch(); renderWorkshop();
       toast('Yeni kategori eklendi. Tahtada görünmesi için “Tahta” adımında kareleri bu kategoriye çevir.',5000);
     }));
@@ -1339,7 +1430,7 @@ function tabCats(box){
   const row=el('div','row');
   row.appendChild(field('Kategorinin adı',textIn(cat.name,16,'Örn: Gezegenler',v=>{cat.name=v;drawChips()})));
   p.appendChild(row);
-  const sim=field('Simgesi',emojiPicker(cat.icon,PICKS.cat,v=>{cat.icon=v;drawChips()}),'wide'); sim.style.marginTop='12px'; p.appendChild(sim);
+  const sim=field('Simgesi (listeden seç ya da kutuya bir emoji yaz)',catPicker(cat,drawChips),'wide'); sim.style.marginTop='12px'; p.appendChild(sim);
   const sw=el('div','swatches');
   CAT_COLORS.forEach(col=>{ const s=btn('','swatch'+(cat.color===col?' on':''),()=>{cat.color=col;touch();renderWorkshop()}); s.style.background=col; s.setAttribute('aria-label','Renk '+col); sw.appendChild(s) });
   const rf=field('Rengi',sw,'wide'); rf.style.marginTop='12px'; p.appendChild(rf);
@@ -1442,7 +1533,7 @@ function drawWsBoard(){
   const counts=board.nextElementSibling, warns=counts.nextElementSibling;
   counts.innerHTML=''; warns.innerHTML='';
   const tally={}; CUR.squares.forEach(s=>{const k=s.type==='q'?'q'+s.cat:s.type; tally[k]=(tally[k]||0)+1});
-  CUR.categories.forEach((c,i)=>counts.appendChild(el('span','tag',c.icon+' '+c.name+': '+(tally['q'+i]||0))));
+  CUR.categories.forEach((c,i)=>{ const t=el('span','tag'); t.append(catIc(c),' '+c.name+': '+(tally['q'+i]||0)); counts.appendChild(t) });
   if(tally.chance) counts.appendChild(el('span','tag','🎁 Şans: '+tally.chance));
   Object.keys(EFFECTS).forEach(k=>{ if(tally[k]) counts.appendChild(el('span','tag',EFFECTS[k].icon+' '+EFFECTS[k].name+': '+tally[k])) });
   if(tally.empty) counts.appendChild(el('span','tag','⬜ Boş: '+tally.empty));
@@ -1461,8 +1552,8 @@ function editSquare(i){
   }
   body.appendChild(el('p','mtext','Bu karede ne olsun?'));
   const grid=el('div','typegrid'); const opts=[];
-  const opt=(icon,text,match,make)=>{ const b=btn('','tbtn',()=>{CUR.squares[i]=make();touch();sync();drawWsBoard()}); b.append(el('span','ti',icon),el('span',null,text)); grid.appendChild(b); opts.push([b,match]) };
-  CUR.categories.forEach((c,ci)=>opt(c.icon,c.name+' sorusu',s=>s.type==='q'&&s.cat===ci,()=>({type:'q',cat:ci})));
+  const opt=(icon,text,match,make)=>{ const b=btn('','tbtn',()=>{CUR.squares[i]=make();touch();sync();drawWsBoard()}); const ti=el('span','ti'); if(typeof icon==='string') ti.textContent=icon; else ti.appendChild(icon); b.append(ti,el('span',null,text)); grid.appendChild(b); opts.push([b,match]) };
+  CUR.categories.forEach((c,ci)=>opt(catIc(c),c.name+' sorusu',s=>s.type==='q'&&s.cat===ci,()=>({type:'q',cat:ci})));
   opt('🎁','Şans kartı',s=>s.type==='chance',()=>({type:'chance'}));
   Object.keys(EFFECTS).forEach(k=>{ const E=EFFECTS[k]; opt(E.icon,E.name,s=>s.type===k,()=>E.hasN?{type:k,n:E.def}:{type:k}) });
   opt('⬜','Boş kare',s=>s.type==='empty',()=>({type:'empty'}));
@@ -1730,7 +1821,7 @@ async function shareGalleryLink(it){
 // Oyundaki olası sorunların listesi (Atölye'nin 6. adımında ve İnceleme'de kullanılır).
 function checkItems(g){
   // ok: tamam (✅) · tip: öneri (💡, oyunu bozmaz) · ikisi de değilse düzeltilmesi gereken hata (⚠️)
-  const L=[], it=(ok,text,tip)=>L.push({ok,text,tip:!ok&&!!tip});
+  const L=[], it=(ok,text,tip,cat)=>L.push({ok,text,tip:!ok&&!!tip,cat});
   it(!!g.title.trim(),g.title.trim()?'Oyunun bir adı var: '+g.title.trim():'Oyunun adı yok (Atölye 1. adım).');
   // Galeri herkese açık: hazırlayanlarda soyad olmamalı. İki kelimelik adları uyarır
   // (grup/sınıf adları ve sayı içerenler hariç); "Ayşe Nur" gibi çift adlar da uyarı verebilir.
@@ -1739,8 +1830,8 @@ function checkItems(g){
   const onBoard=new Set(g.squares.filter(s=>s.type==='q').map(s=>s.cat));
   g.categories.forEach((c,i)=>{
     const n=c.questions.filter(qValid).length, nm=c.name.trim()||('Kategori '+(i+1));
-    if(n===0) it(false,c.icon+' '+nm+': hiç tamamlanmış soru yok. Bu kategoriden soru çıkmaz; soru ekle ya da kategoriyi sil.');
-    else it(n>=3,c.icon+' '+nm+': '+n+' soru'+(n<3?' (en az 3 soru önerilir; az olunca aynı sorular sık tekrar eder)':''),true);
+    if(n===0) it(false,nm+': hiç tamamlanmış soru yok. Bu kategoriden soru çıkmaz; soru ekle ya da kategoriyi sil.',false,c);
+    else it(n>=3,nm+': '+n+' soru'+(n<3?' (en az 3 soru önerilir; az olunca aynı sorular sık tekrar eder)':''),true,c);
     if(!onBoard.has(i)) it(false,'“'+nm+'” kategorisinin tahtada karesi yok; soruları sadece bonus sorularda çıkar.',true);
   });
   const all=g.categories.flatMap(c=>c.questions);
@@ -1756,7 +1847,7 @@ function checkItems(g){
 function checklistEl(g){
   const ul=el('ul','checklist');
   const items=checkItems(g);
-  items.forEach(({ok,text,tip})=>{ const li=el('li',tip?'tip':(!ok?'err':null)); li.append(el('span',null,ok?'✅':tip?'💡':'⚠️'),el('span',null,text)); ul.appendChild(li) });
+  items.forEach(({ok,text,tip,cat})=>{ const li=el('li',tip?'tip':(!ok?'err':null)), t=el('span'); if(cat) t.append(catIc(cat),' '+text); else t.textContent=text; li.append(el('span',null,ok?'✅':tip?'💡':'⚠️'),t); ul.appendChild(li) });
   const errs=items.filter(x=>!x.ok&&!x.tip).length;
   const box=el('div'); box.append(el('p','hint',errs?'⚠️ olanları düzeltmelisin. 💡 olanlar öneridir; istersen uygula.':'Düzeltilmesi gereken bir şey yok. 💡 olanlar öneridir; istersen uygula.'),ul);
   return box;
@@ -1800,7 +1891,7 @@ function renderReview(){
     const valid=c.questions.filter(qValid).length;
     const p=panel(); p.classList.add('rvcat'); p.style.borderColor=c.color;
     const h=el('h2'), dot=el('span','cdot'); dot.style.background=c.color;
-    h.append(dot,document.createTextNode(c.icon+' '+c.name),el('span','muted','· '+valid+' soru'));
+    h.append(dot,catIc(c),document.createTextNode(' '+c.name),el('span','muted','· '+valid+' soru'));
     if(rvEditable()){ const e=btn('✏️ Düzenle','btn light small noprint',()=>editFromReview('cats',ci)); e.style.marginLeft='auto'; h.appendChild(e) }
     p.appendChild(h);
     if(!c.questions.length){ p.appendChild(el('p','muted','Bu kategoride soru yok.')); box.appendChild(p); return }
@@ -1928,7 +2019,7 @@ function startGame(game){
 function buildGameBoard(){
   const b=$('board'), ctrl=$('ctrl'), S=G.S;
   const vh=CSS.supports('height','1dvh')?'dvh':'vh';   // eski tarayıcılarda dvh yok
-  const w='min(94vw, calc('+(S.loop?80:64)+vh+' * '+S.cols+' / '+S.rows+'), 680px)';
+  const w='min(94vw, calc('+(S.loop?80:64)+vh+' * '+S.cols+' / '+S.rows+'), max(680px, calc(100vw - 360px)), 880px)';   // geniş ekranda büyür, yan panele yer bırakır
   b.style.setProperty('--w',w); ctrl.style.setProperty('--w',w);
   if(S.loop){ ctrl.classList.remove('topbar') }
   else { ctrl.classList.add('topbar'); ctrl.style.gridArea=''; b.parentNode.insertBefore(ctrl,b) }
@@ -1940,7 +2031,7 @@ function buildGameBoard(){
 function renderLegend(){
   const lg=$('legend'); lg.innerHTML='';
   const g=G.g, used=new Set(g.squares.map(s=>s.type==='q'?'q'+s.cat:s.type));
-  g.categories.forEach((c,i)=>{ if(!used.has('q'+i)) return; const r=el('div'); const s=el('b'); s.style.background=c.color; r.append(s,document.createTextNode(c.icon+' '+c.name)); lg.appendChild(r) });
+  g.categories.forEach((c,i)=>{ if(!used.has('q'+i)) return; const r=el('div'); const s=el('b'); s.style.background=c.color; r.append(s,catIc(c),document.createTextNode(' '+c.name)); lg.appendChild(r) });
   if(used.has('chance')) lg.appendChild(el('div',null,'🎁 Şans kartı'));
   Object.keys(EFFECTS).forEach(k=>{ if(used.has(k)) lg.appendChild(el('div',null,EFFECTS[k].icon+' '+EFFECTS[k].name)) });
   lg.appendChild(el('div',null,G.S.loop?'🚩 Başlangıç':'🏁 Bitiş: başa dön'));
@@ -2112,7 +2203,7 @@ function askQuestion(p,catIdx,mult){
     const C=G.g.categories[cat], prize=G.set.reward*mult, open=!item.wrong.length;
     const m=openModal();
     const head=el('div','mhead ask'); head.style.background=C.color; head.style.color=inkOn(C.color);
-    head.append(el('span',null,C.icon+' '+C.name+(mult>1?' · ⭐ BONUS':'')),el('span',null,p.name+' · +'+prize+' 🛡️'));
+    { const hc=el('span'); hc.append(catIc(C),' '+C.name+(mult>1?' · ⭐ BONUS':'')); head.append(hc,el('span',null,p.name+' · +'+prize+' 🛡️')) }
     const body=el('div','mbody');
     let tbar=null, tsec=null, timerId=null, done=false;
     if(G.set.timer>0){ const tb=el('div','timerbox'); tbar=el('div','timer'); tbar.appendChild(el('i')); tsec=el('span','tsec',G.set.timer+' sn'); tsec.setAttribute('aria-label','Kalan süre'); tb.append(tbar,tsec); body.appendChild(tb) }
