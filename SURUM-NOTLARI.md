@@ -8,6 +8,9 @@ Yeni bir değişiklik yapınca buraya bir satır ekleyin.
 
 ## Platforma henüz aktarılmadı (0adf52c sonrası)
 
+### 19 Aralık 2026
+- **UI/UX Paket 2:** Sorular adımında ad, simge, renk "Kategori ayarları" altında açılır-kapanır (hazırlanmamış kategoride açık; telefonda ilk soru 1433→781 px); simge listesi "Simgeyi değiştir" ile açılır; piyonlarda, puan satırlarında ve sıra göstergesinde oyuncu numarası, piyon boyu karedeki piyon sayısına göre; kareye dokununca oradaki oyuncular. Öğrenci rehberi ve PDF'i güncel.
+
 ### 18 Aralık 2026
 - **UI/UX Paket 1** (ChatGPT raporu, `Raporlar/`): tahta şekli küçülürken silinecek kare sayısı söylenip onay soruluyor (yazılan sorular silinmez); "Bitti" yerine "Kaydet ve çık" / "İncelemeye dön"; adım sayacı; indirme kontrol listesinin altında; 1500 px üstünde büyük soru ve şans kartı penceresi; "Hedef: N arma" ve puan N/hedef; "Kaç arma?" / "Kaç kare?"; renk adları ve ✓; dokunmatikte 44 px düğmeler; kontrol listesi açıklaması telefonda görünür. Rehberler ve PDF'leri güncel.
 - Tahta: kareye sığmayan uzun tek kelime ("Buharlaşma") ortadan bölünmüyor, o karenin yazısı biraz küçülüyor (`fitLabels`).
