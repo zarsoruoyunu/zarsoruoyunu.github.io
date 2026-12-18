@@ -9,6 +9,8 @@ Yeni bir değişiklik yapınca buraya bir satır ekleyin.
 ## Platforma henüz aktarılmadı (0adf52c sonrası)
 
 ### 18 Aralık 2026
+- Tahta: çizim simge emoji kadar yer kaplıyor, iki satırlık kare adları kesilmiyor; orta boy karelerde (62–92 px) simge küçülüyor (tablet boyunda eskiden de kesiliyordu). Oyun tahtası geniş ekranda 880 px'e kadar büyüyor (eskiden 680), yan panele yer bırakıyor.
+- Galeri: sıralama ve "yeni" etiketi ilk ekleme tarihine göre; düzeltilip yeniden yüklenen oyun yerinde kalır (`.github/scripts/galeri.py`). Öğretmen rehberi güncel.
 - Örnek oyunun kategorileri çizim simgelerle (hesap makinesi, kitap, atom, toplum). Galerideki Doğa Dedektifi ve Türkiye Turu da çizim simgelerle yeniden üretildi (içerik aynı). Platformdaki demo kopyaları (`src/demo/*.json`, `ornek-oyun.json`) güncellenmedi.
 - **c2b4f30** Atölye: kategoriler için 40 çizim simge (SVG). Kategori simgesi listesi artık çizim simgeler; kutuya
   emoji yazmak eskisi gibi çalışır. Yeni oyun ve yeni kategori varsayılan olarak çizim simgeyle gelir.

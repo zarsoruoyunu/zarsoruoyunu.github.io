@@ -70,6 +70,7 @@
   button.cell:hover{outline:3px solid var(--accent);outline-offset:-3px}
   .cell .band{width:100%;height:20%;flex:none}
   .cell .ic{font-size:calc(var(--c) * .34);margin-top:4%;line-height:1.15}
+  .board.mid .cell .ic{font-size:calc(var(--c) * .27);margin-top:3%}
   .cell .lb{padding:0 2px;margin-top:1%;overflow-wrap:anywhere}
   .cell.big{background:#fff7d6}
   .cell.big .ic{font-size:calc(var(--c) * .44);margin-top:12%}
@@ -206,7 +207,8 @@
   .pick svg{width:30px;height:30px}
   .ci{display:inline-block;line-height:1}
   .ci svg{display:inline-block;width:1.2em;height:1.2em;vertical-align:-.25em}
-  .cell .ic .ci svg{display:block;margin:0 auto;vertical-align:0}
+  .cell .ic .ci{display:block}   /* karede satır boşluğu eklenmesin: simge emoji kadar yer kaplar, yazı kesilmez */
+  .cell .ic .ci svg{display:block;margin:0 auto;width:1.15em;height:1.15em}
   .emojirow{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}
   .emojirow input{width:76px;flex:none;text-align:center;font-size:24px;padding:6px}
   .emojirow input::placeholder{font-size:14px}
@@ -1081,7 +1083,8 @@ function cellText(sq,g){
 }
 // Kare genişliği küçükse tahtayı sade (compact) gösterir; ekran dönünce de yeniden bakar.
 const CELL_MIN=62;
-function fitBoard(b){ const cols=+b.dataset.cols||7; b.classList.toggle('compact',b.clientWidth>0&&b.clientWidth/cols<CELL_MIN) }
+const CELL_MID=92;   // bundan küçük karede simge küçülür, iki satırlık ad sığar
+function fitBoard(b){ const cols=+b.dataset.cols||7, c=b.clientWidth/cols, on=b.clientWidth>0; b.classList.toggle('compact',on&&c<CELL_MIN); b.classList.toggle('mid',on&&c>=CELL_MIN&&c<CELL_MID) }
 function renderBoard(b,g,opts){
   opts=opts||{};
   const S=SHAPES[g.shape];
@@ -2001,7 +2004,7 @@ function startGame(game){
 function buildGameBoard(){
   const b=$('board'), ctrl=$('ctrl'), S=G.S;
   const vh=CSS.supports('height','1dvh')?'dvh':'vh';   // eski tarayıcılarda dvh yok
-  const w='min(94vw, calc('+(S.loop?80:64)+vh+' * '+S.cols+' / '+S.rows+'), 680px)';
+  const w='min(94vw, calc('+(S.loop?80:64)+vh+' * '+S.cols+' / '+S.rows+'), max(680px, calc(100vw - 360px)), 880px)';   // geniş ekranda büyür, yan panele yer bırakır
   b.style.setProperty('--w',w); ctrl.style.setProperty('--w',w);
   if(S.loop){ ctrl.classList.remove('topbar') }
   else { ctrl.classList.add('topbar'); ctrl.style.gridArea=''; b.parentNode.insertBefore(ctrl,b) }

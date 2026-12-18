@@ -28,10 +28,12 @@ def slugify(text):
 
 
 def added_at(path):
-    """Dosyanın siteye en son yüklendiği an (git kaydından); yoksa dosya tarihi."""
+    """Dosyanın galeriye eklendiği an (git kaydından); yoksa dosya tarihi.
+    Aynı adla yeniden yüklenen (düzeltilen) oyun yerinde kalır ve "yeni" olmaz;
+    silinip sonra yeniden eklenen oyun ise yeni eklenmiş sayılır."""
     try:
         out = subprocess.run(
-            ["git", "log", "-1", "--format=%ct", "--", str(path.relative_to(ROOT))],
+            ["git", "log", "--diff-filter=A", "-1", "--format=%ct", "--", str(path.relative_to(ROOT))],
             cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
         if out:
             return int(out)
@@ -123,7 +125,7 @@ def main():
         games.append(entry)
         print(f"+ oyunlar/{p.name} -> {entry['slug']} ({entry['title']}, {entry['questions']} soru)")
 
-    # En yeni yüklenen (ya da güncellenen) oyun en üstte.
+    # En son eklenen oyun en üstte (düzeltmeler sırayı değiştirmez).
     games.sort(key=lambda x: x["title"].translate(TR).lower())
     games.sort(key=lambda x: x["added"], reverse=True)
     (OUT / "oyunlar" / "liste.json").write_text(
