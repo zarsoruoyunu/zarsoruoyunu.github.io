@@ -9,6 +9,7 @@ Yeni bir değişiklik yapınca buraya bir satır ekleyin.
 ## Platforma henüz aktarılmadı (0adf52c sonrası)
 
 ### 18 Aralık 2026
+- Örnek oyunun kategorileri çizim simgelerle (hesap makinesi, kitap, atom, toplum). Galerideki Doğa Dedektifi ve Türkiye Turu da çizim simgelerle yeniden üretildi (içerik aynı). Platformdaki demo kopyaları (`src/demo/*.json`, `ornek-oyun.json`) güncellenmedi.
 - **c2b4f30** Atölye: kategoriler için 40 çizim simge (SVG). Kategori simgesi listesi artık çizim simgeler; kutuya
   emoji yazmak eskisi gibi çalışır. Yeni oyun ve yeni kategori varsayılan olarak çizim simgeyle gelir.
   - **Oyun dosyası biçimi:** kategoriye isteğe bağlı `svg` alanı eklendi (örnek: `{"name":"Fen","icon":"⚛️","svg":"atom",...}`).

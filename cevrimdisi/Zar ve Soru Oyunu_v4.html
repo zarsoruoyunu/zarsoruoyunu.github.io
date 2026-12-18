@@ -613,7 +613,7 @@ function shapeIcon(key){
 /* ---------- Örnek oyun ---------- */
 // Her satır: Soru | Doğru cevap | Yanlış 1 | Yanlış 2 | Yanlış 3
 const EXAMPLE_CATS = [
-  {name:'Matematik', icon:'➗', color:'#3b82f6', text:
+  {name:'Matematik', icon:'➗', svg:'hesap', color:'#3b82f6', text:
 `3/4 + 1/4 kaçtır? | 1 | 4/8 | 3/8 | 2
 48 ÷ 6 kaçtır? | 8 | 6 | 7 | 9
 Çevresi 36 cm olan bir karenin bir kenarı kaç cm'dir? | 9 | 6 | 12 | 18
@@ -625,7 +625,7 @@ Bir üçgenin iç açıları toplamı kaç derecedir? | 180 | 90 | 360 | 270
 150'nin %10'u kaçtır? | 15 | 10 | 1,5 | 50
 Hangisi asal sayıdır? | 17 | 9 | 15 | 21
 (-3) + 5 kaçtır? | 2 | -8 | 8 | -2`},
-  {name:'Türkçe', icon:'📖', color:'#ef4444', text:
+  {name:'Türkçe', icon:'📖', svg:'kitap', color:'#ef4444', text:
 `"Kitap" kelimesinin çoğulu hangisidir? | Kitaplar | Kitaplık | Kitapçı | Kitapsız
 "Siyah" kelimesinin eş anlamlısı hangisidir? | Kara | Ak | Koyu | Gri
 "Uzun" kelimesinin zıt anlamlısı hangisidir? | Kısa | Yüksek | Geniş | Büyük
@@ -637,7 +637,7 @@ Hangisi doğru yazılmıştır? | herkes | herkez | her kes | herkesz
 Hangi cümlede "de" doğru yazılmıştır? | Ben de geleceğim. | Bende geleceğim. | Okul'da kaldım. | Evde de kaldım de.
 Türk alfabesinde kaç harf vardır? | 29 | 26 | 28 | 30
 "Merhaba" kelimesini tersten yazınca ne olur? (Sesli söyle!) | abahreM`},
-  {name:'Fen', icon:'🔬', color:'#22c55e', text:
+  {name:'Fen', icon:'⚛️', svg:'atom', color:'#22c55e', text:
 `Su, deniz seviyesinde kaç derecede kaynar? | 100 °C | 50 °C | 0 °C | 200 °C
 Bitkiler besinlerini hangi olayla üretir? | Fotosentez | Solunum | Sindirim | Terleme
 Güneş sistemindeki en büyük gezegen hangisidir? | Jüpiter | Dünya | Mars | Satürn
@@ -649,7 +649,7 @@ Kemiklerin sağlığı için hangi mineral önemlidir? | Kalsiyum | Demir | Tuz 
 Hangisi omurgalı bir hayvandır? | Kurbağa | Solucan | Kelebek | Ahtapot
 Bitkilerin su ve mineralleri aldığı kısım hangisidir? | Kök | Yaprak | Çiçek | Meyve
 Omurgalı üç hayvan say. | Örnek: kedi, balık, kartal`},
-  {name:'Sosyal', icon:'🌍', color:'#f59e0b', text:
+  {name:'Sosyal', icon:'👥', svg:'toplum', color:'#f59e0b', text:
 `Türkiye'nin başkenti neresidir? | Ankara | İstanbul | İzmir | Bursa
 TBMM hangi yıl açıldı? | 1920 | 1923 | 1919 | 1938
 Cumhuriyet hangi yıl ilan edildi? | 1923 | 1920 | 1919 | 1930
@@ -816,7 +816,7 @@ function makeExample(){
   return normalizeGame({
     id:'ornek', title:'Zar ve Soru Oyunu', emoji:'🎲', subtitle:'Zarı at, ilerle, soruyu bil, armaları topla!',
     shape:'square',
-    categories:EXAMPLE_CATS.map(c=>({name:c.name,icon:c.icon,color:c.color,questions:parseLines(c.text)})),
+    categories:EXAMPLE_CATS.map(c=>({name:c.name,icon:c.icon,svg:c.svg,color:c.color,questions:parseLines(c.text)})),
     squares:autoSquares('square',4), cards:EXAMPLE_CARDS, settings:DEFAULT_SETTINGS
   });
 }
