@@ -93,7 +93,8 @@
   .pawnlayer{position:absolute;inset:0;pointer-events:none;z-index:2}
   .pawn{position:absolute;left:0;top:0;width:var(--pw,14px);height:var(--pw,14px);transition:transform .22s cubic-bezier(.3,.7,.4,1);will-change:transform}
   .pawnlayer.still .pawn{transition:none}
-  .pawn i{display:block;width:100%;height:100%;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 3px rgba(0,0,0,.35);box-sizing:border-box}
+  .pawn i{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 3px rgba(0,0,0,.35);box-sizing:border-box;color:#fff;font-style:normal;font-weight:900;font-size:calc(var(--pw,14px) * .58);line-height:1;text-shadow:0 1px 1px rgba(0,0,0,.45)}   /* oyuncu numarası: aynı karedeki piyonlar karışmaz */
+  .dot.num{display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:900;line-height:1;text-shadow:0 1px 1px rgba(0,0,0,.4)}
   .pawn.active{z-index:1}
   .pawn.active i{animation:bob .8s ease-in-out infinite alternate}
   @keyframes bob{to{transform:translateY(-3px)}}
@@ -307,6 +308,16 @@
   .rulebox summary:hover{background:#f5f3ff}
   .rulebox[open] summary{margin-bottom:0}
   /* Açılır-kapanır işareti: kapalıyken aşağı, açıkken yukarı bakan ok */
+  .catsum{display:flex;align-items:center;gap:6px;width:100%;min-height:44px;background:none;border:none;padding:2px 0;font:inherit;font-weight:900;font-size:16px;color:var(--ink);text-align:left;cursor:pointer;flex-wrap:wrap}
+  .catsum .muted{font-weight:700;font-size:14px}
+  .catsum .chev,.simbtn .chev{margin-left:auto}
+  .simbtn .chev{margin-left:10px}
+  .catsum[aria-expanded="false"] .chev,.simbtn[aria-expanded="false"] .chev{transform:rotate(-45deg)}
+  .catbody{margin-top:8px}
+  .simrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .simprev{width:56px;height:56px;font-size:34px;display:flex;align-items:center;justify-content:center;border:2px solid var(--line);border-radius:12px;background:#fff;flex:none}
+  .simbox{margin-top:10px}
+  .simbox>.muted{margin:0 0 8px;font-size:14px}
   .rulebox summary::after,.chev{content:'';flex:0 0 auto;width:9px;height:9px;border-right:3px solid var(--accent);border-bottom:3px solid var(--accent);transform:translateY(-2px) rotate(45deg);transition:transform .15s}
   .rulebox summary::after{margin-left:auto;margin-right:4px}
   .rulebox[open] summary::after{transform:translateY(2px) rotate(-135deg)}
@@ -1157,7 +1168,9 @@ function renderBoard(b,g,opts){
     d.appendChild(el('div','lb',info.label));
     if(info.badge) d.appendChild(el('div','nb',info.badge));
     if(opts.numbers||!S.loop) d.appendChild(el('div','num',String(i+1)));
-    if(opts.tapInfo&&!opts.onCell) d.onclick=()=>toast('Kare '+(i+1)+': '+cellText(sq,g));
+    if(opts.tapInfo&&!opts.onCell) d.onclick=()=>{ let m='Kare '+(i+1)+': '+cellText(sq,g);
+      if(G&&G.g===g&&G.players){ const here=G.players.map((p,n)=>p.pos===i?(n+1)+'. '+p.name:null).filter(Boolean); if(here.length) m+=' · Burada: '+here.join(', ') }
+      toast(m) };
     if(opts.onCell){ d.type='button'; d.title='Kare '+(i+1); d.setAttribute('aria-label','Kare '+(i+1)+': '+(info.label||'boş')); d.onclick=()=>opts.onCell(i) }
     b.appendChild(d);
   });
@@ -1477,20 +1490,34 @@ function tabCats(box){
 
   const cat=CUR.categories[WS_CAT];
   const p=panel(); p.style.borderColor=cat.color;
+  // Ayarlar (ad, simge, renk) açılır-kapanır: hazır kategoride kapalı gelir, sorulara hemen ulaşılır (telefonda ~1.400 px kaydırma gerekmez).
+  const body=el('div','catbody'), open=CAT_OPEN.has(cat)?CAT_OPEN.get(cat):catNeedsSetup(cat);
+  const sum=btn('','catsum',()=>{ const o=body.classList.toggle('hidden')===false; CAT_OPEN.set(cat,o); sum.setAttribute('aria-expanded',o) });
+  sum.append(el('span',null,'⚙️ Kategori ayarları'),el('span','muted',' · adı, simgesi, rengi'),el('span','chev'));
+  sum.setAttribute('aria-expanded',open); sum.setAttribute('aria-controls','catbody'); body.id='catbody'; body.classList.toggle('hidden',!open);
+  p.append(sum,body);
   const row=el('div','row');
   row.appendChild(field('Kategorinin adı',textIn(cat.name,16,'Örn: Gezegenler',v=>{cat.name=v;drawChips()})));
-  p.appendChild(row);
-  const sim=field('Simgesi (listeden seç ya da kutuya bir emoji yaz)',catPicker(cat,drawChips),'wide'); sim.style.marginTop='12px'; p.appendChild(sim);
+  body.appendChild(row);
+  // Simge: seçili simge görünür, 40 simgelik liste "Simgeyi değiştir" ile açılır
+  const prev=el('span','simprev'), pbox=el('div','simbox'), pOpen=PICK_OPEN.get(cat)===true;
+  const showPrev=()=>{ prev.innerHTML=''; prev.appendChild(catIc(cat)) }; showPrev();
+  const sb=btn('','btn light simbtn',()=>{ const o=pbox.classList.toggle('hidden')===false; PICK_OPEN.set(cat,o); sb.setAttribute('aria-expanded',o) });
+  sb.append(document.createTextNode('Simgeyi değiştir'),el('span','chev')); sb.setAttribute('aria-expanded',pOpen); sb.setAttribute('aria-controls','simbox'); pbox.id='simbox';
+  pbox.append(el('p','muted','Listeden bir simge seç ya da kutuya bir emoji yaz.'),catPicker(cat,()=>{drawChips();showPrev()})); pbox.classList.toggle('hidden',!pOpen);
+  const srow=el('div','simrow'); srow.append(prev,sb);
+  const simWrap=el('div'); simWrap.append(srow,pbox);
+  const sim=field('Simgesi',simWrap,'wide'); sim.style.marginTop='12px'; body.appendChild(sim);
   const sw=el('div','swatches');
   CAT_COLORS.forEach(col=>{ const on=cat.color===col, nm=COLOR_NAMES[col]||col; const s=btn(on?'✓':'','swatch'+(on?' on':''),()=>{cat.color=col;touch();renderWorkshop();requestAnimationFrame(()=>{ const f=document.querySelector('.swatch.on'); if(f) f.focus({preventScroll:true}) })}); s.style.background=col; s.style.color=inkOn(col); s.title=nm; s.setAttribute('aria-label',nm); s.setAttribute('aria-pressed',on); sw.appendChild(s) });
-  const rf=field('Rengi',sw,'wide'); rf.style.marginTop='12px'; p.appendChild(rf);
+  const rf=field('Rengi',sw,'wide'); rf.style.marginTop='12px'; body.appendChild(rf);
   if(CUR.categories.length>1){
     const del=btn('🗑️ Bu kategoriyi sil','btn light small',()=>confirmBox('Kategori silinsin mi?','“'+(cat.name||'Kategori')+'” ve içindeki '+cat.questions.length+' soru silinecek. Tahtadaki bu kategorinin kareleri diğer kategorilere dağıtılacak.','Sil',()=>{
       const di=WS_CAT; CUR.categories.splice(di,1); let r=0; const n=CUR.categories.length;
       CUR.squares.forEach(s=>{ if(s.type==='q'){ if(s.cat===di){ s.cat=r%n; r++ } else if(s.cat>di) s.cat-- } });
       WS_CAT=Math.max(0,di-1); touch(); renderWorkshop();
     }));
-    del.style.marginTop='14px'; p.appendChild(del);
+    del.style.marginTop='14px'; body.appendChild(del);
   }
   box.appendChild(p);
 
@@ -1519,6 +1546,9 @@ function tabCats(box){
 }
 // Açık duran soru kartları (soru nesnesine göre; Atölye yeniden çizilince de açık kalır).
 const Q_OPEN=new Set();
+// Kategori ayarları ve simge listesi açık mı (oturum boyunca; yeniden çizimde korunur)
+const CAT_OPEN=new WeakMap(), PICK_OPEN=new WeakMap();
+const catNeedsSetup=c=>/^Kategori \d+$/.test(c.name.trim())||!c.questions.some(qValid);   // henüz hazırlanmamış kategoride ayarlar açık gelir
 function qCard(cat,q,qi,onCount){
   const card=el('div','qcard'+(Q_OPEN.has(q)?'':' closed')); card.style.setProperty('--qc',cat.color);
   const top=el('div','qtop'); const tag=el('span','tag'), sum=el('span','qsum');
@@ -2097,7 +2127,7 @@ function renderLegend(){
 // Piyonlar bir kez oluşturulur; konumları değişince CSS geçişiyle yeni kareye kayar.
 function buildPawns(){
   const layer=el('div','pawnlayer'); $('board').appendChild(layer); G.pawnLayer=layer;
-  G.pawnEls=G.players.map(p=>{ const pw=el('div','pawn'); pw.title=p.name; const i=el('i'); i.style.background=p.color; pw.appendChild(i); layer.appendChild(pw); return pw });
+  G.pawnEls=G.players.map((p,n)=>{ const pw=el('div','pawn'); pw.title=(n+1)+'. '+p.name; const i=el('i',null,String(n+1)); i.style.background=p.color; pw.appendChild(i); layer.appendChild(pw); return pw });
   placePawns(true);
 }
 function placePawns(still){
@@ -2114,9 +2144,11 @@ function placePawns(still){
 // Bir karede k. piyonun yeri (aynı karede birden çok piyon yan yana dizilir)
 function pawnSpot(pos,k,count){
   const c=$('c'+pos); if(!c) return null;
-  const w=c.offsetWidth, h=c.offsetHeight, size=Math.max(10,w*.26);
+  const w=c.offsetWidth, h=c.offsetHeight;
   // 4'ten fazla piyon aynı karedeyse iki sıra olur; kareden taşmazlar.
   const per=count>4?Math.ceil(count/2):count, row=Math.floor(k/per), col=k%per, inRow=row?count-per:per;
+  // Numara okunsun: küçük karede piyon büyür ama bir sıradaki piyonlar (%75 aralıkla) kareye sığar.
+  const size=Math.max(12,Math.min(w<70?w*.36:w*.3,(w-2)/(per*.75+.25)));
   const x=c.offsetLeft+w/2+(col-(inRow-1)/2)*size*.75-size/2, y=c.offsetTop+h*.93-size-row*size*.85;
   return {size, t:'translate('+x+'px,'+y+'px)'};
 }
@@ -2127,7 +2159,7 @@ function renderScore(){
   $('targetLbl').textContent='Hedef: '+G.set.target+' arma';
   G.players.forEach((p,i)=>{
     const r=el('div','sp'+(i===G.turn?' cur':''));
-    const d=el('span','dot'); d.style.background=p.color;
+    const d=el('span','dot num',String(i+1)); d.style.background=p.color;
     r.append(d,el('span','nm',p.name));
     if(p.skip) r.appendChild(el('span','tag r','mola'));
     { const tk=el('span','tk','🛡️ '+p.tokens); tk.appendChild(el('small',null,'/'+G.set.target)); r.appendChild(tk) }
@@ -2135,7 +2167,7 @@ function renderScore(){
     const bar=el('div','bar'); const f=el('i'); f.style.width=Math.min(100,p.tokens/G.set.target*100)+'%'; f.style.background=p.color; bar.appendChild(f); box.appendChild(bar);
   });
   const cur=G.players[G.turn];
-  const t=$('turnLbl'); t.innerHTML=''; const d=el('span','dot'); d.style.background=cur.color; t.append(d,document.createTextNode('Sıra: '+cur.name));
+  const t=$('turnLbl'); t.innerHTML=''; const d=el('span','dot num',String(G.turn+1)); d.style.background=cur.color; t.append(d,document.createTextNode('Sıra: '+cur.name));
 }
 function renderAll(){ renderPawns(); renderScore() }
 function log(msg){ $('log').textContent=msg }
