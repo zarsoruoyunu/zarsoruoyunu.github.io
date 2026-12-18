@@ -301,6 +301,7 @@
   .checklist{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-weight:700}
   .checklist li{display:flex;gap:8px;align-items:flex-start;line-height:1.4}
   .checklist li.err{color:#991b1b}
+  .checklist .fixbtn{margin-left:auto;flex:none;align-self:center;color:var(--ink)}   /* sorunlu sorunun yanında "Düzelt" */
   .choice{display:grid;gap:8px;margin:10px 0}
   .rulebox{margin-top:14px;border:2px solid var(--line);border-radius:12px;padding:8px 12px}
   .rulebox summary{font-weight:900;cursor:pointer;min-height:40px;display:flex;align-items:center;gap:8px;list-style:none;margin:-8px -12px;padding:8px 12px;border-radius:10px}
@@ -1906,10 +1907,19 @@ async function shareGalleryLink(it){
    Oyunu oynamadan bütün soruları, cevapları, tahtayı ve kartları tek
    sayfada gösterir; eksikleri işaretler; yazdırılabilir.
    ========================================================= */
+// Bir sorunun düzeltilmesi gereken sorunu: 'eksik' (başlanmış ama soru ya da doğru cevap yok),
+// 'ayni' (yanlış cevaplardan biri doğru cevapla aynı) ya da null. Kontrol listesi ve İnceleme süzgeci aynı kuralı kullanır.
+function qProblem(q){
+  const a=q.a.trim().toLocaleLowerCase('tr'), started=q.q.trim()||a||q.wrong.some(w=>(w||'').trim());
+  if(!qValid(q)) return started?'eksik':null;
+  return q.wrong.some(w=>(w||'').trim().toLocaleLowerCase('tr')===a)?'ayni':null;
+}
+const FIX_MAX=6;   // kontrol listesinde tek tek gösterilen sorunlu soru sayısı; fazlası tek satırda sayılır
 // Oyundaki olası sorunların listesi (Atölye'nin 6. adımında ve İnceleme'de kullanılır).
 function checkItems(g){
   // ok: tamam (✅) · tip: öneri (💡, oyunu bozmaz) · ikisi de değilse düzeltilmesi gereken hata (⚠️)
-  const L=[], it=(ok,text,tip,cat)=>L.push({ok,text,tip:!ok&&!!tip,cat});
+  // go: {ci,qi} varsa satırda "Düzelt" düğmesi çıkar (soru Atölye'de açılır)
+  const L=[], it=(ok,text,tip,cat,go)=>L.push({ok,text,tip:!ok&&!!tip,cat,go});
   it(!!g.title.trim(),g.title.trim()?'Oyunun bir adı var: '+g.title.trim():'Oyunun adı yok (Atölye 1. adım).');
   // Galeri herkese açık: hazırlayanlarda soyad olmamalı. İki kelimelik adları uyarır
   // (grup/sınıf adları ve sayı içerenler hariç); "Ayşe Nur" gibi çift adlar da uyarı verebilir.
@@ -1922,11 +1932,15 @@ function checkItems(g){
     else it(n>=3,nm+': '+n+' soru'+(n<3?' (en az 3 soru önerilir; az olunca aynı sorular sık tekrar eder)':''),true,c);
     if(!onBoard.has(i)) it(false,'“'+nm+'” kategorisinin tahtada karesi yok; soruları sadece bonus sorularda çıkar.',true);
   });
-  const all=g.categories.flatMap(c=>c.questions);
-  const bad=all.filter(q=>!qValid(q)&&(q.q.trim()||q.a.trim()||q.wrong.some(w=>(w||'').trim()))).length;
-  if(bad) it(false,bad+' soru eksik: soru ya da doğru cevap yazılmamış. Bu sorular oyunda çıkmaz.');
-  const dup=all.filter(q=>{ const a=q.a.trim().toLocaleLowerCase('tr'); return a&&q.wrong.some(w=>(w||'').trim().toLocaleLowerCase('tr')===a) }).length;
-  if(dup) it(false,dup+' soruda yanlış cevaplardan biri doğru cevapla aynı yazılmış.');
+  // Sorunlu sorular tek tek, yeriyle: "Matematik, 7. soru: doğru cevap yazılmamış."
+  let shown=0, more=0;
+  g.categories.forEach((c,ci)=>{ const nm=c.name.trim()||('Kategori '+(ci+1));
+    c.questions.forEach((q,qi)=>{ const p=qProblem(q); if(!p) return;
+      if(shown>=FIX_MAX){ more++; return } shown++;
+      const why=p==='ayni'?'yanlış cevaplardan biri doğru cevapla aynı.':(q.q.trim()?'doğru cevap':'soru')+' yazılmamış, oyunda çıkmaz.';
+      it(false,nm+', '+(qi+1)+'. soru: '+why,false,c,{ci,qi});
+    }); });
+  if(more) it(false,more+' soru daha düzeltilmeli.');
   if(g.squares.some(s=>s.type==='chance')) it(g.cards.length>0,g.cards.length?g.cards.length+' şans kartı var.':'Tahtada şans karesi var ama şans kartı yok (Atölye 4. adım).');
   const untitled=g.cards.filter(c=>!c.title.trim()).length;
   if(untitled) it(false,untitled+' şans kartının başlığı yok.');
@@ -1935,12 +1949,15 @@ function checkItems(g){
 function checklistEl(g){
   const ul=el('ul','checklist');
   const items=checkItems(g);
-  items.forEach(({ok,text,tip,cat})=>{ const li=el('li',tip?'tip':(!ok?'err':null)), t=el('span'); if(cat) t.append(catIc(cat),' '+text); else t.textContent=text; li.append(el('span',null,ok?'✅':tip?'💡':'⚠️'),t); ul.appendChild(li) });
+  const canFix=g.id!=='ornek'&&LIB.includes(g);   // yalnız bu tarayıcıdaki "Oyunlarım"dan biri düzenlenebilir
+  items.forEach(({ok,text,tip,cat,go})=>{ const li=el('li',tip?'tip':(!ok?'err':null)), t=el('span'); if(cat) t.append(catIc(cat),' '+text); else t.textContent=text; li.append(el('span',null,ok?'✅':tip?'💡':'⚠️'),t);
+    if(go&&canFix) li.appendChild(btn('Düzelt','btn light small fixbtn noprint',()=>fixQuestion(g,go.ci,go.qi)));
+    ul.appendChild(li) });
   const errs=items.filter(x=>!x.ok&&!x.tip).length;
   const box=el('div'); box.append(el('p','clhint',errs?'⚠️ olanları düzeltmelisin. 💡 olanlar öneridir; istersen uygula.':'Düzeltilmesi gereken bir şey yok. 💡 olanlar öneridir; istersen uygula.'),ul);
   return box;
 }
-let RV={game:null,from:'home'};
+let RV={game:null,from:'home'};   // only: yalnız düzeltilecek soruları göster
 function openReview(g,from){ flush(); RV={game:g,from:from||'home'}; show('review'); renderReview() }
 function closeReview(){
   const from=RV.from; RV={game:null,from:'home'};
@@ -1952,6 +1969,19 @@ function editFromReview(tab,cat){
   CUR=RV.game; store.set('current',CUR.id);
   if(cat!=null) WS_CAT=cat;
   openWorkshop(tab,{returnTo:'review'});
+}
+// Kontrol listesindeki "Düzelt": soruyu Atölye'de açık getirir, boş ya da hatalı kutuya odaklanır
+function fixQuestion(g,ci,qi){
+  const q=g.categories[ci]&&g.categories[ci].questions[qi]; if(!q) return;
+  Q_OPEN.add(q);
+  if(!$('review').classList.contains('hidden')){ RV.game=g; editFromReview('cats',ci) } else { WS_CAT=ci; WS_TAB='cats'; renderWorkshop() }
+  setTimeout(()=>{   // Atölye çizilip kaydırma sıfırlandıktan sonra
+    const card=document.querySelectorAll('#wsBody .qcard')[qi]; if(!card) return;
+    card.scrollIntoView({block:'center'});
+    const f=card.querySelectorAll('textarea,input'), a=q.a.trim().toLocaleLowerCase('tr');   // soru, doğru cevap, 3 yanlış cevap
+    const k=q.wrong.findIndex(w=>(w||'').trim().toLocaleLowerCase('tr')===a), t=!q.q.trim()?f[0]:(!q.a.trim()?f[1]:f[2+Math.max(0,k)]);
+    if(t) t.focus({preventScroll:true});
+  },80);
 }
 function renderReview(){
   const raw=RV.game; if(!raw) return;
@@ -1975,7 +2005,15 @@ function renderReview(){
 
   const p2=panel('✅ Kontrol listesi'); p2.appendChild(checklistEl(raw)); box.appendChild(p2);
 
+  // Süzgeç: yalnız düzeltilecek sorular. Sayım ham veriden (kontrol listesiyle aynı), sıra numaraları aynı kalır.
+  const isBad=(ci,qi)=>!!qProblem(raw.categories[ci].questions[qi]);
+  const nBad=raw.categories.reduce((n,c)=>n+c.questions.filter(q=>qProblem(q)).length,0);
+  if(!nBad) RV.only=false;
+  else { const fb=btn(RV.only?'Bütün sorular':'⚠️ Düzeltilecek sorular ('+nBad+')','btn '+(RV.only?'light':'red')+' noprint',()=>{RV.only=!RV.only;renderReview()});
+    fb.setAttribute('aria-pressed',RV.only?'true':'false'); fb.style.marginBottom='12px'; box.appendChild(fb) }
+
   g.categories.forEach((c,ci)=>{
+    if(RV.only&&!c.questions.some((q,qi)=>isBad(ci,qi))) return;
     const valid=c.questions.filter(qValid).length;
     const p=panel(); p.classList.add('rvcat'); p.style.borderColor=c.color;
     const h=el('h2'), dot=el('span','cdot'); dot.style.background=c.color;
@@ -1984,8 +2022,9 @@ function renderReview(){
     p.appendChild(h);
     if(!c.questions.length){ p.appendChild(el('p','muted','Bu kategoride soru yok.')); box.appendChild(p); return }
     const ol=el('ol','rvq');
-    c.questions.forEach(q=>{
-      const li=el('li'), ok=qValid(q);
+    c.questions.forEach((q,qi)=>{
+      if(RV.only&&!isBad(ci,qi)) return;
+      const li=el('li'), ok=qValid(q); li.value=qi+1;
       li.appendChild(el('div','rvqt',q.q.trim()||'(soru yazılmamış)'));
       const ans=el('div','rvans');
       ans.appendChild(el('span','rvok','✅ '+(q.a.trim()||'(doğru cevap yazılmamış)')));
