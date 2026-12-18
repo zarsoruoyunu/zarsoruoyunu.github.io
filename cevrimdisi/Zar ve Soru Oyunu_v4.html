@@ -189,7 +189,9 @@
   /* ---------- Workshop ---------- */
   .wshead{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
   .wshead h1{font-size:clamp(19px,4.6vw,28px);flex:1 1 200px;min-width:0;overflow-wrap:anywhere}
-  .saved{font-size:13px;font-weight:800;color:var(--muted)}
+  .saved{font-size:13px;font-weight:800;color:var(--muted);display:inline-grid;justify-items:end;text-align:right;max-width:9.5em;line-height:1.25}
+  .saved>span,.saved::after{grid-area:1/1}
+  .saved::after{content:'💾 Bu tarayıcıya kaydedildi';visibility:hidden}   /* en uzun yazı kadar yer ayırır: yazı değişince başlık zıplamaz */
   .saved.just{color:var(--good)}
   .saved.fail{color:#fff;background:var(--bad);padding:3px 8px;border-radius:8px}
   .tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;margin-bottom:6px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
@@ -420,7 +422,7 @@
 <section id="workshop" class="page hidden">
   <div class="wshead">
     <h1 id="wsTitle">🛠️ Oyun Atölyesi</h1>
-    <span class="saved" id="saved">💾 Bu tarayıcıya kaydedildi</span>
+    <span class="saved" id="saved"><span id="savedTxt">💾 Bu tarayıcıya kaydedildi</span></span>
     <span class="tag" id="dlState"></span>
     <button class="btn light" id="wsCancel" type="button">✕ Vazgeç</button>
     <button class="btn green" id="wsDone" type="button">✔ Bitti</button>
@@ -834,16 +836,16 @@ function persist(){
 function savedLabel(){
   const s=$('saved'); clearTimeout(s.t); s.classList.remove('just');
   s.classList.toggle('fail',!SAVE_OK);
-  s.textContent=SAVE_OK?'💾 Bu tarayıcıya kaydedildi':'⚠️ Kaydedilemedi! Oyununu “Oyunumu indir” ile dosya olarak sakla';
+  $('savedTxt').textContent=SAVE_OK?'💾 Bu tarayıcıya kaydedildi':'⚠️ Kaydedilemedi! Oyununu “Oyunumu indir” ile dosya olarak sakla';
 }
 function touch(){
   CUR.updatedAt=Date.now();
   if(CUR.id==='ornek'){ store.set('exampleSettings',CUR.settings); store.set('exampleShape',CUR.shape); return }
   clearTimeout(saveTimer);
-  { const s=$('saved'); if(SAVE_OK&&s){ clearTimeout(s.t); s.classList.remove('just'); s.textContent='⏳ Kaydediliyor…' } }   // yazarken: henüz kaydedilmedi
+  { const s=$('saved'); if(SAVE_OK&&s){ clearTimeout(s.t); s.classList.remove('just'); $('savedTxt').textContent='⏳ Kaydediliyor…' } }   // yazarken: henüz kaydedilmedi
   saveTimer=setTimeout(()=>{
     const ok=persist(); savedLabel();
-    if(ok){ const s=$('saved'); s.textContent='✓ Kaydedildi'; s.classList.add('just'); s.t=setTimeout(savedLabel,1500) }
+    if(ok){ const s=$('saved'); $('savedTxt').textContent='✓ Kaydedildi'; s.classList.add('just'); s.t=setTimeout(savedLabel,1500) }
     showDlState();
   },350);
 }
