@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<path transform="translate(8 -2) scale(.90625) rotate(25 32 32)" d="M32 5L56 57L32 45L8 57Z" fill="#14b8a6" stroke="#1f2937" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(8 -2) scale(.90625) rotate(25 32 32)" d="M32 15V41L15 50Z" fill="#fef6e4"/>
+</svg>

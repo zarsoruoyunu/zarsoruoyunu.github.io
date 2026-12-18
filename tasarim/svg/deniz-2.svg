@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<circle cx="32" cy="25" r="18" fill="#f59e0b" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path fill="#14b8a6" d="M4 43Q11 37 18 43T32 43T46 43T60 43V55Q53 61 46 55T32 55T18 55T4 55Z" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path fill="#99efe9" d="M4 31Q11 25 18 31T32 31T46 31T60 31V43Q53 49 46 43T32 43T18 43T4 43Z" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

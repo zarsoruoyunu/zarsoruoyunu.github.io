@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<circle transform="rotate(15 32 32)" cx="32" cy="32" r="23" fill="#91e5ff" stroke="#342865" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="rotate(15 32 32)" d="M32 4V60M10 32H54" fill="none" stroke="#342865" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse transform="rotate(15 32 32)" cx="32" cy="32" rx="11" ry="23" fill="none" stroke="#342865" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse transform="rotate(15 32 32)" cx="32" cy="13" rx="13" ry="6" fill="#ff5d68" stroke="#342865" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse transform="rotate(15 32 32)" cx="32" cy="51" rx="13" ry="6" fill="#ff5d68" stroke="#342865" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
