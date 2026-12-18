@@ -1,0 +1,33 @@
+# Sürüm notları
+
+Oyunda (index.html) kullanıcının göreceği değişiklikler, en yenisi üstte. Ayrıntı her satırdaki commit'te.
+Sınıf platformundaki kopya (`sinif-platformu/src/zar-ve-soru.html`) **0adf52c** sürümündedir; o sürümden sonraki
+değişiklikler aşağıda "Platforma henüz aktarılmadı" başlığındadır. Aktarınca başlığı güncelleyin.
+
+Yeni bir değişiklik yapınca buraya bir satır ekleyin.
+
+## Platforma henüz aktarılmadı (0adf52c sonrası)
+
+### 18 Aralık 2026
+- **c2b4f30** Atölye: kategoriler için 40 çizim simge (SVG). Kategori simgesi listesi artık çizim simgeler; kutuya
+  emoji yazmak eskisi gibi çalışır. Yeni oyun ve yeni kategori varsayılan olarak çizim simgeyle gelir.
+  - **Oyun dosyası biçimi:** kategoriye isteğe bağlı `svg` alanı eklendi (örnek: `{"name":"Fen","icon":"⚛️","svg":"atom",...}`).
+    `icon` yedek emojidir; bu alanı bilmeyen sürümler emojiyi gösterir. Simgeler `CAT_SVGS` tablosunda, çizim `catIc()` ile.
+  - Platforma aktarırken: sunucu tarafı doğrulama (`src/board.mjs`) `svg` alanını silmemeli, yalnız tablodaki anahtarlara izin vermeli.
+- **6f0cbaa** Atölye: kayıt yazısı değişince başlık artık zıplamıyor.
+- **4ab1173** Kategori simge listesine kutup ve doğa emojileri eklendi (c2b4f30 ile yerini çizim simgeler aldı).
+
+### 9 Aralık 2026
+- **d24b6a2** Oyunumu test et: tahtada karesi olan boş kategori varsa önce uyarır.
+- **d012e85** Maç yenilemede kaybolmuyor: açılışta "Yarım kalan maç — devam edilsin mi?" (12 saat).
+- **975d764** Oyunu bitir onay soruyor; iptalde maç yerinde kalıyor.
+- **c3a6401** Ana sayfa altına öğrenci rehberi (PDF) bağlantısı.
+- **7a2fa17** Açılış dış yazı tipini beklemiyor; Yeni oyun: varsayılan "Kendi oyunumu yazacağım", örnek kopyası ikinci seçenek.
+
+## Önceki sürümler (platformda var)
+
+### 3–5 Aralık 2026
+- İlk yayın, Sınıfın oyunları galerisi, İnceleme ekranı, geri tuşu.
+- Yeni ana ekran, klavye kısayolları, telefonda sade tahta, akıcı piyonlar.
+- Atölye'de açılır-kapanır soru kartları, Oyunumu test et, harf sayacı, kayıt uyarıları.
+- İki sekme birleşmesi, kontrast düzeltmeleri, galeri yüklenemezse "Tekrar dene".
