@@ -9,6 +9,7 @@ Yeni bir değişiklik yapınca buraya bir satır ekleyin.
 ## Platforma henüz aktarılmadı (0adf52c sonrası)
 
 ### 18 Aralık 2026
+- **UI/UX Paket 1** (ChatGPT raporu, `Raporlar/`): tahta şekli küçülürken silinecek kare sayısı söylenip onay soruluyor (yazılan sorular silinmez); "Bitti" yerine "Kaydet ve çık" / "İncelemeye dön"; adım sayacı; indirme kontrol listesinin altında; 1500 px üstünde büyük soru ve şans kartı penceresi; "Hedef: N arma" ve puan N/hedef; "Kaç arma?" / "Kaç kare?"; renk adları ve ✓; dokunmatikte 44 px düğmeler; kontrol listesi açıklaması telefonda görünür. Rehberler ve PDF'leri güncel.
 - Tahta: kareye sığmayan uzun tek kelime ("Buharlaşma") ortadan bölünmüyor, o karenin yazısı biraz küçülüyor (`fitLabels`).
 - Galeri: Kutup Araştırmacısı eklendi; Kavram Yanılgısı çizim simgelerle (öğrenci oyunlarında yalnız simgeler değişti, sorular aynı).
 - Tahta: çizim simge emoji kadar yer kaplıyor, iki satırlık kare adları kesilmiyor; orta boy karelerde (62–92 px) simge küçülüyor (tablet boyunda eskiden de kesiliyordu). Oyun tahtası geniş ekranda 880 px'e kadar büyüyor (eskiden 680), yan panele yer bırakıyor.
