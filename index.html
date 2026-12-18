@@ -1246,7 +1246,7 @@ function shapeLoss(g,k){
   g.squares.forEach((sq,i)=>{ if(i===0||isEnd(sq)||sq.type==='empty') return; if(i>=nw.length||isEnd(nw[i])) n++ });
   return n;
 }
-const shapeLossText=(n,k)=>SHAPES[k].name+' tahtada yer daha az: sondaki '+n+' karedeki sorular ve görevler silinecek. Eski şekle dönsen de geri gelmez.';
+const shapeLossText=(n,k)=>SHAPES[k].name+' tahtada yer daha az: sondaki '+n+' karenin ayarı (hangi kategori, şans kartı ya da özel kare olduğu) silinecek. Yazdığın sorular silinmez. Eski şekle dönsen de bu kareler geri gelmez.';
 function setShape(g,k){
   if(!SHAPES[k]||k===g.shape) return;
   g.squares=g.id==='ornek'?autoSquares(k,g.categories.length):fitSquares(g.squares,k,g.categories.length);
