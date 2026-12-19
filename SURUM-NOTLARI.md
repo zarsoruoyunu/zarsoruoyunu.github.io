@@ -9,6 +9,7 @@ Yeni bir değişiklik yapınca buraya bir satır ekleyin.
 ## Platforma henüz aktarılmadı (0adf52c sonrası)
 
 ### 19 Aralık 2026
+- **UI/UX Paket 3, soru türü:** soru kartında "Çoktan seçmeli / Açık uçlu" seçimi; açık uçluda yanlış cevap kutuları gizli ve "cevap kısa ve tek olsun" notu; yeni soru çoktan seçmeli başlar; şıksız çoktan seçmeli "⚠️ Şık yok" ve kontrol listesinde Düzelt ile; açık uçluya geçerken yazılı yanlış cevaplar için onay, geri dönünce yerine gelir. **Dosya biçimi değişmedi:** tür yanlış cevap olup olmamasından çıkar; seçim yalnız oturumda (`QTYPE`), bu yüzden şıksız uyarısı yenileyince kaybolur.
 - **UI/UX Paket 3 (ilk parça):** kontrol listesi sorunlu soruları tek tek, yeriyle yazıyor ("Matematik, 7. soru: doğru cevap yazılmamış"; en fazla 6 satır, fazlası "N soru daha"); her satırda **Düzelt** soruyu Atölye'de açıp boş ya da hatalı kutuya götürüyor (yalnız "Oyunlarım"daki oyunlarda). İnceleme'de **⚠️ Düzeltilecek sorular (N)** düğmesi yalnız o soruları gösteriyor (sıra numaraları korunur; yazdırılmaz). Kural tek yerde: `qProblem()`.
 - **UI/UX Paket 2:** Sorular adımında ad, simge, renk "Kategori ayarları" altında açılır-kapanır (hazırlanmamış kategoride açık; telefonda ilk soru 1433→781 px); simge listesi "Simgeyi değiştir" ile açılır; piyonlarda, puan satırlarında ve sıra göstergesinde oyuncu numarası, piyon boyu karedeki piyon sayısına göre; kareye dokununca oradaki oyuncular. Öğrenci rehberi ve PDF'i güncel.
 

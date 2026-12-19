@@ -281,6 +281,16 @@
   .in-ok{border-color:#86efac;background:#f0fdf4}
   .in-no{border-color:#fecaca;background:#fff7f7}
   .qwarn{font-size:13px;font-weight:800;color:#b45309;margin-top:6px}
+  /* Soru türü: Çoktan seçmeli / Açık uçlu. Açık uçluda yanlış cevap kutuları gizlenir. */
+  .qtype{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .qtype .qtl{font-size:13px;font-weight:800;color:#57534e;margin-right:2px}
+  .qt{border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;min-height:40px;font-weight:900;font-size:14px}
+  .qt[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+  @media (pointer:coarse){ .qt{min-height:44px} }
+  @media (max-width:560px){ .qtype .qtl{flex-basis:100%} .qtype .qt{flex:1 1 0;padding:6px 8px} }   /* telefonda iki düğme yan yana */
+  .qcard.op .wl{display:none}
+  .qhint{display:none;font-size:13px;font-weight:700;color:#5b21b6;background:#f5f3ff;border:2px solid #ddd6fe;border-radius:10px;padding:7px 10px;line-height:1.4}
+  .qcard.op .qhint{display:block}
   @media (max-width:560px){.qgrid{grid-template-columns:1fr}}
   .shapes{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
   .shape{border:3px solid var(--line);background:#fffdf8;border-radius:14px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:900;font-size:15px;color:var(--ink)}
@@ -1469,7 +1479,7 @@ function tabInfo(box){
 
 /* ---- 2. Kategoriler ve sorular ---- */
 function tabCats(box){
-  box.appendChild(help('Her kategori tahtada bir renk olur. Bir kategori seç, sonra sorularını yaz. Doğru cevabı yeşil kutuya, yanlış cevapları kırmızı kutulara yaz. Yanlış cevapları boş bırakırsan soru “açık uçlu” olur: oyunda cevap gösterilir, oyuncular “Bildi” ya da “Bilemedi” der.'));
+  box.appendChild(help('Her kategori tahtada bir renk olur. Bir kategori seç, sonra sorularını yaz. Her sorunun türünü seç: “Çoktan seçmeli” soruda doğru cevabı yeşil kutuya, yanlış cevapları kırmızı kutulara yaz. “Açık uçlu” soruda yalnız doğru cevap yazılır: oyunda cevap gösterilir, oyuncular “Bildi” ya da “Bilemedi” der.'));
   const chips=el('div','chips'); box.appendChild(chips);
   const drawChips=()=>{
     chips.innerHTML='';
@@ -1550,6 +1560,12 @@ const Q_OPEN=new Set();
 // Kategori ayarları ve simge listesi açık mı (oturum boyunca; yeniden çizimde korunur)
 const CAT_OPEN=new WeakMap(), PICK_OPEN=new WeakMap();
 const catNeedsSetup=c=>/^Kategori \d+$/.test(c.name.trim())||!c.questions.some(qValid);   // henüz hazırlanmamış kategoride ayarlar açık gelir
+// Soru türü dosyaya yazılmaz (dosya biçimi değişmez): yanlış cevabı olan soru çoktan seçmeli, olmayan açık uçludur.
+// Öğrencinin seçimi oturum boyunca QTYPE'ta durur; böylece "çoktan seçmeli seçti ama şık yazmadı" ayırt edilir.
+// Açık uçluya geçerken silinen yanlış cevaplar Q_STASH'ta saklanır, geri dönünce yerine gelir.
+const QTYPE=new WeakMap(), Q_STASH=new WeakMap();
+const hasWrong=q=>q.wrong.some(w=>(w||'').trim());
+const qType=q=>QTYPE.get(q)||(hasWrong(q)?'mc':qValid(q)?'open':'mc');
 function qCard(cat,q,qi,onCount){
   const card=el('div','qcard'+(Q_OPEN.has(q)?'':' closed')); card.style.setProperty('--qc',cat.color);
   const top=el('div','qtop'); const tag=el('span','tag'), sum=el('span','qsum');
@@ -1567,18 +1583,40 @@ function qCard(cat,q,qi,onCount){
     const wr=q.wrong.filter(w=>(w||'').trim());
     const qt=q.q.trim(); sum.textContent=qt||'(soru yazılmadı)'; sum.classList.toggle('qempty',!qt); sum.title=qt;
     const setTag=(cls,long,short)=>{ tag.className='tag'+(cls?' '+cls:''); tag.innerHTML=''; tag.append(el('span','tl',long),el('span','ts',short)); tag.title=long };
+    const open=qType(q)==='open'; card.classList.toggle('op',open);
+    bMc.setAttribute('aria-pressed',!open); bOp.setAttribute('aria-pressed',open);
     if(!qValid(q)){ setTag('r','⚠️ Eksik','⚠️ Eksik'); warn.textContent='Soru ve doğru cevap yazılmadan bu soru oyunda çıkmaz.' }
-    else if(!wr.length){ setTag('y','Açık uçlu','Açık uçlu'); warn.textContent='' }
+    else if(open){ setTag('y','Açık uçlu','Açık uçlu'); warn.textContent='' }
+    else if(!wr.length){ setTag('r','⚠️ Yanlış cevap yok','⚠️ Şık yok'); warn.textContent='Çoktan seçmeli soruya en az bir yanlış cevap yaz ya da “Açık uçlu”yu seç.' }
     else { setTag('','Çoktan seçmeli · '+(wr.length+1)+' şık',(wr.length+1)+' şık'); warn.textContent='' }
     const a=q.a.trim().toLocaleLowerCase('tr');
     if(a && wr.some(w=>w.trim().toLocaleLowerCase('tr')===a)) warn.textContent='Yanlış cevaplardan biri doğru cevapla aynı. Onu değiştir.';
     onCount();
   };
   lab('Soru',textArea(q.q,300,'Sorunu buraya yaz',v=>{q.q=v;upd()},2),true);
+  // Soru türü seçimi
+  const typ=el('div','qtype full'); typ.setAttribute('role','group'); typ.setAttribute('aria-label','Soru türü');
+  const wIns=[];
+  const setType=t=>{
+    if(t===qType(q)) return;
+    if(t==='open'){
+      const go=()=>{ if(hasWrong(q)) Q_STASH.set(q,q.wrong.slice()); q.wrong=[]; wIns.forEach(i=>i.value=''); QTYPE.set(q,'open'); touch(); upd() };
+      const n=q.wrong.filter(w=>(w||'').trim()).length;
+      if(n) confirmBox('Açık uçlu olsun mu?','Yazdığın '+n+' yanlış cevap silinecek. Açık uçlu soruda şık olmaz: oyunda doğru cevap gösterilir, oyuncular “Bildi” ya da “Bilemedi” der.','Evet, açık uçlu olsun',go,'Vazgeç');
+      else go();
+    } else {
+      const s=Q_STASH.get(q); if(s&&!hasWrong(q)){ q.wrong=s.slice(); wIns.forEach((i,k)=>i.value=q.wrong[k]||''); Q_STASH.delete(q) }
+      QTYPE.set(q,'mc'); touch(); upd(); const e=wIns.find(i=>!i.value.trim())||wIns[0]; if(e) e.focus();
+    }
+  };
+  if(!QTYPE.has(q)) QTYPE.set(q,qType(q));   // tür kart ilk çizildiğinde sabitlenir: yazarken kendiliğinden değişmez
+  const bMc=btn('Çoktan seçmeli','qt',()=>setType('mc')), bOp=btn('Açık uçlu','qt',()=>setType('open'));
+  typ.append(el('span','qtl','Soru türü:'),bMc,bOp); grid.appendChild(typ);
   const a=lab('✅ Doğru cevap',textIn(q.a,120,'Doğru cevap',v=>{q.a=v;upd()}),true); a.classList.add('in-ok');
+  grid.appendChild(el('div','qhint full','💬 Cevap kısa ve tek olsun (bir sayı ya da bir kelime gibi). Oyunda doğru cevap gösterilir; oyuncular “Bildi” ya da “Bilemedi” der.'));
   for(let k=0;k<3;k++){
-    const w=lab('❌ Yanlış cevap '+(k+1),textIn(q.wrong[k]||'',120,k===0?'Boş bırakırsan açık uçlu olur':'Boş bırakılabilir',v=>{q.wrong[k]=v;upd()}),false);
-    w.classList.add('in-no');
+    const w=lab('❌ Yanlış cevap '+(k+1),textIn(q.wrong[k]||'',120,k===0?'Yanlış bir cevap':'Boş bırakılabilir',v=>{q.wrong[k]=v;upd()}),false);
+    w.classList.add('in-no'); w.closest('label').classList.add('wl'); wIns.push(w);
   }
   card.append(top,grid,warn); upd(); return card;
 }
@@ -1912,6 +1950,7 @@ async function shareGalleryLink(it){
 function qProblem(q){
   const a=q.a.trim().toLocaleLowerCase('tr'), started=q.q.trim()||a||q.wrong.some(w=>(w||'').trim());
   if(!qValid(q)) return started?'eksik':null;
+  if(QTYPE.get(q)==='mc'&&!hasWrong(q)) return 'sik';   // çoktan seçmeli seçilmiş ama yanlış cevap yok (yalnız bu oturumda bilinir)
   return q.wrong.some(w=>(w||'').trim().toLocaleLowerCase('tr')===a)?'ayni':null;
 }
 const FIX_MAX=6;   // kontrol listesinde tek tek gösterilen sorunlu soru sayısı; fazlası tek satırda sayılır
@@ -1937,7 +1976,7 @@ function checkItems(g){
   g.categories.forEach((c,ci)=>{ const nm=c.name.trim()||('Kategori '+(ci+1));
     c.questions.forEach((q,qi)=>{ const p=qProblem(q); if(!p) return;
       if(shown>=FIX_MAX){ more++; return } shown++;
-      const why=p==='ayni'?'yanlış cevaplardan biri doğru cevapla aynı.':(q.q.trim()?'doğru cevap':'soru')+' yazılmamış, oyunda çıkmaz.';
+      const why=p==='ayni'?'yanlış cevaplardan biri doğru cevapla aynı.':p==='sik'?'çoktan seçmeli ama yanlış cevap yazılmamış.':(q.q.trim()?'doğru cevap':'soru')+' yazılmamış, oyunda çıkmaz.';
       it(false,nm+', '+(qi+1)+'. soru: '+why,false,c,{ci,qi});
     }); });
   if(more) it(false,more+' soru daha düzeltilmeli.');
@@ -2029,7 +2068,7 @@ function renderReview(){
       const ans=el('div','rvans');
       ans.appendChild(el('span','rvok','✅ '+(q.a.trim()||'(doğru cevap yazılmamış)')));
       q.wrong.forEach(w=>ans.appendChild(el('span','rvno','❌ '+w)));
-      if(ok&&!q.wrong.length) ans.appendChild(el('span','tag y','Açık uçlu'));
+      if(ok&&!q.wrong.length) ans.appendChild(qProblem(raw.categories[ci].questions[qi])==='sik'?el('span','tag r','⚠️ Çoktan seçmeli ama yanlış cevap yok'):el('span','tag y','Açık uçlu'));
       if(!ok) ans.appendChild(el('span','tag r','⚠️ Eksik: oyunda çıkmaz'));
       const a=q.a.trim().toLocaleLowerCase('tr');
       if(a&&q.wrong.some(w=>w.trim().toLocaleLowerCase('tr')===a)) ans.appendChild(el('span','tag r','⚠️ Yanlış cevap doğru cevapla aynı'));
