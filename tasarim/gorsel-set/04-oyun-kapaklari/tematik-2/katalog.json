@@ -1,0 +1,422 @@
+[
+  {
+    "id": "prizma",
+    "name": "Işık prizması",
+    "example": "Kavram Yanılgısı",
+    "cat": "Bilim",
+    "file": "svg/prizma.svg"
+  },
+  {
+    "id": "miknatis",
+    "name": "Mıknatıs",
+    "example": "Çekim Gücü",
+    "cat": "Bilim",
+    "file": "svg/miknatis.svg"
+  },
+  {
+    "id": "dna-sarmal",
+    "name": "DNA sarmalı",
+    "example": "Genlerin Peşinde",
+    "cat": "Bilim",
+    "file": "svg/dna-sarmal.svg"
+  },
+  {
+    "id": "hucre",
+    "name": "Hücre",
+    "example": "Mikro Dünya",
+    "cat": "Bilim",
+    "file": "svg/hucre.svg"
+  },
+  {
+    "id": "bogaz",
+    "name": "Boğaz Köprüsü",
+    "example": "Türkiye Turu",
+    "cat": "Coğrafya",
+    "file": "svg/bogaz.svg"
+  },
+  {
+    "id": "selale",
+    "name": "Şelale",
+    "example": "Akarsular",
+    "cat": "Coğrafya",
+    "file": "svg/selale.svg"
+  },
+  {
+    "id": "kasif",
+    "name": "Kutup araştırmacısı",
+    "example": "Kutup Araştırmacısı",
+    "cat": "Coğrafya",
+    "file": "svg/kasif.svg"
+  },
+  {
+    "id": "col",
+    "name": "Çöl yolcusu",
+    "example": "Çöller ve İklim",
+    "cat": "Coğrafya",
+    "file": "svg/col.svg"
+  },
+  {
+    "id": "izci",
+    "name": "İzci dürbünü",
+    "example": "Doğa Dedektifi",
+    "cat": "Doğa",
+    "file": "svg/izci.svg"
+  },
+  {
+    "id": "mantar",
+    "name": "Orman mantarı",
+    "example": "Orman Altında",
+    "cat": "Doğa",
+    "file": "svg/mantar.svg"
+  },
+  {
+    "id": "mese",
+    "name": "Meşe palamudu",
+    "example": "Tohum Avı",
+    "cat": "Doğa",
+    "file": "svg/mese.svg"
+  },
+  {
+    "id": "atik",
+    "name": "Atık ayrıştırma",
+    "example": "Sıfır Atık",
+    "cat": "Doğa",
+    "file": "svg/atik.svg"
+  },
+  {
+    "id": "tilki",
+    "name": "Meraklı tilki",
+    "example": "Ormanın Canlıları",
+    "cat": "Hayvanlar",
+    "file": "svg/tilki.svg"
+  },
+  {
+    "id": "baykus",
+    "name": "Gece baykuşu",
+    "example": "Kim Uyanık?",
+    "cat": "Hayvanlar",
+    "file": "svg/baykus.svg"
+  },
+  {
+    "id": "kaplumbaga",
+    "name": "Kaplumbağa",
+    "example": "Yavaş Yarış",
+    "cat": "Hayvanlar",
+    "file": "svg/kaplumbaga.svg"
+  },
+  {
+    "id": "kelebek",
+    "name": "Kelebek",
+    "example": "Başkalaşım",
+    "cat": "Hayvanlar",
+    "file": "svg/kelebek.svg"
+  },
+  {
+    "id": "uydu",
+    "name": "Uydu",
+    "example": "Yörüngede",
+    "cat": "Uzay",
+    "file": "svg/uydu.svg"
+  },
+  {
+    "id": "meteor",
+    "name": "Gök taşı",
+    "example": "Meteor Yağmuru",
+    "cat": "Uzay",
+    "file": "svg/meteor.svg"
+  },
+  {
+    "id": "uzayli",
+    "name": "Uzay misafiri",
+    "example": "Başka Bir Dünya",
+    "cat": "Uzay",
+    "file": "svg/uzayli.svg"
+  },
+  {
+    "id": "ay-araci",
+    "name": "Ay aracı",
+    "example": "Krater Görevi",
+    "cat": "Uzay",
+    "file": "svg/ay-araci.svg"
+  },
+  {
+    "id": "kazi",
+    "name": "Kazı fırçası",
+    "example": "Arkeoloji",
+    "cat": "Tarih",
+    "file": "svg/kazi.svg"
+  },
+  {
+    "id": "piramit",
+    "name": "Piramitler",
+    "example": "Eski Mısır",
+    "cat": "Tarih",
+    "file": "svg/piramit.svg"
+  },
+  {
+    "id": "sutun",
+    "name": "Antik sütun",
+    "example": "Müze Gezisi",
+    "cat": "Tarih",
+    "file": "svg/sutun.svg"
+  },
+  {
+    "id": "saat-kulesi",
+    "name": "Saat kulesi",
+    "example": "Şehirlerin Tarihi",
+    "cat": "Tarih",
+    "file": "svg/saat-kulesi.svg"
+  },
+  {
+    "id": "kup",
+    "name": "Birim küpler",
+    "example": "Üç Boyut",
+    "cat": "Matematik",
+    "file": "svg/kup.svg"
+  },
+  {
+    "id": "terazi",
+    "name": "Denge terazisi",
+    "example": "Eşitlik Avı",
+    "cat": "Matematik",
+    "file": "svg/terazi.svg"
+  },
+  {
+    "id": "oruntu",
+    "name": "Örüntü",
+    "example": "Sıradaki Şekil",
+    "cat": "Matematik",
+    "file": "svg/oruntu.svg"
+  },
+  {
+    "id": "grafik",
+    "name": "Sütun grafiği",
+    "example": "Veri Dedektifi",
+    "cat": "Matematik",
+    "file": "svg/grafik.svg"
+  },
+  {
+    "id": "defter",
+    "name": "Günlük",
+    "example": "Öykü Atölyesi",
+    "cat": "Türkçe ve edebiyat",
+    "file": "svg/defter.svg"
+  },
+  {
+    "id": "kurt",
+    "name": "Kitap kurdu",
+    "example": "Okuma Serüveni",
+    "cat": "Türkçe ve edebiyat",
+    "file": "svg/kurt.svg"
+  },
+  {
+    "id": "ses",
+    "name": "Sesli anlatım",
+    "example": "Dinle ve Anla",
+    "cat": "Türkçe ve edebiyat",
+    "file": "svg/ses.svg"
+  },
+  {
+    "id": "yazi",
+    "name": "Daktilo",
+    "example": "Sözcük Ustası",
+    "cat": "Türkçe ve edebiyat",
+    "file": "svg/yazi.svg"
+  },
+  {
+    "id": "kamera",
+    "name": "Fotoğraf makinesi",
+    "example": "Kadrajımdaki Renkler",
+    "cat": "Sanat",
+    "file": "svg/kamera.svg"
+  },
+  {
+    "id": "davul",
+    "name": "Davul",
+    "example": "Ritim Takımı",
+    "cat": "Sanat",
+    "file": "svg/davul.svg"
+  },
+  {
+    "id": "film",
+    "name": "Film klaketi",
+    "example": "Sinema Bilgisi",
+    "cat": "Sanat",
+    "file": "svg/film.svg"
+  },
+  {
+    "id": "renkler",
+    "name": "Boya kalemleri",
+    "example": "Renk Çemberi",
+    "cat": "Sanat",
+    "file": "svg/renkler.svg"
+  },
+  {
+    "id": "bisiklet",
+    "name": "Bisiklet",
+    "example": "Güvenli Sürüş",
+    "cat": "Spor",
+    "file": "svg/bisiklet.svg"
+  },
+  {
+    "id": "yuzme",
+    "name": "Yüzücü gözlüğü",
+    "example": "Havuz Yarışı",
+    "cat": "Spor",
+    "file": "svg/yuzme.svg"
+  },
+  {
+    "id": "bowling",
+    "name": "Bovling",
+    "example": "Labutları Devir",
+    "cat": "Spor",
+    "file": "svg/bowling.svg"
+  },
+  {
+    "id": "kaykay",
+    "name": "Kaykay",
+    "example": "Denge Parkuru",
+    "cat": "Spor",
+    "file": "svg/kaykay.svg"
+  },
+  {
+    "id": "satranc",
+    "name": "Satranç atı",
+    "example": "Hamleni Düşün",
+    "cat": "Zekâ ve bilgi",
+    "file": "svg/satranc.svg"
+  },
+  {
+    "id": "labirent",
+    "name": "Labirent",
+    "example": "Çıkışı Bul",
+    "cat": "Zekâ ve bilgi",
+    "file": "svg/labirent.svg"
+  },
+  {
+    "id": "sifre",
+    "name": "Parmak izi",
+    "example": "Gizemli İz",
+    "cat": "Zekâ ve bilgi",
+    "file": "svg/sifre.svg"
+  },
+  {
+    "id": "hafiza",
+    "name": "Renk bulmacası",
+    "example": "Renkleri Hatırla",
+    "cat": "Zekâ ve bilgi",
+    "file": "svg/hafiza.svg"
+  },
+  {
+    "id": "denizalti",
+    "name": "Denizaltı",
+    "example": "Derinlerde",
+    "cat": "Macera",
+    "file": "svg/denizalti.svg"
+  },
+  {
+    "id": "magara",
+    "name": "Mağara",
+    "example": "Karanlık Geçit",
+    "cat": "Macera",
+    "file": "svg/magara.svg"
+  },
+  {
+    "id": "kamp-atesi",
+    "name": "Kamp ateşi",
+    "example": "Gece Kampı",
+    "cat": "Macera",
+    "file": "svg/kamp-atesi.svg"
+  },
+  {
+    "id": "tirmanis",
+    "name": "İp merdiven",
+    "example": "Tırmanış Rotası",
+    "cat": "Macera",
+    "file": "svg/tirmanis.svg"
+  },
+  {
+    "id": "tekboynuz",
+    "name": "Tekboynuz",
+    "example": "Gökkuşağı Ormanı",
+    "cat": "Fantastik",
+    "file": "svg/tekboynuz.svg"
+  },
+  {
+    "id": "hayalet",
+    "name": "Dost hayalet",
+    "example": "Kayıp Gölgeler",
+    "cat": "Fantastik",
+    "file": "svg/hayalet.svg"
+  },
+  {
+    "id": "peri",
+    "name": "Peri evi",
+    "example": "Periler Köyü",
+    "cat": "Fantastik",
+    "file": "svg/peri.svg"
+  },
+  {
+    "id": "gecit",
+    "name": "Sihirli geçit",
+    "example": "Boyut Kapısı",
+    "cat": "Fantastik",
+    "file": "svg/gecit.svg"
+  },
+  {
+    "id": "kulaklik",
+    "name": "Kulaklık",
+    "example": "Ses Teknolojileri",
+    "cat": "Teknoloji",
+    "file": "svg/kulaklik.svg"
+  },
+  {
+    "id": "drone",
+    "name": "Drone",
+    "example": "Havadan Keşif",
+    "cat": "Teknoloji",
+    "file": "svg/drone.svg"
+  },
+  {
+    "id": "wifi",
+    "name": "Kablosuz ağ",
+    "example": "İnternet Dünyası",
+    "cat": "Teknoloji",
+    "file": "svg/wifi.svg"
+  },
+  {
+    "id": "panel",
+    "name": "Güneş paneli",
+    "example": "Temiz Enerji",
+    "cat": "Teknoloji",
+    "file": "svg/panel.svg"
+  },
+  {
+    "id": "cark",
+    "name": "Renk çarkı",
+    "example": "Sıra Kimde?",
+    "cat": "Genel oyunlar",
+    "file": "svg/cark.svg"
+  },
+  {
+    "id": "mikrofon",
+    "name": "Yarışma mikrofonu",
+    "example": "Bilgi Sahnesi",
+    "cat": "Genel oyunlar",
+    "file": "svg/mikrofon.svg"
+  },
+  {
+    "id": "masa-zili",
+    "name": "Masa zili",
+    "example": "İlk Kim Bilecek?",
+    "cat": "Genel oyunlar",
+    "file": "svg/masa-zili.svg"
+  },
+  {
+    "id": "takim",
+    "name": "Forma",
+    "example": "Takımlar Yarışıyor",
+    "cat": "Genel oyunlar",
+    "file": "svg/takim.svg"
+  }
+]

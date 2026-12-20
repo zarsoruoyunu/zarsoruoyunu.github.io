@@ -81,6 +81,8 @@ def make_entry(p, g, used):
         "slug": slug,
         "title": title,
         "emoji": text(g.get("emoji")) or "🎲",
+        # Oyun simgesi çizim anahtarı (varsa). Sayfa yalnız kendi tablosundaki anahtarları kabul eder.
+        "cover": cover if re.fullmatch(r"[a-z0-9-]{1,24}", cover := text(g.get("cover"))) else "",
         "subtitle": text(g.get("subtitle")),
         "authors": text(g.get("authors")),
         "questions": questions,

@@ -9,6 +9,8 @@ Yeni bir değişiklik yapınca buraya bir satır ekleyin.
 ## Platforma henüz aktarılmadı (0adf52c sonrası)
 
 ### 21 Aralık 2026
+- **Oyun simgesi (kapak) kütüphanesi:** Atölye > Oyun bilgisi'nde oyun simgesi 7 sekmeli kütüphaneden seçilir (115 tematik kapak, `tasarim/gorsel-set/04-oyun-kapaklari/tematik*`; kupa, soru kartları, daktilo, işlemci, parmak izi bilerek yok). Simge Oyunlarım, galeri, örnek oyun kartı, Atölye başlığı, Oyna penceresi, İnceleme ve çıktıda çizim. Eski emojiler (🎲 🚀 🏝️ 🌱 …) aynı anlamdaki çizimle gösterilir (`COVER_BY_EMO`), dosya değişmez. Kart kütüphanesindeki `oyun-` çizimleri kapaklarla aynı. Örnek oyun ve boş yeni oyun `cover:'oyun-zari'`, örnek kartlarda açık `svg` anahtarları. Bizim galeri oyunlarımız: Doğa Dedektifi → yaprak büyüteci, Türkiye Turu → Kapadokya (kartlara da `svg`); çocukların oyunlarına dokunulmadı.
+  - **Oyun dosyası biçimi:** oyuna isteğe bağlı `cover` alanı (yalnız `COVER_KEYS`), `emoji` yedek. Galeri betiği `liste.json`'a `cover` yazar. Platforma aktarırken sunucu bu alanı silmemeli, yalnız bu anahtarlara izin vermeli.
 - **Bonus karesi** soru işareti (mor, parıltılı; `tasarim/gorsel-set/08-ek-cizimler/bonus/bonus-a`), şimşek yerine. **Kart kütüphanesine 9 yeni çizim:** sakarlık, kırık, geç kalma (saat), kilit ve anahtar, sihir, büyüteç, mektup (Olaylar); tren, gemi (Yolculuk); otobüs yenilendi (durakta otobüs). Kütüphane 81 çizim. Yeni kart anahtarları: `kaza, kirik, saat, kilit, sihir, buyutec, mektup, tren, gemi`. Simge kullanım kuralına konu seçimi ilkesi eklendi (`tasarim/README.md` madde 5).
 
 ### 20 Aralık 2026
