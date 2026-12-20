@@ -1,0 +1,165 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Arayüz simgeleri · Zar ve Soru Oyunu</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fef6e4;color:#1f2937;font:600 16px/1.45 system-ui,sans-serif;--size:48px;--tile:white}main{max-width:1180px;margin:auto;padding:30px 16px 80px}header,nav,.row,.actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}header{padding:10px 0 24px}header svg{width:76px}h1,h2,p{margin:0}h1{font-size:clamp(25px,4vw,38px);line-height:1.15;letter-spacing:-.04em}h2{font-size:23px}b,a{color:#6d28d9}a{text-decoration:none}a:hover{text-decoration:underline}p,small{color:#57534e}nav{position:sticky;top:0;z-index:2;background:#fef6e4;padding:10px 0;border-block:1px solid #e5d9c3}button,input,select,.btn{border-radius:12px;border:1px solid #d8cdb8;background:white;padding:10px 14px;font:inherit;color:#352356;cursor:pointer;max-width:100%}input{cursor:text;min-width:110px;flex:1}.btn,button[aria-pressed=true]{color:white;background:#6d28d9;border-color:#6d28d9}button:hover{border-color:#6d28d9}.row{justify-content:space-between;margin-bottom:4px}.actions{font-size:14px}section{padding-top:26px;scroll-margin-top:100px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(152px,1fr));gap:10px;margin-top:16px}.tile{display:flex;align-items:center;justify-content:center;flex-direction:column;background:var(--tile);border:2px solid #e5d9c3;border-radius:16px;min-width:0;color:#1f2937;padding:14px 6px;gap:8px}.art{display:grid;place-items:center;height:max(64px,var(--size))}.art svg{width:var(--size);height:var(--size)}.tile small{font-size:12px;overflow-wrap:anywhere}.tile:hover{box-shadow:0 3px 0 #d6c7e8}dialog{max-width:min(92vw,680px);width:680px;border:2px solid #e5d9c3;border-radius:20px;color:inherit;padding:20px}dialog::backdrop{background:#21143c88}.examples{display:flex;justify-content:space-evenly;align-items:center;background:var(--tile);border-radius:14px;margin:16px 0;padding:16px 0;border:1px solid #e5d9c3}.examples span{display:grid;justify-items:center;gap:10px;font-size:13px}textarea{width:100%;height:160px;padding:12px;resize:vertical;border:1px solid #d8cdb8;border-radius:12px;font-size:13px;display:block;margin:12px 0}footer{padding:32px 0}article{background:white;border:2px solid #e5d9c3;border-radius:18px;padding:18px;margin:16px 0;display:flex;gap:14px;align-items:center;flex-wrap:wrap}article svg{width:48px;height:48px}.sample{flex:1;min-width:200px}#empty{padding-top:22px}[hidden]{display:none!important}@media(max-width:600px){nav{position:static;gap:5px}input{flex-basis:100%}button,input,select{font-size:14px;padding:9px}main{padding:16px 10px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}header svg{width:50px}header>div{flex:1}h2{font-size:20px}.examples span:last-child{display:none}}
+</style></head><body><main>
+<header><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<path d="M10 53L40 23M28 15L39 6L57 24L47 34L28 15ZM9 10L16 13L21 20L16 25L9 20L6 13ZM19 23L45 49M38 43L45 36L58 49L50 57Z" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg><div><b>ZAR VE SORU OYUNU</b><h1>Arayüz simgeleri</h1></div><b>44 SVG</b></header>
+<p>Bir çizime tıklayarak farklı boyutları karşılaştırabilir, SVG kodunu kopyalayabilir veya dosyayı indirebilirsin.</p>
+<nav><input type="search" aria-label="Simge ara" placeholder="Ad, emoji veya dosya ara">
+<select id="size" aria-label="Boyut"><option  value="16">16 px</option><option  value="24">24 px</option><option  value="40">40 px</option><option selected value="48">48 px</option><option  value="64">64 px</option><option  value="96">96 px</option></select>
+<select id="bg" aria-label="Zemin"><option value="#ffffff">Beyaz</option><option value="#fef6e4">Krem</option><option value="#fff7d6">Tahta</option><option value="#ede9fe">Puan satırı</option></select></nav><p hidden id="empty">Bu aramada simge bulunamadı.</p><section id="06-arayuz"><div class="row"><h2>Arayüz simgeleri</h2><div class="actions"><a href="simgeler.md">SVG kodları</a></div></div><p>Ana ekran, Atölye, dosya işlemleri, durumlar ve yön tuşları için tek renkli işaretler.</p><div class="grid"><button class="tile" data-name="Atölye" data-emoji="🛠️" data-file="svg/atolye.svg"><span class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<path d="M10 53L40 23M28 15L39 6L57 24L47 34L28 15ZM9 10L16 13L21 20L16 25L9 20L6 13ZM19 23L45 49M38 43L45 36L58 49L50 57Z" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>Atölye<small>atolye.svg</small></button><button class="tile" data-name="Oyunlarım" data-emoji="📚" data-file="svg/kitaplik.svg"><span class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<path d="M7 10H18V54H7ZM19 16H30V54H19ZM36 14L47 11L58 51L47 54ZM8 22H17M20 44H29" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>Oyunlarım<small>kitaplik.svg</small></button><button class="tile" data-name="Sınıfın oyunları" data-emoji="🏫" data-file="svg/okul.svg"><span class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<path d="M5 23L32 6L59 23ZM10 24V55H54V24M24 55V36H40V55M17 32V39M47 32V39" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>Sınıfın oyunları<small>okul.svg</small></button><button class="tile" data-name="Ara" data-emoji="🔍" data-file="svg/ara.svg"><span class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<circle cx="27" cy="27" r="19" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M41 41L56 56" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>Ara<small>ara.svg</small></button><button class="tile" data-name="Rehber" data-emoji="📘" data-file="svg/rehber.svg"><span class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<path d="M32 17Q20 9 6 11V48Q20 46 32 54Q44 46 58 48V11Q44 9 32 17V54M14 23L24 25M40 25L50 23" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>Rehber<small>rehber.svg</small></button><button class="tile" data-name="Kısayollar" data-emoji="⌨️" data-file="svg/klavye.svg"><span class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<rect x="5" y="13" width="54" height="38" rx="5" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M19 42H45" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="13" cy="23" r="2.4" fill="#1f2937"/>
+<circle cx="13" cy="32" r="2.4" fill="#1f2937"/>
+<circle cx="23" cy="23" r="2.4" fill="#1f2937"/>
+<circle cx="23" cy="32" r="2.4" fill="#1f2937"/>
+<circle cx="33" cy="23" r="2.4" fill="#1f2937"/>
+<circle cx="33" cy="32" r="2.4" fill="#1f2937"/>
+<circle cx="43" cy="23" r="2.4" fill="#1f2937"/>
+<circle cx="43" cy="32" r="2.4" fill="#1f2937"/>
+<circle cx="52" cy="23" r="2.4" fill="#1f2937"/>
+<circle cx="52" cy="32" r="2.4" fill="#1f2937"/>
+</svg></span>Kısayollar<small>klavye.svg</small></button><button class="tile" data-name="Dosya aç" data-emoji="📂" data-file="svg/ac.svg"><span class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<path d="M6 20V12H23L29 18H55V25M6 20L9 53H52L59 25H16L9 53" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>Dosya aç<small>ac.svg</small></button><button class="tile" data-name="Kaydet" data-emoji="💾" data-file="svg/kaydet.svg"><span class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<path d="M8 7H45L56 18V57H8ZM19 7V24H43V7M19 57V36H45V57M36 13V18" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>Kaydet<small>kaydet.svg</small></button><button class="tile" data-name="İndir" data-emoji="⬇️" data-file="svg/indir.svg"><span class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<path d="M32 6V40M18 27L32 41L46 27M8 39V55H56V39" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>İndir<small>indir.svg</small></button><button class="tile" data-name="Yazdır" data-emoji="🖨️" data-file="svg/yazdir.svg"><span class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<path d="M16 19V6H48V19M16 44H6V19H58V44H48M16 34H48V57H16ZM46 26H50M24 44H40" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>Yazdır<small>yazdir.svg</small></button><button class="tile" data-name="Sil" data-emoji="🗑️" data-file="svg/sil.svg"><span class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<path d="M7 16H57M22 16V7H42V16M13 16L17 57H47L51 16M26 26V46M38 26V46" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>Sil<small>sil.svg</small></button><button class="tile" data-name="Paylaş" data-emoji="📤" data-file="svg/paylas.svg"><span class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<path d="M21 28L43 16M21 36L43 48" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="14" cy="32" r="8" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="49" cy="13" r="7" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="49" cy="51" r="7" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>Paylaş<small>paylas.svg</small></button><button class="tile" data-name="Bağlantı" data-emoji="🔗" data-file="svg/link.svg"><span class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<path d="M27 19L35 11A13 13 0 0 1 53 29L45 37M19 27L11 35A13 13 0 0 0 29 53L37 45M21 43L43 21" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>Bağlantı<small>link.svg</small></button><button class="tile" data-name="Tekrar dene" data-emoji="🔄" data-file="svg/yenile.svg"><span class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<path d="M8 26A24 24 0 0 1 52 19M52 7V20H39M56 38A24 24 0 0 1 12 45M12 57V44H25" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>Tekrar dene<small>yenile.svg</small></button><button class="tile" data-name="Bekle" data-emoji="⏳" data-file="svg/bekle.svg"><span class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<path d="M12 6H52M12 58H52M17 6Q17 23 30 32Q17 41 17 58M47 6Q47 23 34 32Q47 41 47 58M20 20H44M21 53L32 44L43 53" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>Bekle<small>bekle.svg</small></button><button class="tile" data-name="Yeni oyun" data-emoji="📄" data-file="svg/yeni.svg"><span class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<path d="M12 6H39L52 19V58H12ZM39 6V20H52" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M22 36H42M32 26V46" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>Yeni oyun<small>yeni.svg</small></button><button class="tile" data-name="Özet ve örnek" data-emoji="📋" data-file="svg/ozet.svg"><span class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<path d="M20 12H11V57H53V12H44M21 6H43V18H21ZM20 29H44M20 39H44M20 49H34" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>Özet ve örnek<small>ozet.svg</small></button><button class="tile" data-name="Oyun kimliği" data-emoji="🏷️" data-file="svg/kimlik.svg"><span class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<path d="M7 7H31L58 34L34 58L7 31Z" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="20" cy="20" r="5" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>Oyun kimliği<small>kimlik.svg</small></button><button class="tile" data-name="Ayarlar" data-emoji="⚙️" data-file="svg/ayar.svg"><span class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<path d="M6 15H18M30 15H58M6 32H35M47 32H58M6 49H20M32 49H58" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="24" cy="15" r="6" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="41" cy="32" r="6" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="26" cy="49" r="6" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>Ayarlar<small>ayar.svg</small></button><button class="tile" data-name="Sorular" data-emoji="📝" data-file="svg/soru.svg"><span class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<rect x="8" y="9" width="48" height="46" rx="7" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(32 31)" d="M-8 -6C-8 -17 9 -17 9 -7Q9 -2 1 2V5" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle transform="translate(32 31)" cx="1" cy="13" r="2.8" fill="#1f2937"/>
+</svg></span>Sorular<small>soru.svg</small></button><button class="tile" data-name="Tahta" data-emoji="🗺️" data-file="svg/tahta.svg"><span class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<rect x="8" y="9" width="48" height="46" rx="7" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M21 10V54M43 10V54M9 22H55M9 42H55" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>Tahta<small>tahta.svg</small></button><button class="tile" data-name="Hedef" data-emoji="🎯" data-file="svg/hedef.svg"><span class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<circle cx="32" cy="32" r="24" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="32" cy="32" r="14" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="32" cy="32" r="5" fill="#1f2937"/>
+</svg></span>Hedef<small>hedef.svg</small></button><button class="tile" data-name="Kare seç" data-emoji="👆" data-file="svg/dokun.svg"><span class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<path d="M20 33V16A5 5 0 0 1 30 16V29L46 32Q57 34 52 47L48 57H23L9 39Q8 32 14 33L20 38V33M10 21C4 0 44 0 40 21" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" transform="translate(4 6) scale(.88)"/>
+</svg></span>Kare seç<small>dokun.svg</small></button><button class="tile" data-name="Kurallar" data-emoji="📜" data-file="svg/kurallar.svg"><span class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<path d="M13 7H48Q57 7 57 18H46V48Q46 57 37 57H15Q6 57 6 46H36Q36 57 42 55M13 7V46M21 20H38M21 31H38" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>Kurallar<small>kurallar.svg</small></button><button class="tile" data-name="Ek kural" data-emoji="📌" data-file="svg/sabitle.svg"><span class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<path transform="translate(3 3) scale(.90625) rotate(38 32 32)" d="M17 8H47M22 8V25L13 36H51L42 25V8M32 36V57" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>Ek kural<small>sabitle.svg</small></button><button class="tile" data-name="İncele" data-emoji="👁" data-file="svg/incele.svg"><span class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<path d="M5 32Q32 -4 59 32Q32 68 5 32Z" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="32" cy="32" r="10" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>İncele<small>incele.svg</small></button><button class="tile" data-name="Düzenle" data-emoji="✏️" data-file="svg/duzenle.svg"><span class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<path d="M7 57L11 39L44 6L58 20L25 53ZM36 15L49 28M12 38L26 52" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>Düzenle<small>duzenle.svg</small></button><button class="tile" data-name="Uyarı" data-emoji="⚠️" data-file="svg/uyari.svg"><span class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<path d="M32 6L59 54H5Z" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M32 22V36" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="32" cy="45" r="2.6" fill="#1f2937"/>
+</svg></span>Uyarı<small>uyari.svg</small></button><button class="tile" data-name="Öneri" data-emoji="💡" data-file="svg/ipucu.svg"><span class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<path d="M23 42C23 35 13 34 13 23A19 17 0 1 1 51 23C51 34 41 35 41 42ZM24 50H40M28 57H36" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>Öneri<small>ipucu.svg</small></button><button class="tile" data-name="Açıklama" data-emoji="💬" data-file="svg/mesaj.svg"><span class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<path d="M6 10H58V44H31L16 56V44H6ZM16 22H48M16 33H38" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>Açıklama<small>mesaj.svg</small></button><button class="tile" data-name="Metin kesildi" data-emoji="✂️" data-file="svg/kes.svg"><span class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<circle cx="15" cy="17" r="8" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="15" cy="47" r="8" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M21 23L54 54M21 41L54 10" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>Metin kesildi<small>kes.svg</small></button><button class="tile" data-name="Karakter sınırı" data-emoji="✋" data-file="svg/sinir.svg"><span class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<path d="M15 36V16Q20 9 24 16V28V10Q29 2 33 10V28V14Q38 7 42 14V30V20Q48 14 51 20V40Q51 58 33 58Q19 58 8 36Q7 30 15 36Z" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>Karakter sınırı<small>sinir.svg</small></button><button class="tile" data-name="Süre" data-emoji="⏱️" data-file="svg/sure.svg"><span class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<circle cx="32" cy="36" r="21" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M25 6H39M32 6V15M48 21L54 14M32 24V36L41 41" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>Süre<small>sure.svg</small></button><button class="tile" data-name="Tamam" data-emoji="✅" data-file="svg/tamam.svg"><span class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<circle cx="32" cy="32" r="24" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M20 32L28 40L45 23" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>Tamam<small>tamam.svg</small></button><button class="tile" data-name="Hata" data-emoji="❌" data-file="svg/hata.svg"><span class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<circle cx="32" cy="32" r="24" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M23 23L41 41M41 23L23 41" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>Hata<small>hata.svg</small></button><button class="tile" data-name="Oyna" data-emoji="▶" data-file="svg/oyna.svg"><span class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<path d="M17 7L54 32L17 57Z" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>Oyna<small>oyna.svg</small></button><button class="tile" data-name="Geri" data-emoji="←" data-file="svg/geri.svg"><span class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<path d="M56 32H8L28 12M8 32L28 52" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>Geri<small>geri.svg</small></button><button class="tile" data-name="İleri" data-emoji="→" data-file="svg/ileri.svg"><span class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<path d="M8 32H56L36 12M56 32L36 52" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>İleri<small>ileri.svg</small></button><button class="tile" data-name="Aç" data-emoji="▼" data-file="svg/acilir.svg"><span class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<path d="M11 22L32 43L53 22" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>Aç<small>acilir.svg</small></button><button class="tile" data-name="Daralt" data-emoji="▲" data-file="svg/kapatilir.svg"><span class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<path d="M11 42L32 21L53 42" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>Daralt<small>kapatilir.svg</small></button><button class="tile" data-name="Kapat" data-emoji="✕" data-file="svg/kapat.svg"><span class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<path d="M14 14L50 50M14 50L50 14" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>Kapat<small>kapat.svg</small></button><button class="tile" data-name="Onay" data-emoji="✓" data-file="svg/onay.svg"><span class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<path d="M8 32L25 49L56 16" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>Onay<small>onay.svg</small></button><button class="tile" data-name="Ekle" data-emoji="＋" data-file="svg/ekle.svg"><span class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<path d="M32 9V55M9 32H55" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>Ekle<small>ekle.svg</small></button><button class="tile" data-name="Vazgeç" data-emoji="↩" data-file="svg/vazgec.svg"><span class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<path d="M24 9L7 26L24 43M8 26H38Q56 26 56 42V53" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>Vazgeç<small>vazgec.svg</small></button></div></section><footer><a href="#">Başa dön</a></footer></main>
+<dialog aria-labelledby="title"><div class="row"><h2 id="title"></h2><button id="close">Kapat</button></div><div class="examples"></div><p id="path"></p><textarea readonly aria-label="SVG kodu"></textarea><div class="actions"><button id="copy">Kodu kopyala</button><a class="btn" download id="save">SVG indir</a><small role="status"></small></div></dialog>
+<script>
+const q=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s))
+const fold=s=>s.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('ı','i')
+function filter(){
+const word=fold(q('input').value.trim()),g=q('#group')?.value
+for(const b of all('.tile'))b.hidden=!fold(b.dataset.name+' '+b.dataset.file+' '+b.dataset.emoji).includes(word)
+for(const sec of all('section'))sec.hidden=!!(g&&sec.id!==g)||!sec.querySelector('.tile:not([hidden])')
+q('#empty').hidden=!!q('section:not([hidden])')
+}
+q('input').oninput=filter
+if(q('#group'))q('#group').onchange=filter
+q('#size').onchange=e=>document.body.style.setProperty('--size',e.target.value+'px')
+q('#bg').onchange=e=>document.body.style.setProperty('--tile',e.target.value)
+const dlg=q('dialog'),area=q('textarea')
+for(const b of all('.tile'))b.onclick=()=>{
+q('#title').textContent=b.dataset.name
+q('#path').textContent=b.dataset.file
+q('#save').href=b.dataset.file
+q('[role=status]').textContent=''
+const svg=b.querySelector('svg')
+area.value=svg.outerHTML
+q('.examples').replaceChildren()
+for(const n of [16,24,40,64,96]){
+const a=document.createElement('span'),v=svg.cloneNode(true)
+v.style.width=v.style.height=n+'px'
+a.append(v,n+' px');q('.examples').append(a)
+}
+dlg.showModal()
+}
+q('#close').onclick=()=>dlg.close()
+q('#copy').onclick=async()=>{area.select();try{await navigator.clipboard.writeText(area.value);q('[role=status]').textContent='Kopyalandı.'}catch{q('[role=status]').textContent='Kod seçildi. Ctrl+C ile kopyala.'}}
+</script></body></html>

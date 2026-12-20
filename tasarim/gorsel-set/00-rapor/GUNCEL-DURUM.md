@@ -1,0 +1,25 @@
+# Güncel durum (20 Aralık 2026, Claude) · eksikleri çıkarmadan önce oku
+
+`TASARIM-EKSIKLERI.md` bu notun öncesinde yazıldı. Satır numaraları artık geçerli değil; `index.html`'i yeniden oku.
+
+## Yayında olanlar (yeniden planlama)
+- **Özel kareler** çizim: Başlangıç `set-1/baslangic-2`, Bitiş `set-1/bitis-1`, Şans `set-1/sans-2`, Bonus `set-2/bonus-6`, İleri `set-1/ileri-3`, Geri `set-1/geri-3`, Mola `set-1/mola-2`, Tekrar `set-1/tekrar-1` (klasör: `tasarim/ozel-kareler`). Kodda `SQ_SVGS`, çizim `sqIc()`.
+- **Arma (puan)** her yerde aynı çizim: puan satırı, Armalar başlığı, soru ödülü, uçan yazı, maç sonu sıralaması, kurallar listesi, Atölye kare seçimi ve sayımı, inceleme. Kodda `ARMA_SETS`, `armaIc()`.
+- **Arma seçimi:** Atölye > Kurallar > "Oyunun arması". Aileler: Kanatlı Kalkan (`armalar/kanat`, varsayılan), İznik Lalesi (`turk-armalari/lale`), Selçuklu Yıldızı (`turk-armalari/selcuklu`), Koçboynuzu (`turk-armalari/kilim`), Cevher (`armalar/cevher`). Dosyada `settings.arma` anahtarı; bilinmeyen değer `kanat`.
+- Metin olarak kalan yerler bilerek simgesiz: `<option>`, bildirim (toast), kayıt (log), kareye dokununca çıkan açıklama.
+- Öğrencinin şans kartına yazdığı/seçtiği emoji (`card.icon`) **değişmedi**; şans penceresindeki büyük kart görseli öğrencinindir.
+
+## Kararlar (değiştirme)
+- **Simge kullanım kuralı** (ayrıntı: `tasarim/README.md`): özel kare ve arma çizimleri yalnız kendi yerinde kullanılır, hiçbir seçicide yer almaz. Çizimler tek havuzda, her seçicinin (kategori, şans kartı, oyun simgesi) listesi amacına göre seçilir; kategori listesine olay çizimleri (hediye, yonca, yıldız, zar) girmez.
+- `gorsel-set/01-ozel-kareler` kullanılmayacak (yukarıdaki seçimlerle çelişiyor: Zar Mührü arması, hediye kutusu şans).
+- **Kullanılmayacak simgeler:** Türk bayrağı ve ay-yıldız (`ay-yildiz` seti, `turk-armalari/ay-yildiz`), Bozkurt, Çift Başlı Kartal. Gerekçe: resmî/siyasi simge, okul platformu, puan olarak kazanılıp kaybedilmesi uygunsuz.
+- **Tarz:** kategori simgeleriyle aynı (64×64, kontur `#1f2937` 3.8, düz renk, palet). İnce tek renk çizgi simgeler (`06-arayuz`) sıcak/oyun gibi tasarım dilinden uzaklaşıp "kurumsal panel" görünümüne kayıyor; arayüz düğmeleri için önerilmedi.
+- Öğrenci oyunlarının içeriği (soru, metin, öğrencinin seçtiği emoji) öğretmen onayı olmadan değiştirilmez. Çizim gösterimi dosyayı değiştirmeden yapılmalı (doğrulanmış anahtar + emoji yedeği, kategori `svg` alanı gibi).
+- Oyun tek HTML dosyası, internetsiz çalışır; çizimler dosyaya gömülür, dış istek yok.
+
+## Açık kalanlar (öneri sırası)
+1. ~~Şans kartı simgeleri~~ yayında: kart simgesi kütüphanesi (`CARD_GROUPS`, 72 çizim: 21 kart çizimi + kategori + oyun simgesi, 6 sekme). Kartta `svg` anahtarı (`kat-`/`oyun-` ön ekli olabilir) + `icon` yedek emoji; anahtarsız eski kartlarda tanınan emoji çizimle gösterilir. Seçilen 21: hazine-2, gunes-1, delik-cep-3, ruzgar-3, pusula-3, bilgi-1, paylas-2, pasta-1, ari-2, yagmur-1, balon-3, nazar-3, otobus-3 (beğenilmedi, yeni seçenek istenecek), cay-1, bayram-2, tekrar-1, mola-1, simsek-2, yonca-3, hortum-2, hediye-1. Eksik genel konular (kaza, saat, sihir, gizem, yolculuk, yemek) için yeni çizim istenecek.
+2. Oyun simgesi ve marka (`04-oyun-kapaklari`, `03-marka`): `g.emoji` için anahtar + yedek; galeri betiği bu alanı da aktarmalı; sekme simgesi (favicon).
+3. Soru ve maç sonuçları (`05-sonuclar`), boş ekranlar (`07-bos-durumlar`).
+4. Arayüz simgeleri: yalnız tarza uygun (renkli) bir yaklaşım bulunursa.
+- Bilinen zayıf nokta: "Herkese ver / Herkesten al" bütün arma ailelerinde yalnız alttaki okların yönü ve şerit rengiyle ayrılıyor; küçük karede zor seçiliyor.

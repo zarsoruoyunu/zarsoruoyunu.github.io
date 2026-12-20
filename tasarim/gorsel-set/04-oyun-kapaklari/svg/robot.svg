@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<path d="M32 10V19" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" transform="translate(3 3) scale(.90625)"/>
+<circle cx="32" cy="9" r="5" fill="#ffc435" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" transform="translate(3 3) scale(.90625)"/>
+<rect x="5" y="25" width="54" height="20" rx="5" fill="#ffc435" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" transform="translate(3 3) scale(.90625)"/>
+<rect x="10" y="17" width="44" height="39" rx="9" fill="#99efe9" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" transform="translate(3 3) scale(.90625)"/>
+<rect x="17" y="25" width="30" height="15" rx="6" fill="#fffaf0" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" transform="translate(3 3) scale(.90625)"/>
+<circle cx="25" cy="32" r="3" fill="#1f2937" transform="translate(3 3) scale(.90625)"/>
+<circle cx="39" cy="32" r="3" fill="#1f2937" transform="translate(3 3) scale(.90625)"/>
+<path d="M27 47Q32 51 37 47" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" transform="translate(3 3) scale(.90625)"/>
+</svg>

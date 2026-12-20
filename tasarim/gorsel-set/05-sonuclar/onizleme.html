@@ -1,0 +1,95 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Soru ve maç sonuçları · Zar ve Soru Oyunu</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fef6e4;color:#1f2937;font:600 16px/1.45 system-ui,sans-serif;--size:48px;--tile:white}main{max-width:1180px;margin:auto;padding:30px 16px 80px}header,nav,.row,.actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}header{padding:10px 0 24px}header svg{width:76px}h1,h2,p{margin:0}h1{font-size:clamp(25px,4vw,38px);line-height:1.15;letter-spacing:-.04em}h2{font-size:23px}b,a{color:#6d28d9}a{text-decoration:none}a:hover{text-decoration:underline}p,small{color:#57534e}nav{position:sticky;top:0;z-index:2;background:#fef6e4;padding:10px 0;border-block:1px solid #e5d9c3}button,input,select,.btn{border-radius:12px;border:1px solid #d8cdb8;background:white;padding:10px 14px;font:inherit;color:#352356;cursor:pointer;max-width:100%}input{cursor:text;min-width:110px;flex:1}.btn,button[aria-pressed=true]{color:white;background:#6d28d9;border-color:#6d28d9}button:hover{border-color:#6d28d9}.row{justify-content:space-between;margin-bottom:4px}.actions{font-size:14px}section{padding-top:26px;scroll-margin-top:100px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(152px,1fr));gap:10px;margin-top:16px}.tile{display:flex;align-items:center;justify-content:center;flex-direction:column;background:var(--tile);border:2px solid #e5d9c3;border-radius:16px;min-width:0;color:#1f2937;padding:14px 6px;gap:8px}.art{display:grid;place-items:center;height:max(64px,var(--size))}.art svg{width:var(--size);height:var(--size)}.tile small{font-size:12px;overflow-wrap:anywhere}.tile:hover{box-shadow:0 3px 0 #d6c7e8}dialog{max-width:min(92vw,680px);width:680px;border:2px solid #e5d9c3;border-radius:20px;color:inherit;padding:20px}dialog::backdrop{background:#21143c88}.examples{display:flex;justify-content:space-evenly;align-items:center;background:var(--tile);border-radius:14px;margin:16px 0;padding:16px 0;border:1px solid #e5d9c3}.examples span{display:grid;justify-items:center;gap:10px;font-size:13px}textarea{width:100%;height:160px;padding:12px;resize:vertical;border:1px solid #d8cdb8;border-radius:12px;font-size:13px;display:block;margin:12px 0}footer{padding:32px 0}article{background:white;border:2px solid #e5d9c3;border-radius:18px;padding:18px;margin:16px 0;display:flex;gap:14px;align-items:center;flex-wrap:wrap}article svg{width:48px;height:48px}.sample{flex:1;min-width:200px}#empty{padding-top:22px}[hidden]{display:none!important}@media(max-width:600px){nav{position:static;gap:5px}input{flex-basis:100%}button,input,select{font-size:14px;padding:9px}main{padding:16px 10px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}header svg{width:50px}header>div{flex:1}h2{font-size:20px}.examples span:last-child{display:none}}
+</style></head><body><main>
+<header><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<circle cx="32" cy="32" r="26" fill="#22c55e" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M14 33L20 26L28 34L43 18L50 25L28 47Z" fill="#fffaf0" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg><div><b>ZAR VE SORU OYUNU</b><h1>Soru ve maç sonuçları</h1></div><b>11 SVG</b></header>
+<p>Bir çizime tıklayarak farklı boyutları karşılaştırabilir, SVG kodunu kopyalayabilir veya dosyayı indirebilirsin.</p>
+<nav><input type="search" aria-label="Simge ara" placeholder="Ad, emoji veya dosya ara">
+<select id="size" aria-label="Boyut"><option  value="16">16 px</option><option  value="24">24 px</option><option  value="40">40 px</option><option selected value="48">48 px</option><option  value="64">64 px</option><option  value="96">96 px</option></select>
+<select id="bg" aria-label="Zemin"><option value="#ffffff">Beyaz</option><option value="#fef6e4">Krem</option><option value="#fff7d6">Tahta</option><option value="#ede9fe">Puan satırı</option></select></nav><p hidden id="empty">Bu aramada simge bulunamadı.</p><section id="05-sonuclar"><div class="row"><h2>Soru ve maç sonuçları</h2><div class="actions"><a href="simgeler.md">SVG kodları</a></div></div><p>Yanıtlar, süre, kutlama ve sıralama için görsel geri bildirim.</p><div class="grid"><button class="tile" data-name="Doğru" data-emoji="✅" data-file="svg/dogru.svg"><span class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<circle cx="32" cy="32" r="26" fill="#22c55e" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M14 33L20 26L28 34L43 18L50 25L28 47Z" fill="#fffaf0" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>Doğru<small>dogru.svg</small></button><button class="tile" data-name="Yanlış" data-emoji="❌" data-file="svg/yanlis.svg"><span class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<circle cx="32" cy="32" r="26" fill="#ff5d68" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M18 24L24 18L32 26L40 18L46 24L38 32L46 40L40 46L32 38L24 46L18 40L26 32Z" fill="#fffaf0" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>Yanlış<small>yanlis.svg</small></button><button class="tile" data-name="Süre doldu" data-emoji="⏰" data-file="svg/sure.svg"><span class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<path d="M32 7V13M25 6H39M46 18L53 12" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="32" cy="35" r="23" fill="#fffaf0" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M32 35V13Q52 14 55 35Z" fill="#ff5d68" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M32 35L21 42" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="32" cy="35" r="4" fill="#1f2937"/>
+</svg></span>Süre doldu<small>sure.svg</small></button><button class="tile" data-name="Cevabı göster" data-emoji="👀" data-file="svg/goster.svg"><span class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<path d="M5 32Q32 -5 59 32Q32 69 5 32Z" fill="#fffaf0" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="32" cy="32" r="13" fill="#3b82f6" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="32" cy="32" r="6" fill="#1f2937"/>
+<circle cx="36" cy="27" r="3" fill="#fffaf0"/>
+</svg></span>Cevabı göster<small>goster.svg</small></button><button class="tile" data-name="Kutlama" data-emoji="🎉" data-file="svg/kutla.svg"><span class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<path d="M6 58L17 22L42 47Z" fill="#ffc435" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M11 43L15 33L31 50L20 54Z" fill="#ff5d68" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M44 5L48 12L55 13L50 19L51 27L44 23L37 27L38 19L33 13L40 12Z" fill="#ffc435" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M24 16L19 8M44 34L56 31" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="53" cy="48" r="4" fill="#ff5d68"/>
+</svg></span>Kutlama<small>kutla.svg</small></button><button class="tile" data-name="Bir daha dene" data-emoji="💪" data-file="svg/yeniden.svg"><span class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<path d="M8 48L13 20L20 7H33L37 18L25 23L24 34C39 19 58 30 56 46Q44 60 8 48Z" fill="#ffc435" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M24 34L20 40M32 44Q39 38 47 42" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>Bir daha dene<small>yeniden.svg</small></button><button class="tile" data-name="Kupa" data-emoji="🏆" data-file="svg/kupa.svg"><span class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<path d="M18 11H6Q6 31 23 32M46 11H58Q58 31 41 32" fill="#ffc435" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="28" y="36" width="8" height="16" rx="2" fill="#f59e0b" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 7H49Q49 41 32 41Q15 41 15 7Z" fill="#ffc435" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="16" y="50" width="32" height="8" rx="3" fill="#f59e0b" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M32 12L35 18L42 19L37 24L38 30L32 27L26 30L27 24L22 19L29 18Z" fill="#fffaf0" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>Kupa<small>kupa.svg</small></button><button class="tile" data-name="Birincilik" data-emoji="🥇" data-file="svg/altin.svg"><span class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<path d="M9 6H23L38 33H23ZM55 6H41L26 33H41Z" fill="#3b82f6" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="32" cy="40" r="18" fill="#ffc435" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M32 29L35 35L42 37L37 42L38 49L32 46L26 49L27 42L22 37L29 35Z" fill="#fffaf0" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>Birincilik<small>altin.svg</small></button><button class="tile" data-name="İkincilik" data-emoji="🥈" data-file="svg/gumus.svg"><span class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<path d="M9 6H23L38 33H23ZM55 6H41L26 33H41Z" fill="#3b82f6" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="32" cy="40" r="18" fill="#cbd5e1" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M32 29L35 35L42 37L37 42L38 49L32 46L26 49L27 42L22 37L29 35Z" fill="#fffaf0" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>İkincilik<small>gumus.svg</small></button><button class="tile" data-name="Üçüncülük" data-emoji="🥉" data-file="svg/bronz.svg"><span class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<path d="M9 6H23L38 33H23ZM55 6H41L26 33H41Z" fill="#3b82f6" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="32" cy="40" r="18" fill="#cf824b" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M32 29L35 35L42 37L37 42L38 49L32 46L26 49L27 42L22 37L29 35Z" fill="#fffaf0" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>Üçüncülük<small>bronz.svg</small></button><button class="tile" data-name="Beraberlik" data-emoji="🤝" data-file="svg/berabere.svg"><span class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<circle cx="15" cy="16" r="9" fill="#99efe9" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="49" cy="16" r="9" fill="#ffc435" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M6 54V42Q6 30 16 30H20V54Z" fill="#99efe9" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M58 54V42Q58 30 48 30H44V54Z" fill="#ffc435" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M27 36H37M27 45H37" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>Beraberlik<small>berabere.svg</small></button></div></section><footer><a href="#">Başa dön</a></footer></main>
+<dialog aria-labelledby="title"><div class="row"><h2 id="title"></h2><button id="close">Kapat</button></div><div class="examples"></div><p id="path"></p><textarea readonly aria-label="SVG kodu"></textarea><div class="actions"><button id="copy">Kodu kopyala</button><a class="btn" download id="save">SVG indir</a><small role="status"></small></div></dialog>
+<script>
+const q=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s))
+const fold=s=>s.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('ı','i')
+function filter(){
+const word=fold(q('input').value.trim()),g=q('#group')?.value
+for(const b of all('.tile'))b.hidden=!fold(b.dataset.name+' '+b.dataset.file+' '+b.dataset.emoji).includes(word)
+for(const sec of all('section'))sec.hidden=!!(g&&sec.id!==g)||!sec.querySelector('.tile:not([hidden])')
+q('#empty').hidden=!!q('section:not([hidden])')
+}
+q('input').oninput=filter
+if(q('#group'))q('#group').onchange=filter
+q('#size').onchange=e=>document.body.style.setProperty('--size',e.target.value+'px')
+q('#bg').onchange=e=>document.body.style.setProperty('--tile',e.target.value)
+const dlg=q('dialog'),area=q('textarea')
+for(const b of all('.tile'))b.onclick=()=>{
+q('#title').textContent=b.dataset.name
+q('#path').textContent=b.dataset.file
+q('#save').href=b.dataset.file
+q('[role=status]').textContent=''
+const svg=b.querySelector('svg')
+area.value=svg.outerHTML
+q('.examples').replaceChildren()
+for(const n of [16,24,40,64,96]){
+const a=document.createElement('span'),v=svg.cloneNode(true)
+v.style.width=v.style.height=n+'px'
+a.append(v,n+' px');q('.examples').append(a)
+}
+dlg.showModal()
+}
+q('#close').onclick=()=>dlg.close()
+q('#copy').onclick=async()=>{area.select();try{await navigator.clipboard.writeText(area.value);q('[role=status]').textContent='Kopyalandı.'}catch{q('[role=status]').textContent='Kod seçildi. Ctrl+C ile kopyala.'}}
+</script></body></html>
