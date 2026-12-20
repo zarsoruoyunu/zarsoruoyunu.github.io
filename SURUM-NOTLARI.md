@@ -9,6 +9,7 @@ Yeni bir değişiklik yapınca buraya bir satır ekleyin.
 ## Platforma henüz aktarılmadı (0adf52c sonrası)
 
 ### 20 Aralık 2026
+- **UI/UX Paket 3, metin ve erişilebilirlik:** galeri düğmesi "🔗 Linki kopyala" / telefonda "📤 Paylaş"; telefonda "Sınıfın oyunlarına git ↓" kısayolu (adres çubuğunu değiştirmez); şans kartı düğmesi etkiyi söylüyor ("2 armayı al", "3 kare ilerle", "Soruya geç"…, `chanceBtn`); son 5 saniyede "N sn kaldı!" ve tek ekran okuyucu duyurusu; soru başlığında ödül bölünmez; kareler listesi 15 px (1500 px üstü 18); tahta yönergesi büyük; Kurallar'da "N arma için M doğru cevap" özeti ve ekstra kuralları oyuncuların takip ettiği notu; aynı simge+renkteki kategoriler ve "Benim Oyunum" adı için 💡 öneri (engellemez, `catTwin`); simge listeleri tek Tab durağı, oklarla gezinme (`rovePicks`).
 - **UI/UX Paket 3, şans kartları:** Atölye'de şans kartları sorular gibi açılır-kapanır (oklu başlık: numara, simge, başlık, etki etiketi; başlıksız kartta "⚠️ Başlık yok"); üstte Kart ekle, Hepsini aç/kapat ve sayım; yeni kart açık gelir; açık kartlar oturumda `C_OPEN`'da.
 
 ### 19 Aralık 2026
