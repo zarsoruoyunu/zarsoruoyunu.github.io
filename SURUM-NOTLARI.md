@@ -8,6 +8,9 @@ Yeni bir değişiklik yapınca buraya bir satır ekleyin.
 
 ## Platforma henüz aktarılmadı (0adf52c sonrası)
 
+### 21 Aralık 2026
+- **Bonus karesi** soru işareti (mor, parıltılı; `tasarim/gorsel-set/08-ek-cizimler/bonus/bonus-a`), şimşek yerine. **Kart kütüphanesine 9 yeni çizim:** sakarlık, kırık, geç kalma (saat), kilit ve anahtar, sihir, büyüteç, mektup (Olaylar); tren, gemi (Yolculuk); otobüs yenilendi (durakta otobüs). Kütüphane 81 çizim. Yeni kart anahtarları: `kaza, kirik, saat, kilit, sihir, buyutec, mektup, tren, gemi`. Simge kullanım kuralına konu seçimi ilkesi eklendi (`tasarim/README.md` madde 5).
+
 ### 20 Aralık 2026
 - **Şans kartı simge kütüphanesi:** kart simgesi 72 çizimden seçilir (21 şans kartı çizimi + kategori + oyun simgesi; sekmeler Olaylar, Doğa, Yolculuk, Hayvanlar, Bilim, Eğlence; "Simgeyi değiştir" ile açılır, en altta emoji kutusu). Şans penceresi, Atölye kart listesi ve İnceleme çizim gösterir. Anahtarsız eski kartlarda tanınan emoji (💰, 🐝, 🧿…) çizimle gösterilir, dosya değişmez; tanınmayan emoji olduğu gibi kalır. Özel kare ve arma çizimleri seçicide yok (simge kullanım kuralı, `tasarim/README.md`).
   - **Oyun dosyası biçimi:** karta isteğe bağlı `svg` alanı eklendi (`hazine` gibi kart çizimi, `kat-…` kategori çizimi, `oyun-…` oyun simgesi; yalnız `CARD_GROUPS` içindekiler). `icon` yedek emojidir. Platforma aktarırken sunucu doğrulaması bu alanı silmemeli, yalnız bu anahtarlara izin vermeli.

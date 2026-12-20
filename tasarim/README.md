@@ -13,6 +13,13 @@ Oyuna giren simgeler `index.html`'in içine gömülüdür; buradaki dosyalar kay
    - Oyun simgesi listesi: oyunu temsil eden kapak çizimleri.
 3. Aynı çizimin bir oyunda hem kategori hem kart simgesi olması sorun değildir; ikisi aynı yerde görünmez.
 4. Listede olmayan bir şey için öğrenci emoji yazabilir; tanınan emoji varsa aynı anlamdaki çizim gösterilir, dosya değişmez.
+5. **Çizim konuları anlamına göre seçilir; emoji listesi ölçü değildir.** Öğrencilerin yazdığı oyunlar (şimdilik iki tane) bir ipucudur ama yeterli değildir; her zaman çocuklardan geri bildirim alamayız. Bu yüzden önceden düşünerek seçeriz. Bir çizim şu sorulara "evet" diyorsa kütüphaneye girer:
+   - Ortaokul öğrencisi (yaklaşık 12 yaş) ne olduğunu hemen anlar mı, küçük boyutta da?
+   - Sever mi; oyunu daha canlı, daha eğlenceli gösterir mi?
+   - Şans kartlarına ve sınıfta yapılan oyunlara sık yazılabilecek bir hikâye türünü (iyi şans, kötü şans, kaza, yolculuk, keşif, gizem, doğa olayı, bilim…) karşılıyor mu?
+   - Elimizdeki bir çizimle aynı işi görmüyor mu, anlamı sabit simgelere benzemiyor mu?
+
+   Emoji eşlemesi yalnız eski oyunlar için köprüdür; neyin çizileceğini belirlemez (örnek: hapşıran yüz ve koşu ayakkabısı bu yüzden alınmadı).
 
 ## kategori-simgeleri/ (tamamlandı, oyunda)
 Atölye'deki 40 çizim kategori simgesi (18 Aralık 2026, `c2b4f30`).

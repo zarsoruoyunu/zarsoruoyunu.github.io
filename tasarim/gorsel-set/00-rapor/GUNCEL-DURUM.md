@@ -11,6 +11,7 @@
 
 ## Kararlar (değiştirme)
 - **Simge kullanım kuralı** (ayrıntı: `tasarim/README.md`): özel kare ve arma çizimleri yalnız kendi yerinde kullanılır, hiçbir seçicide yer almaz. Çizimler tek havuzda, her seçicinin (kategori, şans kartı, oyun simgesi) listesi amacına göre seçilir; kategori listesine olay çizimleri (hediye, yonca, yıldız, zar) girmez.
+- **Konu seçimi:** çizim konuları anlamına göre seçilir, emoji listesi ölçü değildir. Öğrenci oyunları (şimdilik iki) ipucudur, yeterli değildir; önceden düşünerek seç: 12 yaşındaki bir çocuk hemen anlar mı (küçükte de), sever mi, sık yazılabilecek bir hikâye türünü karşılıyor mu, elimizdekiyle aynı işi görmüyor mu? Ayrıntı `tasarim/README.md` madde 5. Uçak, yemek, dondurma şimdilik alınmadı (yolculuk için tren, gemi, otobüs; ödül için hazine, hediye var).
 - `gorsel-set/01-ozel-kareler` kullanılmayacak (yukarıdaki seçimlerle çelişiyor: Zar Mührü arması, hediye kutusu şans).
 - **Kullanılmayacak simgeler:** Türk bayrağı ve ay-yıldız (`ay-yildiz` seti, `turk-armalari/ay-yildiz`), Bozkurt, Çift Başlı Kartal. Gerekçe: resmî/siyasi simge, okul platformu, puan olarak kazanılıp kaybedilmesi uygunsuz.
 - **Tarz:** kategori simgeleriyle aynı (64×64, kontur `#1f2937` 3.8, düz renk, palet). İnce tek renk çizgi simgeler (`06-arayuz`) sıcak/oyun gibi tasarım dilinden uzaklaşıp "kurumsal panel" görünümüne kayıyor; arayüz düğmeleri için önerilmedi.
