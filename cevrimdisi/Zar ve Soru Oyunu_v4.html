@@ -254,21 +254,21 @@
   .qtop{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
   .qtop .qnum{font-weight:900;font-size:16px;white-space:nowrap}
   .qtop>.btn{margin-left:auto}
-  .qcard.closed{padding:8px 12px}
-  .qcard.closed .qtop{margin-bottom:0}
-  .qcard.closed .qgrid,.qcard.closed .qwarn{display:none}
-  .qcard.closed .qtop>.btn{display:none}
+  .qcard.closed,.ccard.closed{padding:8px 12px}
+  .qcard.closed .qtop,.ccard.closed .qtop{margin-bottom:0}
+  .qcard.closed .qgrid,.qcard.closed .qwarn,.ccard.closed .qgrid,.ccard.closed .effline{display:none}
+  .qcard.closed .qtop>.btn,.ccard.closed .qtop>.btn{display:none}
   .qhead .tag{flex-shrink:0}
   .qhead{display:flex;align-items:center;gap:8px;flex:1;min-width:0;background:none;border:0;padding:4px 0;font:inherit;color:inherit;cursor:pointer;text-align:left}
   .qhead .chev{display:inline-block;margin:0 4px 0 2px;transform:rotate(-45deg)}
-  .qcard:not(.closed) .qhead .chev{transform:translateY(-2px) rotate(45deg)}
+  .qcard:not(.closed) .qhead .chev,.ccard:not(.closed) .qhead .chev{transform:translateY(-2px) rotate(45deg)}
   .qhead:hover{background:#f5f3ff;border-radius:8px}
   .qhead .qsum{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#374151}
   .qhead .qsum.qempty{color:#9ca3af;font-style:italic}
   .qtools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
   .qtools .qstat{color:var(--muted,#6b7280);font-size:14px;margin-left:auto}
   .tag .ts{display:none}
-  @media (max-width:560px){ .qhead .qsum{display:none} .qcard.closed .qhead .qsum{display:block} .qtop .tag .tl{display:none} .qtop .tag .ts{display:inline} }
+  @media (max-width:560px){ .qhead .qsum{display:none} .qcard.closed .qhead .qsum,.ccard.closed .qhead .qsum{display:block} .qtop .tag .tl{display:none} .qtop .tag .ts{display:inline} }
   .qgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .qgrid .full{grid-column:1/-1}
   .fl{display:flex;flex-direction:column;gap:3px;font-size:13px;font-weight:800;color:#57534e;min-width:0}
@@ -1701,32 +1701,56 @@ function editSquare(i){
 function tabCards(box){
   box.appendChild(help('Şans karesine gelen oyuncu bu kartlardan birini rastgele çeker. Kartın başlığını ve kısa hikâyesini sen yaz, kart çekilince ne olacağını listeden seç.'));
   const p=panel('🎁 Şans kartları ('+CUR.cards.length+')');
-  if(!CUR.cards.length) p.appendChild(el('p','muted','Henüz şans kartı yok.'));
+  const addC=()=>{
+    if(CUR.cards.length>=MAX_CARDS){ toast('En fazla '+MAX_CARDS+' şans kartı olabilir.'); return }
+    const nc={icon:'🎁',title:'',text:'',effect:'gain',n:1}; CUR.cards.push(nc); C_OPEN.add(nc); touch(); renderWorkshop();
+    const cards=document.querySelectorAll('.ccard'); const last=cards[cards.length-1];
+    if(last){ last.scrollIntoView({block:'center'}); last.querySelector('.qgrid input').focus() }
+  };
+  // Üst araç çubuğu (sorulardaki gibi): kart ekle, hepsini aç/kapat, sayım
+  const tools=el('div','qtools');
+  const allOpen=()=>CUR.cards.length>0&&CUR.cards.every(c=>C_OPEN.has(c));
+  tools.append(btn('＋ Kart ekle','btn green small',addC));
+  if(CUR.cards.length) tools.append(btn(allOpen()?'▴ Hepsini kapat':'▾ Hepsini aç','btn light small',()=>{ const open=!allOpen(); CUR.cards.forEach(c=>open?C_OPEN.add(c):C_OPEN.delete(c)); renderWorkshop() }));
+  const untitled=CUR.cards.filter(c=>!c.title.trim()).length;
+  if(CUR.cards.length) tools.append(el('span','qstat',CUR.cards.length+' kart'+(untitled?' · '+untitled+' başlıksız':'')));
+  p.appendChild(tools);
+  if(!CUR.cards.length) p.appendChild(el('p','muted','Henüz şans kartı yok. “＋ Kart ekle” düğmesine bas.'));
   CUR.cards.forEach((c,ci)=>{
-    const card=el('div','ccard');
-    const top=el('div','qtop'); top.append(el('span','qnum','Kart '+(ci+1)),btn('🗑️ Sil','btn light small',()=>confirmBox('Kart silinsin mi?','“'+(c.title||'Adsız kart')+'” silinecek.','Sil',()=>{CUR.cards.splice(ci,1);touch();renderWorkshop()})));
+    const card=el('div','ccard'+(C_OPEN.has(c)?'':' closed'));
+    const bodyId='cb'+Math.random().toString(36).slice(2,8);
+    const sum=el('span','qsum'), tag=el('span','tag');
+    const head=btn('','qhead',()=>{
+      const open=card.classList.toggle('closed')===false; head.setAttribute('aria-expanded',open);
+      if(open){ C_OPEN.add(c); const t=card.querySelector('.qgrid input'); if(t) t.focus() } else C_OPEN.delete(c);
+    });
+    head.setAttribute('aria-expanded',C_OPEN.has(c)); head.setAttribute('aria-controls',bodyId);
+    head.append(el('span','chev'),el('span','qnum','Kart '+(ci+1)),sum,tag);
+    const top=el('div','qtop'); top.append(head,btn('🗑️ Sil','btn light small',()=>confirmBox('Kart silinsin mi?','“'+(c.title||'Adsız kart')+'” silinecek.','Sil',()=>{CUR.cards.splice(ci,1);C_OPEN.delete(c);touch();renderWorkshop()})));
     card.appendChild(top);
-    const grid=el('div','qgrid');
+    const grid=el('div','qgrid'); grid.id=bodyId;
     const lab=(text,ctrl,full)=>{ const l=el(ctrl.tagName==='DIV'?'div':'label','fl'+(full?' full':'')); l.append(el('span',null,text),ctrl); grid.appendChild(l) };
     const preview=el('div','effline');
-    const upd=()=>{ const E=EFFECTS[c.effect]; preview.textContent=E.icon+' Ne olur? '+E.you(c.n); nSel.parentNode.classList.toggle('hidden',!E.hasN); nSel.parentNode.firstChild.textContent=nLabel(c.effect) };
-    lab('Başlık',textIn(c.title,40,'Örn: Meteor yağmuru!',v=>c.title=v),true);
+    // Kapalı kartın başlığında simge + başlık ve ne olacağı görünür
+    const drawHead=()=>{ const t=c.title.trim(); sum.textContent=(c.icon||'🎁')+' '+(t||'(başlık yazılmadı)'); sum.classList.toggle('qempty',!t); sum.title=t;
+      const E=EFFECTS[c.effect]; tag.innerHTML='';
+      if(!t){ tag.className='tag r'; tag.append(el('span','tl','⚠️ Başlık yok'),el('span','ts','⚠️ Başlık yok')); tag.title='Başlık yok' }
+      else { tag.className='tag'; const s=E.icon+' '+E.short(c.n); tag.append(el('span','tl',s),el('span','ts',s)); tag.title=E.icon+' '+E.you(c.n) } };
+    const upd=()=>{ const E=EFFECTS[c.effect]; preview.textContent=E.icon+' Ne olur? '+E.you(c.n); nSel.parentNode.classList.toggle('hidden',!E.hasN); nSel.parentNode.firstChild.textContent=nLabel(c.effect); drawHead() };
+    lab('Başlık',textIn(c.title,40,'Örn: Meteor yağmuru!',v=>{c.title=v;drawHead()}),true);
     lab('Kısa hikâye (isteğe bağlı)',textIn(c.text,160,'Örn: Geminin kalkanı hasar aldı.',v=>c.text=v),true);
     lab('Kart çekilince ne olsun?',selectIn(Object.keys(EFFECTS).map(k=>[k,EFFECTS[k].icon+' '+EFFECTS[k].name]),c.effect,v=>{c.effect=v;upd()}),false);
     const nSel=selectIn([1,2,3,4,5,6].map(n=>[n,String(n)]),c.n,v=>{c.n=+v;upd()});
     lab('Kaç?',nSel,false);
-    lab('Simgesi',emojiPicker(c.icon,PICKS.card,v=>c.icon=v),true);
+    lab('Simgesi',emojiPicker(c.icon,PICKS.card,v=>{c.icon=v;drawHead()}),true);
     card.append(grid,preview); upd();
     p.appendChild(card);
   });
-  const add=btn('＋ Kart ekle','btn green',()=>{
-    if(CUR.cards.length>=MAX_CARDS){ toast('En fazla '+MAX_CARDS+' şans kartı olabilir.'); return }
-    CUR.cards.push({icon:'🎁',title:'',text:'',effect:'gain',n:1}); touch(); renderWorkshop();
-    const cards=document.querySelectorAll('.ccard'); const last=cards[cards.length-1];
-    if(last){ last.scrollIntoView({block:'center'}); last.querySelector('input').focus() }
-  });
-  p.appendChild(add); box.appendChild(p);
+  if(CUR.cards.length>2) p.appendChild(btn('＋ Kart ekle','btn green',addC));
+  box.appendChild(p);
 }
+// Açık duran şans kartları (kart nesnesine göre; yeniden çizimde açık kalır). Yeni eklenen kart açık gelir.
+const C_OPEN=new Set();
 
 /* ---- 5. Kurallar ---- */
 function tabRules(box){

@@ -8,6 +8,9 @@ Yeni bir değişiklik yapınca buraya bir satır ekleyin.
 
 ## Platforma henüz aktarılmadı (0adf52c sonrası)
 
+### 20 Aralık 2026
+- **UI/UX Paket 3, şans kartları:** Atölye'de şans kartları sorular gibi açılır-kapanır (oklu başlık: numara, simge, başlık, etki etiketi; başlıksız kartta "⚠️ Başlık yok"); üstte Kart ekle, Hepsini aç/kapat ve sayım; yeni kart açık gelir; açık kartlar oturumda `C_OPEN`'da.
+
 ### 19 Aralık 2026
 - **UI/UX Paket 3, soru türü:** soru kartında "Çoktan seçmeli / Açık uçlu" seçimi; açık uçluda yanlış cevap kutuları gizli ve "cevap kısa ve tek olsun" notu; yeni soru çoktan seçmeli başlar; şıksız çoktan seçmeli "⚠️ Şık yok" ve kontrol listesinde Düzelt ile; açık uçluya geçerken yazılı yanlış cevaplar için onay, geri dönünce yerine gelir. **Dosya biçimi değişmedi:** tür yanlış cevap olup olmamasından çıkar; seçim yalnız oturumda (`QTYPE`), bu yüzden şıksız uyarısı yenileyince kaybolur.
 - **UI/UX Paket 3 (ilk parça):** kontrol listesi sorunlu soruları tek tek, yeriyle yazıyor ("Matematik, 7. soru: doğru cevap yazılmamış"; en fazla 6 satır, fazlası "N soru daha"); her satırda **Düzelt** soruyu Atölye'de açıp boş ya da hatalı kutuya götürüyor (yalnız "Oyunlarım"daki oyunlarda). İnceleme'de **⚠️ Düzeltilecek sorular (N)** düğmesi yalnız o soruları gösteriyor (sıra numaraları korunur; yazdırılmaz). Kural tek yerde: `qProblem()`.
