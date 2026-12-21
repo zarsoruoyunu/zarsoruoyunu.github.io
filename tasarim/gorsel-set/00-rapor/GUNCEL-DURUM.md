@@ -16,11 +16,12 @@
 - **Kullanılmayacak simgeler:** Türk bayrağı ve ay-yıldız (`ay-yildiz` seti, `turk-armalari/ay-yildiz`), Bozkurt, Çift Başlı Kartal. Gerekçe: resmî/siyasi simge, okul platformu, puan olarak kazanılıp kaybedilmesi uygunsuz.
 - **Tarz:** kategori simgeleriyle aynı (64×64, kontur `#1f2937` 3.8, düz renk, palet). İnce tek renk çizgi simgeler (`06-arayuz`) sıcak/oyun gibi tasarım dilinden uzaklaşıp "kurumsal panel" görünümüne kayıyor; arayüz düğmeleri için önerilmedi.
 - Öğrenci oyunlarının içeriği (soru, metin, öğrencinin seçtiği emoji) öğretmen onayı olmadan değiştirilmez. Çizim gösterimi dosyayı değiştirmeden yapılmalı (doğrulanmış anahtar + emoji yedeği, kategori `svg` alanı gibi).
+- **Ad (21 Aralık):** sitenin adı **Oyun Atölyesi** (prototip adı, nihai değil; ürün de nihai değil), oyun türünün adı **Zar ve Soru**. Logoda yazı/harf yok, ad değişse de kullanılabilmeli. Oyun hazırlama ekranının adı "Atölye". Logo: **Kalem taç** (`03-marka/atolye/claude-seti`), Zar ve Soru simgesi: **soru kartı + zar** (`03-marka/set-3/svg/ikili-3.svg`; ikisi de sabit anlamlı, seçicilerde yer almaz); yeni logo seti istenmeyecek.
 - Oyun tek HTML dosyası, internetsiz çalışır; çizimler dosyaya gömülür, dış istek yok.
 
 ## Açık kalanlar (öneri sırası)
 1. ~~Şans kartı simgeleri~~ yayında: kart simgesi kütüphanesi (`CARD_GROUPS`, 72 çizim: 21 kart çizimi + kategori + oyun simgesi, 6 sekme). Kartta `svg` anahtarı (`kat-`/`oyun-` ön ekli olabilir) + `icon` yedek emoji; anahtarsız eski kartlarda tanınan emoji çizimle gösterilir. Seçilen 21: hazine-2, gunes-1, delik-cep-3, ruzgar-3, pusula-3, bilgi-1, paylas-2, pasta-1, ari-2, yagmur-1, balon-3, nazar-3, otobus-3 (beğenilmedi, yeni seçenek istenecek), cay-1, bayram-2, tekrar-1, mola-1, simsek-2, yonca-3, hortum-2, hediye-1. Eksik genel konular (kaza, saat, sihir, gizem, yolculuk, yemek) için yeni çizim istenecek.
-2. Oyun simgesi ve marka (`04-oyun-kapaklari`, `03-marka`): `g.emoji` için anahtar + yedek; galeri betiği bu alanı da aktarmalı; sekme simgesi (favicon).
+2. ~~Oyun simgesi~~ yayında (kapak kütüphanesi). Marka: ilk adaylar (`03-marka`, set-2, set-3) yalnız soru + zar anlattığı için bırakıldı; "Oyun Atölyesi" için **Kalem taç** seçildi (21 Aralık), yayında (21 Aralık).
 3. Soru ve maç sonuçları (`05-sonuclar`), boş ekranlar (`07-bos-durumlar`).
 4. Arayüz simgeleri: yalnız tarza uygun (renkli) bir yaklaşım bulunursa.
 - Bilinen zayıf nokta: "Herkese ver / Herkesten al" bütün arma ailelerinde yalnız alttaki okların yönü ve şerit rengiyle ayrılıyor; küçük karede zor seçiliyor.

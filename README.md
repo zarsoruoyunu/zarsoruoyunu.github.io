@@ -1,6 +1,6 @@
-# Zar ve Soru Oyunu
+# Oyun Atölyesi
 
-Öğrencilerin kutu oyunlarını dijitalleştirmesi için zar ve soru oyunu platformu.
+Öğrencilerin kendi kutu oyununu dijital oyuna dönüştürdüğü site. Bugünkü oyun türü: Zar ve Soru. (Ad prototip adıdır.)
 
 - **Oyna:** https://zarsoruoyunu.github.io/
 - Telefonda, tablette ve bilgisayarda tarayıcıda çalışır; kurulum ya da hesap gerekmez.

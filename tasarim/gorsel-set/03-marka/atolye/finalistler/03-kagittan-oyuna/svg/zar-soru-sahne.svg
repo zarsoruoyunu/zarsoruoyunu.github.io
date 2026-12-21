@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<path d="M7 23L32 30L57 23V48L32 56L7 48Z" fill="#7c3aed" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M7 24Q18 19 32 28Q46 19 57 24V42Q44 39 32 48Q20 39 7 42Z" fill="#99efe9" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M32 29V48" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect transform="rotate(-12 32 20)" x="21" y="9" width="22" height="22" rx="5" fill="#ffc435" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle transform="rotate(-12 32 20)" cx="27" cy="15" r="2.2" fill="#1f2937"/>
+<circle transform="rotate(-12 32 20)" cx="32" cy="20" r="2.2" fill="#1f2937"/>
+<circle transform="rotate(-12 32 20)" cx="37" cy="25" r="2.2" fill="#1f2937"/>
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<rect transform="rotate(-9 25 30)" x="11" y="10" width="29" height="40" rx="5" fill="#99efe9" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="rotate(-9 25 30)" d="M18 21C18 10 34 11 33 20Q33 24 28 26V27H23V24Q30 19 26 18Q23 18 23 21Z" fill="#1f2937"/>
+<circle transform="rotate(-9 25 30)" cx="25" cy="31" r="2.4" fill="#1f2937"/>
+<path transform="rotate(10 48 31)" d="M42 12Q42 8 48 8Q54 8 54 12V43L48 54L42 43Z" fill="#ffc435" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="rotate(10 48 31)" d="M42 17H54M42 42H54" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect transform="rotate(5 28 46)" x="17" y="35" width="22" height="22" rx="5" fill="#7c3aed" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle transform="rotate(5 28 46)" cx="23" cy="41" r="2.2" fill="#fffaf0"/>
+<circle transform="rotate(5 28 46)" cx="28" cy="46" r="2.2" fill="#fffaf0"/>
+<circle transform="rotate(5 28 46)" cx="33" cy="51" r="2.2" fill="#fffaf0"/>
+</svg>
