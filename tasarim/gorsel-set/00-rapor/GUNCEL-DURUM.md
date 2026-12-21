@@ -22,6 +22,6 @@
 ## Açık kalanlar (öneri sırası)
 1. ~~Şans kartı simgeleri~~ yayında: kart simgesi kütüphanesi (`CARD_GROUPS`, 72 çizim: 21 kart çizimi + kategori + oyun simgesi, 6 sekme). Kartta `svg` anahtarı (`kat-`/`oyun-` ön ekli olabilir) + `icon` yedek emoji; anahtarsız eski kartlarda tanınan emoji çizimle gösterilir. Seçilen 21: hazine-2, gunes-1, delik-cep-3, ruzgar-3, pusula-3, bilgi-1, paylas-2, pasta-1, ari-2, yagmur-1, balon-3, nazar-3, otobus-3 (beğenilmedi, yeni seçenek istenecek), cay-1, bayram-2, tekrar-1, mola-1, simsek-2, yonca-3, hortum-2, hediye-1. Eksik genel konular (kaza, saat, sihir, gizem, yolculuk, yemek) için yeni çizim istenecek.
 2. ~~Oyun simgesi~~ yayında (kapak kütüphanesi). Marka: ilk adaylar (`03-marka`, set-2, set-3) yalnız soru + zar anlattığı için bırakıldı; "Oyun Atölyesi" için **Kalem taç** seçildi (21 Aralık), yayında (21 Aralık).
-3. Soru ve maç sonuçları (`05-sonuclar`), boş ekranlar (`07-bos-durumlar`).
+3. Soru ve maç sonuçları (`05-sonuclar`): yayında (21 Aralık). Seçilen 11 çizim `05-sonuclar/secilen/svg`: taş tik/çarpı, kalem roket, kâğıt uçak, kalemli kupa, iki yıldızlı basamak, çalan mor saat (Claude); göz ve Turnuva madalyaları (ChatGPT). Animasyon yok: verilecekse hepsine birlikte verilir. Sırada boş ekranlar (`07-bos-durumlar`).
 4. Arayüz simgeleri: yalnız tarza uygun (renkli) bir yaklaşım bulunursa.
 - Bilinen zayıf nokta: "Herkese ver / Herkesten al" bütün arma ailelerinde yalnız alttaki okların yönü ve şerit rengiyle ayrılıyor; küçük karede zor seçiliyor.

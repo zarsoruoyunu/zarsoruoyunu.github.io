@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<path d="M19 13H7Q6 33 26 33L24 27Q13 26 13 19H20Z" fill="#ffc435" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(64 0) scale(-1 1)" d="M19 13H7Q6 33 26 33L24 27Q13 26 13 19H20Z" fill="#ffc435" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M27 36Q30 46 21 48V52H43V48Q34 46 37 36Z" fill="#ffc435" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 8H49Q48 39 32 39Q16 39 15 8Z" fill="#ffc435" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M45 11Q44 34 28 36Q45 42 47 11Z" fill="#f59e0b"/>
+<path d="M21 14L22 20" fill="none" stroke="#fffaf0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M33 15L36 21L42 22L37 26L38 32L33 29L27 32L28 26L24 22L30 21Z" fill="#1f2937"/>
+<rect x="17" y="48" width="30" height="9" rx="3" fill="#1f2937" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="23" y="50" width="18" height="5" rx="1" fill="#ffc435"/>
+</svg>
