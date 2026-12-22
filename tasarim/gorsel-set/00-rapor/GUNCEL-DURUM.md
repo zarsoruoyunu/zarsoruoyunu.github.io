@@ -1,9 +1,9 @@
-# Güncel durum (20 Aralık 2026, Claude) · eksikleri çıkarmadan önce oku
+# Güncel durum (22 Aralık 2026) · eksikleri çıkarmadan önce oku
 
 `TASARIM-EKSIKLERI.md` bu notun öncesinde yazıldı. Satır numaraları artık geçerli değil; `index.html`'i yeniden oku.
 
 ## Yayında olanlar (yeniden planlama)
-- **Özel kareler** çizim: Başlangıç `set-1/baslangic-2`, Bitiş `set-1/bitis-1`, Şans `set-1/sans-2`, Bonus `set-2/bonus-6`, İleri `set-1/ileri-3`, Geri `set-1/geri-3`, Mola `set-1/mola-2`, Tekrar `set-1/tekrar-1` (klasör: `tasarim/ozel-kareler`). Kodda `SQ_SVGS`, çizim `sqIc()`.
+- **Özel kareler** çizim: Başlangıç `set-1/baslangic-2`, Bitiş `set-1/bitis-1`, Şans `set-1/sans-2`, Bonus `gorsel-set/08-ek-cizimler/bonus/bonus-a` (soru işareti), İleri `set-1/ileri-3`, Geri `set-1/geri-3`, Bekle `mola-claude/bekle-bariyer-kalin`, Tekrar `set-1/tekrar-1` (klasör: `tasarim/ozel-kareler`). Kodda `SQ_SVGS`, çizim `sqIc()`.
 - **Arma (puan)** her yerde aynı çizim: puan satırı, Armalar başlığı, soru ödülü, uçan yazı, maç sonu sıralaması, kurallar listesi, Atölye kare seçimi ve sayımı, inceleme. Kodda `ARMA_SETS`, `armaIc()`.
 - **Arma seçimi:** Atölye > Kurallar > "Oyunun arması". Aileler: Kanatlı Kalkan (`armalar/kanat`, varsayılan), İznik Lalesi (`turk-armalari/lale`), Selçuklu Yıldızı (`turk-armalari/selcuklu`), Koçboynuzu (`turk-armalari/kilim`), Cevher (`armalar/cevher`). Dosyada `settings.arma` anahtarı; bilinmeyen değer `kanat`.
 - Metin olarak kalan yerler bilerek simgesiz: `<option>`, bildirim (toast), kayıt (log), kareye dokununca çıkan açıklama.
@@ -20,9 +20,9 @@
 - Oyun tek HTML dosyası, internetsiz çalışır; çizimler dosyaya gömülür, dış istek yok.
 
 ## Açık kalanlar (öneri sırası)
-1. ~~Şans kartı simgeleri~~ yayında: kart simgesi kütüphanesi (`CARD_GROUPS`, 72 çizim: 21 kart çizimi + kategori + oyun simgesi, 6 sekme). Kartta `svg` anahtarı (`kat-`/`oyun-` ön ekli olabilir) + `icon` yedek emoji; anahtarsız eski kartlarda tanınan emoji çizimle gösterilir. Seçilen 21: hazine-2, gunes-1, delik-cep-3, ruzgar-3, pusula-3, bilgi-1, paylas-2, pasta-1, ari-2, yagmur-1, balon-3, nazar-3, otobus-3 (beğenilmedi, yeni seçenek istenecek), cay-1, bayram-2, tekrar-1, mola-1, simsek-2, yonca-3, hortum-2, hediye-1. Eksik genel konular (kaza, saat, sihir, gizem, yolculuk, yemek) için yeni çizim istenecek.
+1. ~~Şans kartı simgeleri~~ yayında: kart simgesi kütüphanesi (`CARD_GROUPS`, 81 çizim: 30 kart çizimi + kategori + oyun simgesi, 6 sekme). Kartta `svg` anahtarı (`kat-`/`oyun-` ön ekli olabilir) + `icon` yedek emoji; anahtarsız eski kartlarda tanınan emoji çizimle gösterilir. Seçilen 21: hazine-2, gunes-1, delik-cep-3, ruzgar-3, pusula-3, bilgi-1, paylas-2, pasta-1, ari-2, yagmur-1, balon-3, nazar-3, otobus-3 (sonra durakta otobüsle yenilendi), cay-1, bayram-2, tekrar-1, mola-1, simsek-2, yonca-3, hortum-2, hediye-1. Eksik genel konular (kaza, saat, sihir, gizem, yolculuk, yemek) için yeni çizim istenecek.
 2. ~~Oyun simgesi~~ yayında (kapak kütüphanesi). Marka: ilk adaylar (`03-marka`, set-2, set-3) yalnız soru + zar anlattığı için bırakıldı; "Oyun Atölyesi" için **Kalem taç** seçildi (21 Aralık), yayında (21 Aralık).
 3. Soru ve maç sonuçları (`05-sonuclar`): yayında (21 Aralık). Seçilen 11 çizim `05-sonuclar/secilen/svg`: taş tik/çarpı, kalem roket, kâğıt uçak, kalemli kupa, iki yıldızlı basamak, çalan mor saat (Claude); göz ve Turnuva madalyaları (ChatGPT). Animasyon yok: verilecekse hepsine birlikte verilir.
    Boş ekranlar (`07-bos-durumlar`): yayında (22 Aralık). Seçilen 6 çizim `07-bos-durumlar/secilen/svg`: açık kutu, üç renkli kutu, üç noktalı büyüteç + dışında kesik soru işareti, krem soru kartı, mor-sarı şans kartları (Claude); üstü çizili kablosuz (ChatGPT, Sahne). Kesik çizgi "eksik", yeşil + "ekle" demek. Yeni set istenmeyecek.
-4. Arayüz simgeleri: yalnız tarza uygun (renkli) bir yaklaşım bulunursa.
+4. **Sırada:** arayüz simgeleri (`06-arayuz`): düğme ve başlıklarda kalan emojiler, oyunun renkli tarzında. İlk set ince çizgili olduğu için alınmadı.
 - Bilinen zayıf nokta: "Herkese ver / Herkesten al" bütün arma ailelerinde yalnız alttaki okların yönü ve şerit rengiyle ayrılıyor; küçük karede zor seçiliyor.

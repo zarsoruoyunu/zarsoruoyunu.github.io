@@ -1,12 +1,14 @@
 # Tasarım klasörü
 
-Oyunun simge ve görünüm çalışmaları. Çizimler ChatGPT'den, değerlendirme ve oyuna yerleştirme Claude'dan.
+Oyunun simge ve görünüm çalışmaları. Çizimler ChatGPT ve Claude'dan; seçilenleri oyuna Claude yerleştirir.
 **Bu klasör siteye gitmez:** site yalnız oyun, galeri ve öğrenci rehberinden kurulur (`.github/scripts/galeri.py`).
 Oyuna giren simgeler `index.html`'in içine gömülüdür; buradaki dosyalar kaynak ve arşivdir.
 
+**Çizimlerin ne olduğu ve neden seçildiği:** [`SIMGE-REHBERI.html`](SIMGE-REHBERI.html) (indirip tarayıcıda aç).
+
 ## Simge kullanım kuralı (Derman ile kararlaştırıldı, 20 Aralık 2026)
 
-1. **Anlamı sabit simgeler yalnız kendi yerinde kullanılır, hiçbir seçicide yer almaz.** Bunlar: özel kare çizimleri (Başlangıç, Bitiş, Şans destesi, Bonus şimşeği, İleri, Geri, Mola'nın duraklat işareti, Tekrar zar at) ve arma aileleri (arma, kazan, kaybet, herkese ver, herkesten al). Bir grup "Spor" kategorisine duraklat işaretini koyarsa, tahtada o kareyi gören öğrenci "burada bekleyeceğim" sanır; yazının gizlendiği küçük telefon karelerinde bu daha da kötü olur.
+1. **Anlamı sabit simgeler yalnız kendi yerinde kullanılır, hiçbir seçicide yer almaz.** Bunlar: özel kare çizimleri (Başlangıç, Bitiş, Şans destesi, Bonus soru işareti, İleri, Geri, Bekle bariyeri, Tekrar zar at) ve arma aileleri (arma, kazan, kaybet, herkese ver, herkesten al). Bir grup "Spor" kategorisine Bekle bariyerini koyarsa, tahtada o kareyi gören öğrenci "burada bekleyeceğim" sanır; yazının gizlendiği küçük telefon karelerinde bu daha da kötü olur.
 2. **Çizimler tek havuzda durur, ama her seçicinin listesi amacına göre seçilir.**
    - Kategori listesi: ders ve konu anlatan çizimler. Hediye, yonca, yıldız, zar gibi "olay" çizimleri girmez (tahtada özel kare sanılabilir).
    - Şans kartı listesi: olaylar ağırlıklı, konu çizimleri de olabilir (kart görseli tahtada değil, yalnız şans penceresinde görünür).
@@ -37,7 +39,19 @@ Tahtadaki özel kareler (Şans, Bonus, Arma kazan…) ve oyunun puanı "arma" i�
 ChatGPT'ye yaptırılan UI/UX incelemesinin istemi ve ekli PDF'i. Gelen rapor: `E:\Zar ve Soru Oyunu\Raporlar\`.
 
 ## gorsel-set/ (devam ediyor)
-ChatGPT'nin eksik tasarımlar seti: şans kartı çizimleri (oyunda, kart simgesi kütüphanesi), oyun simgeleri, logo, sonuç simgeleri, boş ekranlar, arayüz taslakları. Güncel durum ve kararlar: `gorsel-set/00-rapor/GUNCEL-DURUM.md`.
+Her klasörde ChatGPT ve Claude adayları yan yana durur; oyuna girenler aşağıda. Kararlar ve sıradaki işler: `00-rapor/GUNCEL-DURUM.md`.
+
+| Klasör | Konu | Durum | Oyuna giren |
+|---|---|---|---|
+| `00-rapor` | Durum notu, çizim envanteri, kontrol raporu | güncel | |
+| `01-ozel-kareler` | Özel kareler, ilk deneme | kullanılmadı | `ozel-kareler/` esas |
+| `02-sans-kartlari` | Şans kartı çizimleri | oyunda | üç setten 21 çizim |
+| `03-marka` | Logo, sekme, oyun türü | oyunda | `atolye/claude-seti` (Kalem taç), `set-3/svg/ikili-3.svg` |
+| `04-oyun-kapaklari` | Oyun simgeleri | oyunda | `tematik`, `tematik-2` |
+| `05-sonuclar` | Soru ve maç sonuçları | oyunda | `secilen/svg` |
+| `06-arayuz` | Düğme ve başlık simgeleri | sırada | |
+| `07-bos-durumlar` | Boş ekranlar | oyunda | `secilen/svg` |
+| `08-ek-cizimler` | Bonus, yeni kart çizimleri, otobüs | oyunda | `GUNCEL-DURUM.md` |
 
 Depoya bilerek konmayanlar: `ozel-kareler/ay-yildiz/` ve `ozel-kareler/turk-armalari/` (bayrak, ay-yıldız ve Bozkurt çizimleri içerir; kullanılmayacak). Kullanılan Lale, Selçuklu Yıldızı ve Koçboynuzu çizimleri oyunun içine gömülüdür.
 

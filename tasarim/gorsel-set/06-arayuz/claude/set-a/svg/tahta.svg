@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<path d="M14 6H50Q58 6 58 14V50Q58 58 50 58H14Q6 58 6 50V14Q6 6 14 6Z" fill="#fffaf0" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 9H20Q23 9 23 12V20Q23 23 20 23H12Q9 23 9 20V12Q9 9 12 9Z" fill="#ff5d68"/>
+<path d="M25 9H39Q39 9 39 9V23Q39 23 39 23H25Q25 23 25 23V9Q25 9 25 9Z" fill="#ffc435"/>
+<path d="M44 9H52Q55 9 55 12V20Q55 23 52 23H44Q41 23 41 20V12Q41 9 44 9Z" fill="#3b82f6"/>
+<path d="M41 25H55Q55 25 55 25V39Q55 39 55 39H41Q41 39 41 39V25Q41 25 41 25Z" fill="#22c55e"/>
+<path d="M44 41H52Q55 41 55 44V52Q55 55 52 55H44Q41 55 41 52V44Q41 41 44 41Z" fill="#ffc435"/>
+<path d="M25 41H39Q39 41 39 41V55Q39 55 39 55H25Q25 55 25 55V41Q25 41 25 41Z" fill="#ff5d68"/>
+<path d="M12 41H20Q23 41 23 44V52Q23 55 20 55H12Q9 55 9 52V44Q9 41 12 41Z" fill="#22c55e"/>
+<path d="M9 25H23Q23 25 23 25V39Q23 39 23 39H9Q9 39 9 39V25Q9 25 9 25Z" fill="#3b82f6"/>
+<path d="M24 8V56M40 8V56M8 24H56M8 40H56" fill="none" stroke="#1f2937" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M25.5 25.5H38.5Q38.5 25.5 38.5 25.5V38.5Q38.5 38.5 38.5 38.5H25.5Q25.5 38.5 25.5 38.5V25.5Q25.5 25.5 25.5 25.5Z" fill="#fffaf0"/>
+<path d="M14 6H50Q58 6 58 14V50Q58 58 50 58H14Q6 58 6 50V14Q6 6 14 6Z" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

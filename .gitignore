@@ -1,3 +1,7 @@
 _site/
 .claude/
 __pycache__/
+# Tasarım: klasörlerin zip kopyaları ve bilerek yayınlanmayan çizimler
+tasarim/**/*.zip
+tasarim/ozel-kareler/ay-yildiz/
+tasarim/ozel-kareler/turk-armalari/
