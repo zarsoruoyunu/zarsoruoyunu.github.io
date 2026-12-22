@@ -49,7 +49,7 @@ Her klasörde ChatGPT ve Claude adayları yan yana durur; oyuna girenler aşağ�
 | `03-marka` | Logo, sekme, oyun türü | oyunda | `atolye/claude-seti` (Kalem taç), `set-3/svg/ikili-3.svg` |
 | `04-oyun-kapaklari` | Oyun simgeleri | oyunda | `tematik`, `tematik-2` |
 | `05-sonuclar` | Soru ve maç sonuçları | oyunda | `secilen/svg` |
-| `06-arayuz` | Düğme ve başlık simgeleri | ana düğme oyunda, ötekiler sırada | `claude/ana-dugme/yolunu-ciz.svg` |
+| `06-arayuz` | Düğme ve başlık simgeleri | oyunda | `claude/renkli-baski-tamam/svg`, ana düğme `claude/ana-dugme/yolunu-ciz.svg` |
 | `07-bos-durumlar` | Boş ekranlar | oyunda | `secilen/svg` |
 | `08-ek-cizimler` | Bonus, yeni kart çizimleri, otobüs | oyunda | `GUNCEL-DURUM.md` |
 

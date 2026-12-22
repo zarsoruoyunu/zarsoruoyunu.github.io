@@ -214,7 +214,7 @@
   @media (max-width:640px){ .wsstat{display:contents} }   /* telefonda eski düzen: durumlar düğmelerle aynı satırda */
   .saved{font-size:13px;font-weight:800;color:var(--muted);display:inline-grid;justify-items:end;text-align:right;max-width:9.5em;line-height:1.25}
   .saved>span,.saved::after{grid-area:1/1}
-  .saved::after{content:'💾 Bu tarayıcıya kaydedildi';visibility:hidden}   /* en uzun yazı kadar yer ayırır: yazı değişince başlık zıplamaz */
+  .saved::after{content:'\2003\2003Bu tarayıcıya kaydedildi';visibility:hidden}   /* en uzun yazı kadar yer ayırır: yazı değişince başlık zıplamaz */
   .saved.just{color:var(--good)}
   .saved.fail{color:#fff;background:var(--bad);padding:3px 8px;border-radius:8px}
   .tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;margin-bottom:6px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
@@ -229,6 +229,15 @@
   .pick svg{width:30px;height:30px}
   .ci{display:inline-block;line-height:1}
   .ci svg{display:inline-block;width:1.2em;height:1.2em;vertical-align:-.25em}
+  /* Düğme ve başlık simgeleri: yazıdan biraz büyük, yazıyla ortalı */
+  .ui{flex:none;line-height:0;vertical-align:-.36em;margin-right:.35em}
+  .ui svg{display:block;width:1.45em;height:1.45em}
+  .btn .ui,.ti .ui,.checklist .ui,.rulebox summary .ui{margin-right:0}
+  .ti .ui svg{width:1.2em;height:1.2em}
+  .saved .ui{vertical-align:-.25em}.saved .ui svg{width:1.2em;height:1.2em}
+  .tag .ui{vertical-align:-.3em}.tag .ui svg{width:1.3em;height:1.3em}
+  #galleryQ{background-repeat:no-repeat;background-position:10px center;background-size:22px;padding-left:40px}
+  @media (max-width:560px){ .libitem .bs .ui svg,.wshead .btn .ui svg{width:1.2em;height:1.2em} }   /* telefonda düğmeler karttan taşmasın, üst satır bölünmesin */
   .cell .ic .ci{display:block}   /* karede satır boşluğu eklenmesin: simge emoji kadar yer kaplar, yazı kesilmez */
   .cell .ic .ci svg{display:block;margin:0 auto;width:1.15em;height:1.15em}
   .emojirow{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}
@@ -342,8 +351,9 @@
   .rulebox summary:hover{background:#f5f3ff}
   .rulebox[open] summary{margin-bottom:0}
   /* Açılır-kapanır işareti: kapalıyken aşağı, açıkken yukarı bakan ok */
-  .catsum{display:flex;align-items:center;gap:6px;width:100%;min-height:44px;background:none;border:none;padding:2px 0;font:inherit;font-weight:900;font-size:16px;color:var(--ink);text-align:left;cursor:pointer;flex-wrap:wrap}
-  .catsum .muted{font-weight:700;font-size:14px}
+  .catsum{display:flex;align-items:center;gap:6px;width:100%;min-height:44px;background:none;border:none;padding:2px 0;font:inherit;font-weight:900;font-size:16px;color:var(--ink);text-align:left;cursor:pointer}   /* tek satır: ok alta kaymaz */
+  .catsum>span:first-child{flex:none}
+  .catsum .muted{min-width:0;font-weight:700;font-size:14px}
   .catsum .chev,.simbtn .chev{margin-left:auto}
   .simbtn .chev{margin-left:10px}
   .catsum[aria-expanded="false"] .chev,.simbtn[aria-expanded="false"] .chev{transform:rotate(-45deg)}
@@ -482,13 +492,13 @@
     <span class="cta-tx"><b>Kendi oyununu yap</b><small>Sorularını, tahtanı ve şans kartlarını adım adım hazırla.</small></span>
     <span class="cta-go" aria-hidden="true">→</span>
   </button>
-  <a class="galjump" id="galleryJump" href="#galleryPanel">🏫 Sınıfın oyunlarına git ↓</a>
+  <a class="galjump" id="galleryJump" href="#galleryPanel" data-ui="sinif">Sınıfın oyunlarına git ↓</a>
 
   <div class="homegrid">
     <section class="panel" id="myPanel" aria-labelledby="myTitle">
       <div class="phead">
-        <h2 id="myTitle">📚 Oyunlarım</h2>
-        <button class="btn light small" id="importBtn" type="button">📂 Dosyadan oyun yükle</button>
+        <h2 id="myTitle" data-ui="oyunlarim">Oyunlarım</h2>
+        <button class="btn light small" id="importBtn" type="button" data-ui="ac">Dosyadan oyun yükle</button>
       </div>
       <p class="muted pdesc">Bu cihazda yaptığın ve açtığın oyunlar. Sana gönderilen bir oyun dosyasını (telefonda da) “Dosyadan oyun yükle” ile açabilirsin.</p>
       <div class="lib" id="myList"></div>
@@ -496,10 +506,10 @@
     </section>
 
     <section class="panel hidden" id="galleryPanel" aria-labelledby="galleryTitle">
-      <div class="phead"><h2 id="galleryTitle">🏫 Sınıfın oyunları</h2></div>
+      <div class="phead"><h2 id="galleryTitle" data-ui="sinif">Sınıfın oyunları</h2></div>
       <p class="muted pdesc">Öğretmenin onayladığı oyunlar. “Oyna”ya bas, oyuncuları yaz; oyun hazırlandığı gibi başlar.</p>
       <div id="gallerySearch" class="hidden" style="margin-bottom:10px">
-        <input type="search" id="galleryQ" placeholder="🔍 Oyun ya da hazırlayan ara" aria-label="Galeride ara" autocomplete="off">
+        <input type="search" id="galleryQ" placeholder="Oyun ya da hazırlayan ara" aria-label="Galeride ara" autocomplete="off">
       </div>
       <div class="lib" id="galleryList"></div>
       <button class="btn light hidden" id="galleryMore" type="button" style="margin-top:12px;width:100%"></button>
@@ -511,23 +521,23 @@
       <div class="gi" aria-hidden="true">🎲</div>
       <div class="gt"><b>Zar ve Soru · Örnek oyun</b><span class="muted">Platformu tanımak için hazır bir oyun.</span><span class="muted" id="exStats"></span></div>
       <div class="bs">
-        <button class="btn green small" id="exPlay" type="button">▶ Oyna</button>
-        <button class="btn light small" id="exReview" type="button">👁 İncele</button>
+        <button class="btn green small" id="exPlay" type="button" data-ui="oyna">Oyna</button>
+        <button class="btn light small" id="exReview" type="button" data-ui="incele">İncele</button>
       </div>
     </div>
   </section>
 
   <footer class="homefoot">
-    <a class="btn light small" href="https://zarsoruoyunu.github.io/ogrenci-rehberi.pdf" target="_blank" rel="noopener" style="text-decoration:none">📘 Öğrenci rehberi (PDF)</a>
-    <button class="btn light small finepointer" id="kbdBtn" type="button">⌨️ Klavye kısayolları</button>
+    <a class="btn light small" href="https://zarsoruoyunu.github.io/ogrenci-rehberi.pdf" target="_blank" rel="noopener" style="text-decoration:none" data-ui="rehber">Öğrenci rehberi (PDF)</a>
+    <button class="btn light small finepointer" id="kbdBtn" type="button" data-ui="klavye">Klavye kısayolları</button>
   </footer>
 </section>
 
 <!-- ================= OYUN ATÖLYESİ ================= -->
 <section id="workshop" class="page hidden">
   <div class="wshead">
-    <h1 id="wsTitle">🛠️ Atölye</h1>
-    <div class="wsstat"><span class="saved" id="saved"><span id="savedTxt">💾 Bu tarayıcıya kaydedildi</span></span>
+    <h1 id="wsTitle" data-ui="duzenle">Atölye</h1>
+    <div class="wsstat"><span class="saved" id="saved"><span id="savedTxt" data-ui="kaydet">Bu tarayıcıya kaydedildi</span></span>
     <span class="tag" id="dlState"></span></div>
     <button class="btn light" id="wsCancel" type="button">✕ Vazgeç</button>
     <button class="btn green" id="wsDone" type="button">✔ Kaydet ve çık</button>
@@ -540,11 +550,11 @@
 <!-- ================= İNCELEME (öğretmen için) ================= -->
 <section id="review" class="page hidden">
   <div class="wshead noprint">
-    <h1 id="rvTitle">👁 İnceleme</h1>
-    <button class="btn light" id="rvEdit" type="button">🛠️ Düzenle</button>
-    <button class="btn light" id="rvDownload" type="button">⬇️ İndir</button>
-    <button class="btn light" id="rvPrint" type="button">🖨️ Yazdır</button>
-    <button class="btn light" id="rvPlay" type="button">▶ Oyna</button>
+    <h1 id="rvTitle" data-ui="incele">İnceleme</h1>
+    <button class="btn light" id="rvEdit" type="button" data-ui="duzenle">Düzenle</button>
+    <button class="btn light" id="rvDownload" type="button" data-ui="indir">İndir</button>
+    <button class="btn light" id="rvPrint" type="button" data-ui="yazdir">Yazdır</button>
+    <button class="btn light" id="rvPlay" type="button" data-ui="oyna">Oyna</button>
     <button class="btn green" id="rvClose" type="button">✔ Kapat</button>
   </div>
   <div id="rvBody"></div>
@@ -557,7 +567,7 @@
     <div class="center" id="ctrl">
       <div class="turn" id="turnLbl"></div>
       <div class="die" id="die"></div>
-      <button class="btn" id="rollBtn" type="button">🎲 Zar at</button>
+      <button class="btn" id="rollBtn" type="button" data-ui="zar">Zar at</button>
       <div class="log" id="log"></div>
       <div class="hint">Boşluk tuşu ile de zar atılabilir</div>
     </div>
@@ -571,9 +581,9 @@
       <h3>Kareler</h3>
       <div class="legend" id="legend"></div>
     </div>
-    <button class="btn light" id="rulesBtn" type="button">📜 Kurallar</button>
-    <button class="btn light finepointer" id="kbdBtn2" type="button">⌨️ Klavye kısayolları</button>
-    <button class="btn light" id="endGame" type="button">🏁 Oyunu bitir</button>
+    <button class="btn light" id="rulesBtn" type="button" data-ui="kurallar">Kurallar</button>
+    <button class="btn light finepointer" id="kbdBtn2" type="button" data-ui="klavye">Klavye kısayolları</button>
+    <button class="btn light" id="endGame" type="button" data-ui="bitir">Oyunu bitir</button>
   </aside>
 </section>
 
@@ -908,6 +918,51 @@ const BOS_SVGS={
   sorular:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g transform="rotate(-8 28 31)"><path d="M17 8H37Q44 8 44 15V47Q44 54 37 54H17Q10 54 10 47V15Q10 8 17 8Z" fill="#fff7e6" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 24Q19 16 27 16Q35 16 35 23Q35 28 28 31V36" fill="none" stroke="#7c3aed" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="3.5 5"/><circle cx="28" cy="44" r="2.6" fill="#7c3aed"/></g><circle cx="46" cy="48" r="9.5" fill="#22c55e" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M41.44 48H50.56M46 43.44V52.56" fill="none" stroke="#fffaf0" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   kartlar:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g transform="rotate(-13 32 34)"><path d="M14 11H34Q39 11 39 16V47Q39 52 34 52H14Q9 52 9 47V16Q9 11 14 11Z" fill="#ffc435" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="rotate(10 32 34)"><path d="M26 9H47Q52 9 52 14V46Q52 51 47 51H26Q21 51 21 46V14Q21 9 26 9Z" fill="#7c3aed" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(36 28)"><path d="M-7 -5Q-7 -13 0 -13Q7.5 -13 7.5 -6Q7.5 -1 1 2V6" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-dasharray="3.500 5"/><circle cx="1" cy="13.5" r="3" fill="#fff"/></g></g><circle cx="15" cy="50" r="9.5" fill="#22c55e" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.440000000000001 50H19.56M15 45.44V54.56" fill="none" stroke="#fffaf0" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
 };
+// Arayüz simgeleri (düğme ve başlıklar). Her simgenin tek bir işi vardır; seçicilerde yer almaz.
+const UI_SVGS={
+  'ac':'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M7 49V17Q7 11 13 11H23L30 18H49Q54 18 54 24V49Z" fill="#f59e0b" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M7 49L12 29Q13 25 18 25H54Q59 25 57 31L52 49Q51 54 46 54H12Q6 54 7 49Z" fill="#ffc435" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M31 49V40H23L35 29L45 40H38V49Z" fill="#1f2937"/></svg>',
+  'ara':'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M38 38L51 51" fill="none" stroke="#1f2937" stroke-width="15" stroke-linejoin="round" stroke-linecap="round"/><path d="M38 38L51 51" fill="none" stroke="#ff5d68" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><circle cx="26" cy="26" r="20" fill="#91e5ff" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M15 27Q15 16 26 15" fill="none" stroke="#fffaf0" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg>',
+  'ayar':'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M25 6H39L41 14L48 11L56 23L50 30V34L56 41L48 53L40 50L38 58H26L24 50L16 53L8 41L14 34V30L8 23L16 11L23 14Z" fill="#91e5ff" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="32" cy="32" r="12" fill="#fffaf0" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="32" cy="32" r="5" fill="#ffc435"/></svg>',
+  'bekliyor':'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M16 12H48Q48 24 37 30V34Q48 40 48 52H16Q16 40 27 34V30Q16 24 16 12Z" fill="#fffaf0" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M21 18H43Q40 23 32 28Q24 23 21 18ZM20 49Q32 34 44 49Z" fill="#ffc435"/><rect x="11" y="7" width="42" height="8" rx="4" fill="#99efe9" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><rect x="11" y="49" width="42" height="8" rx="4" fill="#99efe9" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/></svg>',
+  'bitir':'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M9 55V9H41V55Z" fill="#91e5ff" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M9 9L30 15V57L9 51Z" fill="#ffc435" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="23" cy="34" r="2.7" fill="#1f2937"/><path d="M36 26H45V18L58 32L45 46V38H36Z" fill="#ff5d68" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/></svg>',
+  'bos-kare':'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="9" y="9" width="46" height="46" rx="7" fill="#fffaf0"/><path d="M9 21V16Q9 9 16 9H21M29 9H35M43 9H48Q55 9 55 16V21M55 29V35M55 43V48Q55 55 48 55H43M35 55H29M21 55H16Q9 55 9 48V43M9 35V29" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/></svg>',
+  'bos-sayfa':'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect transform="rotate(-9 26 32)" x="11" y="10" width="31" height="44" rx="4" fill="#fffaf0" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M22 46L25 33L47 11Q50 8 53 11L56 14Q59 17 56 20L34 42Z" fill="#ffc435" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M22 46L25 33L34 42Z" fill="#fffaf0" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M42 16L51 25" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/></svg>',
+  'duzenle':'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M7 57L10 37L39 8Q44 4 49 9L55 15Q60 20 55 25L26 54Z" fill="#ffc435" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M7 57L10 37L26 54Z" fill="#fffaf0" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M33 14L39 8Q44 4 49 9L55 15Q60 20 55 25L49 31Z" fill="#ff5d68" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M19 37L32 24" fill="none" stroke="#fffaf0" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M8 56L9 48L16 55Z" fill="#1f2937"/></svg>',
+  'ekstra':'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect transform="rotate(-12 29 32)" x="10" y="13" width="38" height="41" rx="5" fill="#ffc435" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><path transform="rotate(-12 29 32)" d="M18 32H29M18 41H34" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M31 8H51L48 18L54 24H28L34 18Z" fill="#ff5d68" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M41 25V35" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/></svg>',
+  'geri':'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M27 13L6 32L27 51V40H47Q57 40 57 30V12H44V24H27Z" fill="#99efe9" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/></svg>',
+  'incele':'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M6 32Q12 13 32 13Q52 13 58 32Q52 51 32 51Q12 51 6 32Z" fill="#fffaf0" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="32" cy="32" r="15" fill="#91e5ff" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="32" cy="32" r="8" fill="#1f2937"/><circle cx="36" cy="27" r="4" fill="#fffaf0"/></svg>',
+  'indir':'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="7" y="46" width="50" height="11" rx="5" fill="#99efe9" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M24 7H40V23H53L32 43L11 23H24Z" fill="#ffc435" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M30 14V27" fill="none" stroke="#fffaf0" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>',
+  'ipucu':'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M22 44C22 38 13 35 13 25A19 19 0 0 1 51 25C51 35 42 38 42 44Z" fill="#ffc435" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M21 24Q22 16 30 14" fill="none" stroke="#fffaf0" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M32 44V34L26 28M32 34L38 28" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><rect x="22" y="43" width="20" height="13" rx="5" fill="#91e5ff" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M26 50H38" fill="none" stroke="#1f2937" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>',
+  'kareler':'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="6" y="36" width="21" height="21" rx="5" fill="#99efe9" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><rect x="29" y="36" width="21" height="21" rx="5" fill="#fffaf0" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><rect x="29" y="13" width="21" height="21" rx="5" fill="#ffc435" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="16.5" cy="46.5" r="4" fill="#1f2937"/><circle cx="39.5" cy="23.5" r="4" fill="#1f2937"/></svg>',
+  'kaydet':'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M7 14Q7 7 14 7H43L57 21V50Q57 57 50 57H14Q7 57 7 50Z" fill="#7c3aed" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><rect x="18" y="7" width="22" height="18" rx="3" fill="#fffaf0" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M32 13V19" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><rect x="16" y="34" width="32" height="23" rx="3" fill="#fffaf0" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M23 43H40M23 50H32" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/></svg>',
+  'kimlik':'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="6" y="14" width="52" height="38" rx="6" fill="#fffaf0" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><rect x="23" y="7" width="18" height="12" rx="4" fill="#99efe9" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="22" cy="26" r="6" fill="#ffc435" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M12 44q0 -10 10 -10t10 10Z" fill="#ffc435" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M38 28H50M38 37H46" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/></svg>',
+  'klavye':'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="6" y="14" width="52" height="37" rx="7" fill="#91e5ff" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="14" cy="23" r="2.7" fill="#1f2937"/><circle cx="23" cy="23" r="2.7" fill="#1f2937"/><circle cx="32" cy="23" r="2.7" fill="#1f2937"/><circle cx="41" cy="23" r="2.7" fill="#1f2937"/><circle cx="50" cy="23" r="2.7" fill="#1f2937"/><circle cx="14" cy="32" r="2.7" fill="#1f2937"/><circle cx="23" cy="32" r="2.7" fill="#1f2937"/><circle cx="32" cy="32" r="2.7" fill="#1f2937"/><circle cx="41" cy="32" r="2.7" fill="#1f2937"/><circle cx="50" cy="32" r="2.7" fill="#1f2937"/><rect x="17" y="39" width="30" height="6" rx="2" fill="#fffaf0"/></svg>',
+  'kontrol':'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="10" y="11" width="44" height="46" rx="6" fill="#fffaf0" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><rect x="21" y="6" width="22" height="12" rx="4" fill="#ffc435" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="22" cy="30" r="4" fill="#22c55e"/><circle cx="22" cy="44" r="4" fill="#22c55e"/><path d="M32 30H44M32 44H40" fill="none" stroke="#1f2937" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/></svg>',
+  'kopyala':'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="8" y="7" width="34" height="39" rx="5" fill="#99efe9" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><rect x="21" y="18" width="35" height="39" rx="5" fill="#fffaf0" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><rect x="28" y="25" width="21" height="12" rx="3" fill="#ffc435"/><path d="M29 45H46" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/></svg>',
+  'kurallar':'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M15 7H51V50Q51 57 44 57H20V16Z" fill="#fffaf0" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 16V11.500Q20 6 14 6Q7 6 7 12V16Z" fill="#f59e0b" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M44 57Q38 57 38 48H11Q10 57 19 57Z" fill="#ffc435" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 19H43M28 28H43M28 37H38" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  'link':'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M28 21L34 15C45 4 60 19 49 30L43 36M36 43L30 49C19 60 4 45 15 34L21 28" fill="none" stroke="#1f2937" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/><path d="M28 21L34 15C45 4 60 19 49 30L43 36" fill="none" stroke="#ffc435" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M36 43L30 49C19 60 4 45 15 34L21 28" fill="none" stroke="#99efe9" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M23 41L41 23" fill="none" stroke="#1f2937" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></svg>',
+  'notlar':'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="13" y="8" width="37" height="48" rx="5" fill="#ffc435" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M22 8H46Q50 8 50 12V43L37 56H22Z" fill="#fffaf0" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M37 56V43H50Z" fill="#ffc435" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M8 19H17M8 32H17M8 45H17M30 20H42M30 30H37" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/></svg>',
+  'oyna':'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M12 16Q12 5 22 10L54 29Q60 34 54 39L22 57Q12 61 12 51Z" fill="#22c55e" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M12 12Q13 4 22 8L54 26Q59 30 53 33L22 50Q12 55 12 46Z" fill="#fffaf0" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M22 21L39 30L22 39Z" fill="#22c55e"/></svg>',
+  'oyunlarim':'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M6 21L32 8L58 21V45L32 58L6 45Z" fill="#ffc435" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M34 34.500L55.800 23.700V43.700L34 54.600Z" fill="#f59e0b"/><path d="M6 21L32 8L58 21L32 34Z" fill="#99efe9" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 34V58" fill="none" stroke="#1f2937" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="21" r="4.6" fill="#7c3aed" /></svg>',
+  'ozet':'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="7" y="11" width="50" height="42" rx="6" fill="#fffaf0" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M7 24V17Q7 11 13 11H51Q57 11 57 17V24Z" fill="#91e5ff" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><rect x="14" y="31" width="13" height="14" rx="3" fill="#ffc435"/><path d="M34 33H49M34 42H44" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/></svg>',
+  'paylas':'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M7 52Q6 24 32 20V8L58 30L32 52V40Q17 39 7 52Z" fill="#99efe9" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M17 32Q22 26 31 26" fill="none" stroke="#fffaf0" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>',
+  'rehber':'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M6 16Q17 9 32 17Q47 9 58 16V53Q45 48 32 56Q19 48 6 53Z" fill="#99efe9" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M9 9Q20 6 32 14Q44 6 55 9V45Q44 43 32 51Q20 43 9 45Z" fill="#fffaf0" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M32 15V51M16 21L24 23M16 30L24 32" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M39 11V34L45 28L50 32V9Z" fill="#ffc435" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/></svg>',
+  'sil':'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M12 22H52L48 51Q47 57 41 57H23Q17 57 16 51Z" fill="#ff5d68" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M26 31L27 47M38 31L37 47" fill="none" stroke="#fffaf0" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><rect x="23" y="7" width="18" height="12" rx="4" fill="#fffaf0" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><rect x="7" y="14" width="50" height="10" rx="5" fill="#ff5d68" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/></svg>',
+  'sinif':'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M32 13V4" fill="#fffaf0" stroke="#1f2937" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M33 4H46L42 8.500L46 13H33Z" fill="#ff5d68" stroke="#1f2937" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="6" y="33" width="52" height="25" rx="4" fill="#fffaf0" stroke="#1f2937" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 33L32 15L50 33V58H14Z" fill="#ffc435" stroke="#1f2937" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 58V48Q25 41 32 41Q39 41 39 48V58Z" fill="#7c3aed" stroke="#1f2937" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="30" r="4" fill="#fffaf0" /></svg>',
+  'soru':'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g transform="rotate(-9 28 32)"><rect x="9" y="8" width="34" height="46" rx="7" fill="#ffc435" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="rotate(6 36 34)"><rect x="19" y="9" width="35" height="47" rx="7" fill="#fffaf0" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M29 26Q29 19 36.500 19Q44 19 44 26Q44 31 36.500 34V37" fill="none" stroke="#7c3aed" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="36.5" cy="46.5" r="3.4" fill="#7c3aed" /></g></svg>',
+  'sure':'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="24" y="6" width="16" height="8" rx="3" fill="#ffc435" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M47 19L52 14" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="32" cy="35" r="22" fill="#ffc435" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="32" cy="35" r="16" fill="#fffaf0"/><path d="M32 35L41 25" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="32" cy="35" r="3.5" fill="#1f2937"/></svg>',
+  'tahta':'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="7" y="7" width="50" height="50" rx="8" fill="#fffaf0" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M9 26H26V9H38V26H55V38H38V55H26V38H9Z" fill="#99efe9"/><rect x="24" y="24" width="16" height="16" rx="0" fill="#ffc435"/><path d="M24 8V56M40 8V56M8 24H56M8 40H56" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="15.5" cy="15.5" r="4" fill="#1f2937"/><circle cx="48.5" cy="48.5" r="4" fill="#1f2937"/></svg>',
+  'tamam':'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="#15803d" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="32" cy="29" r="22" fill="#22c55e"/><path d="M18 31L28 41L46 22" fill="none" stroke="#fffaf0" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/></svg>',
+  'uyari':'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M26 11Q32 2 38 11L57 46Q61 55 51 55H13Q3 55 7 46Z" fill="#f59e0b" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M26 11Q32 2 38 11L57 46Q58 49 51 49H13Q6 49 7 46Z" fill="#ffc435"/><path d="M26 11Q32 2 38 11L57 46Q61 55 51 55H13Q3 55 7 46Z" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M32 22V34" fill="none" stroke="#1f2937" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><circle cx="32" cy="44" r="3.5" fill="#1f2937"/></svg>',
+  'yazdir':'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="16" y="7" width="32" height="19" rx="3" fill="#fffaf0" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><rect x="6" y="18" width="52" height="29" rx="7" fill="#7c3aed" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="48" cy="27" r="3" fill="#ffc435"/><path d="M13 36H51" fill="none" stroke="#1f2937" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M17 36H47L50 56H14Z" fill="#fffaf0" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M23 46H41" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/></svg>',
+  'yenile':'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M47 13L54 7V29L32 26L38 21A13 13 0 1 0 45 36L56 38A25 25 0 1 1 47 13Z" fill="#99efe9" stroke="#1f2937" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M14 28Q16 19 25 16" fill="none" stroke="#fffaf0" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>'
+};
+Object.assign(UI_SVGS,{sans:SQ_SVGS.chance,zar:COVER_SVGS['oyun-zari'].svg,kupa:RES_SVGS.kupa});   // bunlar sitede zaten var olan çizimler
+// label verilirse ekran okuyucu simgeyi okur; verilmezse simge süstür, yazı yeter
+function uiIc(k,label){ const i=svgIc(UI_SVGS[k]); i.classList.add('ui'); if(label){ i.setAttribute('role','img'); i.setAttribute('aria-label',label) } else i.setAttribute('aria-hidden','true'); return i }
+// Simge + yazı: el(), btn() ve panel() yazı yerine bunu da alır
+function uiT(k,text){ const f=document.createDocumentFragment(); f.append(uiIc(k),text); return f }
+document.querySelectorAll('[data-ui]').forEach(e=>e.prepend(uiIc(e.dataset.ui)));
 const bosIc=k=>{ const b=svgIc(BOS_SVGS[k]); b.className='bosic'; b.setAttribute('aria-hidden','true'); return b };
 // Boş ekran kutusu: çizim + kalın başlık + (varsa) açıklama
 function bosBox(k,head,text){ const e=el('div','empty slim'), tx=el('span'); tx.appendChild(el('b',null,head)); if(text) tx.appendChild(document.createTextNode(text)); e.append(bosIc(k),tx); return e }
@@ -919,7 +974,7 @@ function rvAns(k,text){ const ok=k==='dogru', e=el('span',ok?'rvok':'rvno'), i=r
 function resBtn(ic,text,cls,fn){ const b=btn('',cls+' resb',fn); b.append(resIc(ic),' '+text); return b }
 // Oyun türünün simgesi (soru kartı + zar). Anlamı sabittir: yalnız türün adıyla birlikte kullanılır, seçicilerde yer almaz.
 const TUR_SVG='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect transform="rotate(-10 32 32)" x="10" y="11" width="31" height="40" rx="7" fill="#7c3aed" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path transform="rotate(-10 32 32) translate(25 31) scale(0.84)" d="M-11 -6C-11 -21 11 -21 11 -8C11 -1 5 0 3 4V6H-3V3C-3 -3 5 -3 5 -8C5 -13 -5 -13 -5 -6Z" fill="#fffaf0"/><circle transform="rotate(-10 32 32) translate(25 31) scale(0.84)" cx="0" cy="13" r="3.5" fill="#fffaf0"/><rect transform="rotate(10 32 32) translate(45 40)" x="-13" y="-13" width="26" height="26" rx="6" fill="#ffc435" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><circle transform="rotate(10 32 32) translate(45 40)" cx="-6" cy="-6" r="2.5" fill="#1f2937"/><circle transform="rotate(10 32 32) translate(45 40)" cx="0" cy="0" r="2.5" fill="#1f2937"/><circle transform="rotate(10 32 32) translate(45 40)" cx="6" cy="6" r="2.5" fill="#1f2937"/></svg>';
-function setWsTitle(){ const t=$('wsTitle'); t.innerHTML=''; t.append('🛠️ ',gameIc(CUR),' '+gTitle(CUR)) }
+function setWsTitle(){ const t=$('wsTitle'); t.innerHTML=''; t.append(uiIc('duzenle'),gameIc(CUR),' '+gTitle(CUR)) }
 
 function catSvg(c){ return c&&typeof c.svg==='string'&&Object.prototype.hasOwnProperty.call(CAT_SVGS,c.svg)?CAT_SVGS[c.svg]:null }
 function newCat(i,color){ const k=CAT_DEFAULT_SVG[i%CAT_DEFAULT_SVG.length]; return {name:'Kategori '+(i+1),icon:CAT_SVGS[k].emoji,svg:k,color,questions:[]} }
@@ -1060,10 +1115,10 @@ const str = (v,max)=>typeof v==='string'?v.slice(0,max):'';
 const int = (v,lo,hi,d)=>{v=Math.round(+v);return Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):d};
 const newId = ()=>'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const gTitle = g=>(g.title||'').trim()||'Adsız Oyun';
-function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text instanceof Node)e.append(text);else if(text!=null)e.textContent=text;return e}
 function btn(text,cls,onclick){const b=el('button',cls,text);b.type='button';if(onclick)b.onclick=onclick;return b}
 // Simgesi dar ekranda gizlenebilen düğme
-function icBtn(ic,text,cls,onclick){const b=btn(null,cls,onclick);b.append(el('span','ic',ic),text);return b}
+function icBtn(ic,text,cls,onclick){const b=btn(null,cls,onclick);const i=uiIc(ic);i.classList.add('ic');b.append(i,text);return b}
 function panel(title){const p=el('div','panel');if(title)p.appendChild(el('h2',null,title));return p}
 function help(text){return el('div','help',text)}
 function field(label,control,cls){const w=el(control.tagName==='INPUT'||control.tagName==='SELECT'||control.tagName==='TEXTAREA'?'label':'div','f'+(cls?' '+cls:''));w.append(el('span',null,label),control);return w}
@@ -1265,13 +1320,13 @@ function persist(){
 function savedLabel(){
   const s=$('saved'); clearTimeout(s.t); s.classList.remove('just');
   s.classList.toggle('fail',!SAVE_OK);
-  $('savedTxt').textContent=SAVE_OK?'💾 Bu tarayıcıya kaydedildi':'⚠️ Kaydedilemedi! Oyununu “Oyunumu indir” ile dosya olarak sakla';
+  $('savedTxt').replaceChildren(SAVE_OK?uiT('kaydet','Bu tarayıcıya kaydedildi'):uiT('uyari','Kaydedilemedi! Oyununu “Oyunumu indir” ile dosya olarak sakla'));
 }
 function touch(){
   CUR.updatedAt=Date.now();
   if(CUR.id==='ornek'){ store.set('exampleSettings',CUR.settings); store.set('exampleShape',CUR.shape); return }
   clearTimeout(saveTimer);
-  { const s=$('saved'); if(SAVE_OK&&s){ clearTimeout(s.t); s.classList.remove('just'); $('savedTxt').textContent='⏳ Kaydediliyor…' } }   // yazarken: henüz kaydedilmedi
+  { const s=$('saved'); if(SAVE_OK&&s){ clearTimeout(s.t); s.classList.remove('just'); $('savedTxt').replaceChildren(uiT('bekliyor','Kaydediliyor…')) } }   // yazarken: henüz kaydedilmedi
   saveTimer=setTimeout(()=>{
     const ok=persist(); savedLabel();
     if(ok){ const s=$('saved'); $('savedTxt').textContent='✓ Kaydedildi'; s.classList.add('just'); s.t=setTimeout(savedLabel,1500) }
@@ -1285,13 +1340,14 @@ function mergeExp(){ const s=store.get('exported'); if(s&&typeof s==='object') f
 function saveExp(){ mergeExp(); store.set('exported',EXP) }   // öteki sekmenin indirme kaydını silmesin
 function dlState(g){
   if(!g||g.id==='ornek') return null;
-  if(!EXP[g.id]) return {cls:'y',text:'⬇️ Henüz indirilmedi'};
-  if((g.updatedAt||0)>EXP[g.id]) return {cls:'y',text:'⚠️ İndirilmemiş değişiklikler var'};
+  if(!EXP[g.id]) return {cls:'y',ic:'indir',text:'Henüz indirilmedi'};
+  if((g.updatedAt||0)>EXP[g.id]) return {cls:'y',ic:'uyari',text:'İndirilmemiş değişiklikler var'};
   return {cls:'g',text:'✓ Son hâli indirildi'};
 }
+const dlText=st=>st.ic?uiT(st.ic,st.text):st.text;
 function showDlState(){
   const st=dlState(CUR);
-  [$('dlState'),$('curDl')].forEach(e=>{ if(!e) return; e.classList.toggle('hidden',!st); if(st){ e.className='tag '+st.cls; e.textContent=st.text } });
+  [$('dlState'),$('curDl')].forEach(e=>{ if(!e) return; e.classList.toggle('hidden',!st); if(st){ e.className='tag '+st.cls; e.replaceChildren(dlText(st)) } });
 }
 window.addEventListener('pagehide',flush);
 // Başka sekme kaydedince bu sekme de güncellensin (ana ekrandaysa liste hemen yenilenir).
@@ -1432,8 +1488,8 @@ function rulesList(g){
   return L;
 }
 // Kurallar metin olarak üretilir (yazdırma ve inceleme için); listede baştaki sistem simgesi çizimle değişir.
-function fillRules(ul,g){ ul.innerHTML=''; const lead={'🎁':'chance','🚩':'start','🏁':'finish'}; Object.keys(EFFECTS).forEach(k=>lead[EFFECTS[k].icon]=k);
-  rulesList(g).forEach(t=>{ const li=el('li'), k=Object.keys(lead).find(e=>t.startsWith(e+' ')); if(k){ li.append(sqIc(lead[k],g),t.slice(k.length)) } else li.textContent=t; ul.appendChild(li) }) }
+function fillRules(ul,g){ ul.innerHTML=''; const lead={'🎁':'chance','🚩':'start','🏁':'finish'}, ui={'⏱️':'sure','📌':'ekstra','🏆':'kupa'}; Object.assign(lead,ui); Object.keys(EFFECTS).forEach(k=>lead[EFFECTS[k].icon]=k);
+  rulesList(g).forEach(t=>{ const li=el('li'), k=Object.keys(lead).find(e=>t.startsWith(e+' ')); if(k){ li.append(ui[k]?svgIc(UI_SVGS[ui[k]]):sqIc(lead[k],g),t.slice(k.length)) } else li.textContent=t; ul.appendChild(li) }) }
 function cellInfo(sq,g){
   switch(sq.type){
     case 'start': return {icon:'🚩',label:'Başlangıç',big:true};
@@ -1605,7 +1661,7 @@ function placeExample(first){
 function renderMyGames(){
   const list=$('myList'), more=$('myMore'); list.innerHTML='';
   const games=LIB.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
-  $('myTitle').textContent='📚 Oyunlarım'+(games.length?' ('+games.length+')':'');
+  $('myTitle').replaceChildren(uiT('oyunlarim','Oyunlarım'+(games.length?' ('+games.length+')':'')));
   if(!games.length){
     // Boşken kısa: telefonda örnek oyun ve galeri kaydırmadan görünsün.
     list.appendChild(bosBox('oyunlarim','Henüz bir oyunun yok.','Yukarıdan yeni oyun yap ya da sana gönderilen oyun dosyasını “Dosyadan oyun yükle” ile aç.')); more.classList.add('hidden'); placeExample(true); return;
@@ -1620,20 +1676,20 @@ function myGameItem(g){
   const gt=el('div','gt'); gt.append(el('b',null,gTitle(g)));
   if(g.authors) gt.append(el('span','muted',g.authors));
   gt.append(el('span','muted',gameStats(g)));
-  const st=dlState(g); if(st) gt.append(el('span','tag '+st.cls,st.text));
+  const st=dlState(g); if(st) gt.append(el('span','tag '+st.cls,dlText(st)));
   const bs=el('div','bs');
   bs.append(
-    icBtn('▶','Oyna','btn green small',()=>playModal(g)),
-    icBtn('🛠️','Düzenle','btn small',()=>{ selectForPlay(g); openWorkshop('info') }),
-    icBtn('👁','İncele','btn light small',()=>openReview(g,'home')));
+    icBtn('oyna','Oyna','btn green small',()=>playModal(g)),
+    icBtn('duzenle','Düzenle','btn small',()=>{ selectForPlay(g); openWorkshop('info') }),
+    icBtn('incele','İncele','btn light small',()=>openReview(g,'home')));
   const moreRow=el('div','more-row hidden');
   moreRow.append(
-    btn('⬇️ Dosya olarak indir','btn light small',()=>{ exportGame(g); renderMyGames() }),
-    btn('⧉ Kopyala','btn light small',()=>{
+    btn(uiT('indir','Dosya olarak indir'),'btn light small',()=>{ exportGame(g); renderMyGames() }),
+    btn(uiT('kopyala','Kopyala'),'btn light small',()=>{
       const c=clone(g); c.id=newId(); delete c.origin; c.title=gTitle(g).slice(0,32)+' (kopya)';
       addGame(c); HL=c.id; renderMyGames(); toast('Kopya oluşturuldu');
     }),
-    btn('🗑️ Sil','btn light small',()=>confirmBox('Oyun silinsin mi?','“'+gTitle(g)+'” bu cihazdan silinecek. Bu geri alınamaz. Saklamak istiyorsan önce “Dosya olarak indir”e bas.','Sil',()=>{
+    btn(uiT('sil','Sil'),'btn light small',()=>confirmBox('Oyun silinsin mi?','“'+gTitle(g)+'” bu cihazdan silinecek. Bu geri alınamaz. Saklamak istiyorsan önce “Dosya olarak indir”e bas.','Sil',()=>{
       removeGame(g); if(CUR===g) CUR=EXAMPLE; persist(); renderMyGames(); toast('Oyun silindi');
     })));
   const mb=btn('⋯','btn light small more',()=>{ moreRow.classList.toggle('hidden'); mb.setAttribute('aria-expanded',String(!moreRow.classList.contains('hidden'))) });
@@ -1650,7 +1706,7 @@ function focusMyGame(id){
 }
 function showShortcuts(){
   const m=openModal(), body=el('div','mbody');
-  m.append(modalHead('⌨️ Klavye kısayolları','#7c3aed',true),body);
+  m.append(modalHead(el('span',null,uiT('klavye','Klavye kısayolları')),'#7c3aed',true),body);
   body.appendChild(el('p','mtext','Bilgisayarda oyunu fare yerine klavyeyle de yönetebilirsin; projeksiyonda oynarken işe yarar.'));
   const t=el('div','kbdlist');
   [['Boşluk','Oyun ekranında zar atar (Tab ile bir düğme seçiliyse o düğmeye basar)'],['A B C D','Soru açıkken şık seçer (1 2 3 4 de olur)'],['Enter','Seçili düğmeye basar, örneğin cevaptan sonra “Devam”'],['Esc','Sağ üstünde ✕ olan pencereyi kapatır'],['Tab','Düğmeler arasında gezinir; seçili düğmenin etrafında mavi çerçeve görünür']]
@@ -1676,9 +1732,9 @@ function newGameModal(fromEdit){
   let from='blank';
   const choice=el('div','choice');
   const mk=(key,icon,title,sub)=>{ const b=btn('','tbtn'+(from===key?' on':''),()=>{from=key;choice.querySelectorAll('.tbtn').forEach(x=>x.classList.toggle('on',x===b))});
-    const t=el('span'); t.append(el('b',null,title),el('br'),el('span','muted',sub)); b.append(el('span','ti',icon),t); choice.appendChild(b) };
-  mk('blank','📄','Kendi oyunumu yazacağım','Tahta ve şans kartları hazır gelir, sorular boş. Soruları sen yazarsın.');
-  mk('example','📋','Örnek oyunun kopyası','Hazır sorular gelir. Örnek oyunun nasıl hazırlandığına bakmak içindir.');
+    const t=el('span'); t.append(el('b',null,title),el('br'),el('span','muted',sub)); b.append(el('span','ti',uiIc(icon)),t); choice.appendChild(b) };
+  mk('blank','bos-sayfa','Kendi oyunumu yazacağım','Tahta ve şans kartları hazır gelir, sorular boş. Soruları sen yazarsın.');
+  mk('example','kopyala','Örnek oyunun kopyası','Hazır sorular gelir. Örnek oyunun nasıl hazırlandığına bakmak içindir.');
   body.appendChild(el('div','f wide',null)).appendChild(el('span',null,'Nereden başlayalım?'));
   body.appendChild(choice);
   const foot=el('div','mfoot');
@@ -1709,10 +1765,10 @@ function openWorkshop(tab,opts){
   WS_CAT=Math.min(WS_CAT,CUR.categories.length-1);
   show('workshop'); renderWorkshop(); savedLabel();
 }
-const exitLabel=()=>WS_RETURN==='review'?'↩ İncelemeye dön':'✔ Kaydet ve çık';   // otomatik kayıt; indirme/teslim değildir
+const exitLabel=()=>WS_RETURN==='review'?uiT('geri','İncelemeye dön'):'✔ Kaydet ve çık';   // otomatik kayıt; indirme/teslim değildir
 function renderWorkshop(){
   showDlState();
-  $('wsDone').textContent=exitLabel();
+  $('wsDone').replaceChildren(exitLabel());
   setWsTitle();
   const tabs=$('wsTabs'); tabs.innerHTML='';
   WS_TABS.forEach(([k,label],i)=>{
@@ -1726,7 +1782,7 @@ function renderWorkshop(){
   ({info:tabInfo,cats:tabCats,board:tabBoard,cards:tabCards,rules:tabRules,share:tabShare})[WS_TAB](body);
   const idx=WS_TABS.findIndex(t=>t[0]===WS_TAB), nav=el('div','stepnav');
   nav.appendChild(idx>0?btn('← '+WS_TABS[idx-1][1],'btn light',()=>{WS_TAB=WS_TABS[idx-1][0];renderWorkshop();window.scrollTo(0,0)}):el('span'));
-  nav.appendChild(idx<WS_TABS.length-1?btn('Sonraki: '+WS_TABS[idx+1][1]+' →','btn',()=>{WS_TAB=WS_TABS[idx+1][0];renderWorkshop();window.scrollTo(0,0)}):btn(WS_RETURN==='review'?'↩ İncelemeye dön':'✔ Kaydet, ana ekrana dön','btn green',leaveWorkshop));
+  nav.appendChild(idx<WS_TABS.length-1?btn('Sonraki: '+WS_TABS[idx+1][1]+' →','btn',()=>{WS_TAB=WS_TABS[idx+1][0];renderWorkshop();window.scrollTo(0,0)}):btn(WS_RETURN==='review'?uiT('geri','İncelemeye dön'):'✔ Kaydet, ana ekrana dön','btn green',leaveWorkshop));
   body.appendChild(nav);
 }
 function leaveWorkshop(){
@@ -1858,7 +1914,7 @@ function catPicker(cat,changed){
 /* ---- 1. Oyun bilgisi ---- */
 function tabInfo(box){
   box.appendChild(help('Önce oyununa bir ad ver. Bu bilgiler ana ekranda görünür. Yaptığın her değişiklik otomatik kaydedilir.'));
-  const p=panel('🏷️ Oyunun kimliği');
+  const p=panel(uiT('kimlik','Oyunun kimliği'));
   p.appendChild(field('Oyunun adı',textIn(CUR.title,40,'Örn: Uzay Macerası',v=>{CUR.title=v;setWsTitle()}),'wide'));
   p.appendChild(field('Kısa açıklama (isteğe bağlı)',textIn(CUR.subtitle,80,'Örn: Gezegenleri dolaş, soruları bil!',v=>CUR.subtitle=v),'wide'));
   p.appendChild(field('Grup adı / hazırlayanlar (soyad yazma)',textIn(CUR.authors,120,'Örn: 5-A Grup 2 ya da Elif, Kerem, Zeynep',v=>CUR.authors=v),'wide'));
@@ -1897,11 +1953,11 @@ function tabCats(box){
   // Ayarlar (ad, simge, renk) açılır-kapanır: hazır kategoride kapalı gelir, sorulara hemen ulaşılır (telefonda ~1.400 px kaydırma gerekmez).
   const body=el('div','catbody'), open=CAT_OPEN.has(cat)?CAT_OPEN.get(cat):catNeedsSetup(cat);
   const sum=btn('','catsum',()=>{ const o=body.classList.toggle('hidden')===false; CAT_OPEN.set(cat,o); sum.setAttribute('aria-expanded',o) });
-  sum.append(el('span',null,'⚙️ Kategori ayarları'),el('span','muted',' · adı, simgesi, rengi'),el('span','chev'));
+  sum.append(el('span',null,uiT('ayar','Kategori ayarları')),el('span','muted',' · adı, simgesi, rengi'),el('span','chev'));
   sum.setAttribute('aria-expanded',open); sum.setAttribute('aria-controls','catbody'); body.id='catbody'; body.classList.toggle('hidden',!open);
   // Aynı simge ve aynı renkteki iki kategori tahtada ayırt edilemez: uyar (engelleme)
   const dupEl=el('div','qwarn');
-  const drawDup=()=>{ const o=catTwin(CUR,cat); dupEl.textContent=o?'⚠️ “'+(o.name.trim()||'Kategori')+'” kategorisiyle simgesi ve rengi aynı; tahtada karışabilir. Birinin rengini ya da simgesini değiştir.':''; dupEl.classList.toggle('hidden',!o) };
+  const drawDup=()=>{ const o=catTwin(CUR,cat); dupEl.replaceChildren(o?uiT('uyari','“'+(o.name.trim()||'Kategori')+'” kategorisiyle simgesi ve rengi aynı; tahtada karışabilir. Birinin rengini ya da simgesini değiştir.'):''); dupEl.classList.toggle('hidden',!o) };
   drawDup();
   p.append(sum,dupEl,body);
   const row=el('div','row');
@@ -1920,7 +1976,7 @@ function tabCats(box){
   CAT_COLORS.forEach(col=>{ const on=cat.color===col, nm=COLOR_NAMES[col]||col; const s=btn(on?'✓':'','swatch'+(on?' on':''),()=>{cat.color=col;touch();renderWorkshop();requestAnimationFrame(()=>{ const f=document.querySelector('.swatch.on'); if(f) f.focus({preventScroll:true}) })}); s.style.background=col; s.style.color=inkOn(col); s.title=nm; s.setAttribute('aria-label',nm); s.setAttribute('aria-pressed',on); sw.appendChild(s) });
   const rf=field('Rengi',sw,'wide'); rf.style.marginTop='12px'; body.appendChild(rf);
   if(CUR.categories.length>1){
-    const del=btn('🗑️ Bu kategoriyi sil','btn light small',()=>confirmBox('Kategori silinsin mi?','“'+(cat.name||'Kategori')+'” ve içindeki '+cat.questions.length+' soru silinecek. Tahtadaki bu kategorinin kareleri diğer kategorilere dağıtılacak.','Sil',()=>{
+    const del=btn(uiT('sil','Bu kategoriyi sil'),'btn light small',()=>confirmBox('Kategori silinsin mi?','“'+(cat.name||'Kategori')+'” ve içindeki '+cat.questions.length+' soru silinecek. Tahtadaki bu kategorinin kareleri diğer kategorilere dağıtılacak.','Sil',()=>{
       const di=WS_CAT; CUR.categories.splice(di,1); let r=0; const n=CUR.categories.length;
       CUR.squares.forEach(s=>{ if(s.type==='q'){ if(s.cat===di){ s.cat=r%n; r++ } else if(s.cat>di) s.cat-- } });
       WS_CAT=Math.max(0,di-1); touch(); renderWorkshop();
@@ -1929,7 +1985,7 @@ function tabCats(box){
   }
   box.appendChild(p);
 
-  const qp=panel('📝 '+(cat.name||'Kategori')+' soruları');
+  const qp=panel(uiT('soru',(cat.name||'Kategori')+' soruları'));
   const addQ=()=>{
     if(cat.questions.length>=MAX_Q){ toast('Bir kategoride en fazla '+MAX_Q+' soru olabilir.'); return }
     const nq={q:'',a:'',wrong:[]}; cat.questions.push(nq); Q_OPEN.add(nq); touch(); renderWorkshop();
@@ -1973,19 +2029,19 @@ function qCard(cat,q,qi,onCount){
   });
   head.setAttribute('aria-expanded',Q_OPEN.has(q)); head.setAttribute('aria-controls',bodyId);
   head.append(el('span','chev'),el('span','qnum','Soru '+(qi+1)),sum,tag);
-  top.append(head,btn('🗑️ Sil','btn light small',()=>confirmBox('Soru silinsin mi?','“'+(q.q.trim()||'Boş soru').slice(0,80)+'” silinecek.','Sil',()=>{cat.questions.splice(qi,1);Q_OPEN.delete(q);touch();renderWorkshop()})));
+  top.append(head,btn(uiT('sil','Sil'),'btn light small',()=>confirmBox('Soru silinsin mi?','“'+(q.q.trim()||'Boş soru').slice(0,80)+'” silinecek.','Sil',()=>{cat.questions.splice(qi,1);Q_OPEN.delete(q);touch();renderWorkshop()})));
   const grid=el('div','qgrid'); grid.id=bodyId; const warn=el('div','qwarn');
   const lab=(text,ctrl,full)=>{ const l=el('label','fl'+(full?' full':'')); l.append(typeof text==='string'?el('span',null,text):text,ctrl); grid.appendChild(l); return ctrl };
   const ansLab=(k,text)=>{ const s=el('span','anslab'); s.append(resIc(k),text); return s };
   const upd=()=>{
     const wr=q.wrong.filter(w=>(w||'').trim());
     const qt=q.q.trim(); sum.textContent=qt||'(soru yazılmadı)'; sum.classList.toggle('qempty',!qt); sum.title=qt;
-    const setTag=(cls,long,short)=>{ tag.className='tag'+(cls?' '+cls:''); tag.innerHTML=''; tag.append(el('span','tl',long),el('span','ts',short)); tag.title=long };
+    const setTag=(cls,long,short,ic)=>{ tag.className='tag'+(cls?' '+cls:''); tag.innerHTML=''; if(ic) tag.append(uiIc(ic)); tag.append(el('span','tl',long),el('span','ts',short)); tag.title=long };
     const open=qType(q)==='open'; card.classList.toggle('op',open);
     bMc.setAttribute('aria-pressed',!open); bOp.setAttribute('aria-pressed',open);
-    if(!qValid(q)){ setTag('r','⚠️ Eksik','⚠️ Eksik'); warn.textContent='Soru ve doğru cevap yazılmadan bu soru oyunda çıkmaz.' }
+    if(!qValid(q)){ setTag('r','Eksik','Eksik','uyari'); warn.textContent='Soru ve doğru cevap yazılmadan bu soru oyunda çıkmaz.' }
     else if(open){ setTag('y','Açık uçlu','Açık uçlu'); warn.textContent='' }
-    else if(!wr.length){ setTag('r','⚠️ Yanlış cevap yok','⚠️ Şık yok'); warn.textContent='Çoktan seçmeli soruya en az bir yanlış cevap yaz ya da “Açık uçlu”yu seç.' }
+    else if(!wr.length){ setTag('r','Yanlış cevap yok','Şık yok','uyari'); warn.textContent='Çoktan seçmeli soruya en az bir yanlış cevap yaz ya da “Açık uçlu”yu seç.' }
     else { setTag('','Çoktan seçmeli · '+(wr.length+1)+' şık',(wr.length+1)+' şık'); warn.textContent='' }
     const a=q.a.trim().toLocaleLowerCase('tr');
     if(a && wr.some(w=>w.trim().toLocaleLowerCase('tr')===a)) warn.textContent='Yanlış cevaplardan biri doğru cevapla aynı. Onu değiştir.';
@@ -2011,7 +2067,7 @@ function qCard(cat,q,qi,onCount){
   const bMc=btn('Çoktan seçmeli','qt',()=>setType('mc')), bOp=btn('Açık uçlu','qt',()=>setType('open'));
   typ.append(el('span','qtl','Soru türü:'),bMc,bOp); grid.appendChild(typ);
   const a=lab(ansLab('dogru','Doğru cevap'),textIn(q.a,120,'Doğru cevap',v=>{q.a=v;upd()}),true); a.classList.add('in-ok');
-  grid.appendChild(el('div','qhint full','💬 Cevap kısa ve tek olsun (bir sayı ya da bir kelime gibi). Oyunda doğru cevap gösterilir; oyuncular “Bildi” ya da “Bilemedi” der.'));
+  grid.appendChild(el('div','qhint full',uiT('ipucu','Cevap kısa ve tek olsun (bir sayı ya da bir kelime gibi). Oyunda doğru cevap gösterilir; oyuncular “Bildi” ya da “Bilemedi” der.')));
   for(let k=0;k<3;k++){
     const w=lab(ansLab('yanlis','Yanlış cevap '+(k+1)),textIn(q.wrong[k]||'',120,k===0?'Yanlış bir cevap':'Boş bırakılabilir',v=>{q.wrong[k]=v;upd()}),false);
     w.classList.add('in-no'); w.closest('label').classList.add('wl'); wIns.push(w);
@@ -2022,7 +2078,7 @@ function qCard(cat,q,qi,onCount){
 /* ---- 3. Tahta ---- */
 function tabBoard(box){
   box.appendChild(help('Önce tahtanın şeklini seç. Sonra tahtadaki bir kareye dokun ve o karede ne olacağını seç. İlk kare (Başlangıç) değiştirilemez; Kare şekli dışındaki tahtalarda son kare Bitiş olur.'));
-  const sp=panel('🗺️ Tahtanın şekli'); const shapes=el('div','shapes');
+  const sp=panel(uiT('tahta','Tahtanın şekli')); const shapes=el('div','shapes');
   Object.keys(SHAPES).forEach(k=>{
     const b=btn('','shape'+(k===CUR.shape?' on':''),()=>{
       if(k===CUR.shape) return;
@@ -2034,10 +2090,10 @@ function tabBoard(box){
   });
   sp.appendChild(shapes); box.appendChild(sp);
 
-  const bp=panel('🎯 Kareler'); const board=el('div','board'); board.id='wsBoard';
+  const bp=panel(uiT('kareler','Kareler')); const board=el('div','board'); board.id='wsBoard';
   const counts=el('div','counts'); const warns=el('div');
   bp.append(board,counts,warns);
-  const auto=btn('🎲 Kareleri otomatik dağıt','btn light',()=>confirmBox('Kareler yeniden dağıtılsın mı?','Tahtadaki tüm kareler sırayla kategorilere ve özel karelere yeniden dağıtılacak. Elle yaptığın değişiklikler kaybolur.','Dağıt',()=>{
+  const auto=btn(uiT('zar','Kareleri otomatik dağıt'),'btn light',()=>confirmBox('Kareler yeniden dağıtılsın mı?','Tahtadaki tüm kareler sırayla kategorilere ve özel karelere yeniden dağıtılacak. Elle yaptığın değişiklikler kaybolur.','Dağıt',()=>{
     CUR.squares=autoSquares(CUR.shape,CUR.categories.length); touch(); renderWorkshop();
   }));
   auto.style.marginTop='12px'; bp.appendChild(auto);
@@ -2046,7 +2102,7 @@ function tabBoard(box){
 }
 function drawWsBoard(){
   const board=$('wsBoard'); if(!board) return;
-  const center=el('div','center'); center.appendChild(el('div','chint','Bir kareye dokun ve ne olacağını seç 👆'));
+  const center=el('div','center'); center.appendChild(el('div','chint','Bir kareye dokun ve ne olacağını seç'));
   renderBoard(board,CUR,{onCell:editSquare,numbers:true,center});
   const counts=board.nextElementSibling, warns=counts.nextElementSibling;
   counts.innerHTML=''; warns.innerHTML='';
@@ -2055,11 +2111,11 @@ function drawWsBoard(){
   const ctag=(k,t)=>{ const e=el('span','tag'); e.append(sqIc(k,CUR),' '+t); counts.appendChild(e) };
   if(tally.chance) ctag('chance','Şans: '+tally.chance);
   Object.keys(EFFECTS).forEach(k=>{ if(tally[k]) ctag(k,EFFECTS[k].name+': '+tally[k]) });
-  if(tally.empty) counts.appendChild(el('span','tag','⬜ Boş: '+tally.empty));
+  if(tally.empty) counts.appendChild(el('span','tag',uiT('bos-kare','Boş: '+tally.empty)));
   const W=[];
   CUR.categories.forEach((c,i)=>{ if(!tally['q'+i]) W.push('“'+c.name+'” kategorisinin tahtada hiç karesi yok, bu yüzden soruları sadece bonus sorularda çıkar.'); else if(!c.questions.some(qValid)) W.push('“'+c.name+'” karelerine gelen oyuncu başka bir kategoriden soru alır, çünkü bu kategoride henüz soru yok.') });
   if(tally.chance && !CUR.cards.length) W.push('Tahtada şans karesi var ama hiç şans kartı yok. “Şans kartları” adımında kart ekle.');
-  W.forEach(w=>warns.appendChild(el('div','warn','⚠️ '+w)));
+  W.forEach(w=>warns.appendChild(el('div','warn',uiT('uyari',w))));
 }
 function editSquare(i){
   const sq=CUR.squares[i];
@@ -2075,7 +2131,7 @@ function editSquare(i){
   CUR.categories.forEach((c,ci)=>opt(catIc(c),c.name+' sorusu',s=>s.type==='q'&&s.cat===ci,()=>({type:'q',cat:ci})));
   opt(sqIc('chance',CUR),'Şans kartı',s=>s.type==='chance',()=>({type:'chance'}));
   Object.keys(EFFECTS).forEach(k=>{ const E=EFFECTS[k]; opt(sqIc(k,CUR),E.name,s=>s.type===k,()=>E.hasN?{type:k,n:E.def}:{type:k}) });
-  opt('⬜','Boş kare',s=>s.type==='empty',()=>({type:'empty'}));
+  opt(uiIc('bos-kare'),'Boş kare',s=>s.type==='empty',()=>({type:'empty'}));
   body.appendChild(grid);
   const step=el('div','stepper'); step.style.marginTop='14px';
   const val=el('b');
@@ -2099,7 +2155,7 @@ function editSquare(i){
 /* ---- 4. Şans kartları ---- */
 function tabCards(box){
   box.appendChild(help('Şans karesine gelen oyuncu bu kartlardan birini rastgele çeker. Kartın başlığını ve kısa hikâyesini sen yaz, kart çekilince ne olacağını listeden seç.'));
-  const p=panel('🎁 Şans kartları ('+CUR.cards.length+')');
+  const p=panel(uiT('sans','Şans kartları ('+CUR.cards.length+')'));
   const addC=()=>{
     if(CUR.cards.length>=MAX_CARDS){ toast('En fazla '+MAX_CARDS+' şans kartı olabilir.'); return }
     const nc={icon:'🎁',title:'',text:'',effect:'gain',n:1}; CUR.cards.push(nc); C_OPEN.add(nc); touch(); renderWorkshop();
@@ -2125,7 +2181,7 @@ function tabCards(box){
     });
     head.setAttribute('aria-expanded',C_OPEN.has(c)); head.setAttribute('aria-controls',bodyId);
     head.append(el('span','chev'),el('span','qnum','Kart '+(ci+1)),sum,tag);
-    const top=el('div','qtop'); top.append(head,btn('🗑️ Sil','btn light small',()=>confirmBox('Kart silinsin mi?','“'+(c.title||'Adsız kart')+'” silinecek.','Sil',()=>{CUR.cards.splice(ci,1);C_OPEN.delete(c);touch();renderWorkshop()})));
+    const top=el('div','qtop'); top.append(head,btn(uiT('sil','Sil'),'btn light small',()=>confirmBox('Kart silinsin mi?','“'+(c.title||'Adsız kart')+'” silinecek.','Sil',()=>{CUR.cards.splice(ci,1);C_OPEN.delete(c);touch();renderWorkshop()})));
     card.appendChild(top);
     const grid=el('div','qgrid'); grid.id=bodyId;
     const lab=(text,ctrl,full)=>{ const l=el(ctrl.tagName==='DIV'?'div':'label','fl'+(full?' full':'')); l.append(el('span',null,text),ctrl); grid.appendChild(l) };
@@ -2133,7 +2189,7 @@ function tabCards(box){
     // Kapalı kartın başlığında simge + başlık ve ne olacağı görünür
     const drawHead=()=>{ const t=c.title.trim(); sum.innerHTML=''; sum.append(cardIc(c),' '+(t||'(başlık yazılmadı)')); sum.classList.toggle('qempty',!t); sum.title=t;
       const E=EFFECTS[c.effect]; tag.innerHTML='';
-      if(!t){ tag.className='tag r'; tag.append(el('span','tl','⚠️ Başlık yok'),el('span','ts','⚠️ Başlık yok')); tag.title='Başlık yok' }
+      if(!t){ tag.className='tag r'; tag.append(uiIc('uyari'),el('span',null,'Başlık yok')); tag.title='Başlık yok' }
       else { tag.className='tag'; const s=E.short(c.n); tag.append(sqIc(c.effect,CUR),' ',el('span','tl',s),el('span','ts',s)); tag.title=E.you(c.n) } };
     const upd=()=>{ const E=EFFECTS[c.effect]; preview.innerHTML=''; preview.append(sqIc(c.effect,CUR),' Ne olur? '+E.you(c.n)); nSel.parentNode.classList.toggle('hidden',!E.hasN); nSel.parentNode.firstChild.textContent=nLabel(c.effect); drawHead() };
     lab('Başlık',textIn(c.title,40,'Örn: Meteor yağmuru!',v=>{c.title=v;drawHead()}),true);
@@ -2157,8 +2213,8 @@ function tabRules(box){
   const ul=el('ul','rules');
   // Hedef ile ödül arasındaki ilişki: kaç doğru cevap gerekir (başka ödül/kayıp yoksa)
   const rsum=el('div','rsum');
-  const drawSum=()=>{ const s=CUR.settings, n=Math.ceil(s.target/s.reward); rsum.textContent='💡 Başka arma kazanılıp kaybedilmezse '+s.target+' arma için '+n+' doğru cevap gerekir.' };
-  const sp=panel('⚙️ Ayarlar'); sp.append(settingsControls(CUR,()=>{fillRules(ul,CUR);drawSum()}),rsum); drawSum(); box.appendChild(sp);
+  const drawSum=()=>{ const s=CUR.settings, n=Math.ceil(s.target/s.reward); rsum.replaceChildren(uiT('ipucu','Başka arma kazanılıp kaybedilmezse '+s.target+' arma için '+n+' doğru cevap gerekir.')) };
+  const sp=panel(uiT('ayar','Ayarlar')); sp.append(settingsControls(CUR,()=>{fillRules(ul,CUR);drawSum()}),rsum); drawSum(); box.appendChild(sp);
   // Arma: oyuncuların topladığı puanın çizimi. Puan satırında ve arma karelerinde bu görünür.
   const ap=panel(); const ah=el('h2'); ah.append(armaIc(CUR),' Oyunun arması'); ap.appendChild(ah);
   ap.appendChild(el('p','muted','Oyuncuların topladığı puan. Tahtadaki arma karelerinde ve puan listesinde bu çizim görünür.'));
@@ -2170,30 +2226,30 @@ function tabRules(box){
     const mini=el('span','armamini'); ['gain','lose','giveEach','takeEach'].forEach(t=>mini.appendChild(svgIc(A[t]))); b.appendChild(mini);
     ag.appendChild(b) });
   ap.appendChild(ag); box.appendChild(ap);
-  const ep=panel('📌 Ekstra kurallar (isteğe bağlı)');
+  const ep=panel(uiT('ekstra','Ekstra kurallar (isteğe bağlı)'));
   ep.appendChild(el('p','muted','Buraya yazdığın kuralları oyun kendisi uygulamaz; oyuncular kendileri takip eder.'));
   ep.appendChild(textArea(CUR.extraRules,1000,'Örn: Soruyu takım arkadaşınla konuşarak cevaplayabilirsin.',v=>{CUR.extraRules=v;fillRules(ul,CUR)},4));
   box.appendChild(ep);
-  const rp=panel('📜 Oyuncuların göreceği kurallar'); rp.appendChild(ul); box.appendChild(rp);
+  const rp=panel(uiT('kurallar','Oyuncuların göreceği kurallar')); rp.appendChild(ul); box.appendChild(rp);
   fillRules(ul,CUR);
 }
 
 /* ---- 6. Kaydet ve paylaş ---- */
 function tabShare(box){
   box.appendChild(help('Yaptığın her değişiklik bu tarayıcıda otomatik saklanır. Oyununu başka bir bilgisayara ya da telefona götürmek veya öğretmenine göndermek için dosya olarak indir.'));
-  const cp=panel('✅ Oyunun hazır mı?');
+  const cp=panel(uiT('kontrol','Oyunun hazır mı?'));
   cp.appendChild(checklistEl(CUR));
   cp.appendChild(el('p','muted','Bütün sorularını ve cevaplarını tek sayfada görmek için:')).style.margin='12px 0 8px';
-  cp.appendChild(btn('👁 Oyunumu incele','btn light',()=>openReview(CUR,'workshop')));
+  cp.appendChild(btn(uiT('incele','Oyunumu incele'),'btn light',()=>openReview(CUR,'workshop')));
   box.appendChild(cp);
 
-  const dp=panel('💾 Oyununu dosya olarak kaydet');
+  const dp=panel(uiT('kaydet','Oyununu dosya olarak kaydet'));
   dp.appendChild(el('p','mtext','“Oyunumu indir” düğmesi oyununu tek bir dosya olarak indirir. Bu dosyayı bilgisayarda çift tıklayarak açıp oynayabilir, öğretmenine gönderebilir ya da başka bir cihazda “Dosyadan oyun yükle” ile açabilirsin.'));
-  dp.appendChild(btn('⬇️ Oyunumu indir','btn green big',()=>exportGame(CUR)));
+  dp.appendChild(btn(uiT('indir','Oyunumu indir'),'btn green big',()=>exportGame(CUR)));
   box.appendChild(dp);
-  const tp=panel('🎲 Oyunumu test et');
+  const tp=panel(uiT('zar','Oyunumu test et'));
   tp.appendChild(el('p','mtext','Öğretmenine göndermeden önce oyununu bir kez oyna: soruların, karelerin ve kartların nasıl çalıştığını gör. Oyun bitince ya da çıkınca buraya, Atölye’ye dönersin.'));
-  tp.appendChild(btn('🎲 Oyunumu test et','btn big',()=>{
+  tp.appendChild(btn(uiT('zar','Oyunumu test et'),'btn big',()=>{
     flush();
     const ls=matchLists(CUR), onB=new Set(CUR.squares.filter(s=>s.type==='q').map(s=>s.cat));
     const empty=CUR.categories.filter((c,i)=>!ls[i].length&&onB.has(i)).map(c=>c.name);
@@ -2203,14 +2259,14 @@ function tabShare(box){
   box.appendChild(tp);
 
 
-  const lp=panel('📂 Başka bir oyunu aç');
+  const lp=panel(uiT('ac','Başka bir oyunu aç'));
   lp.appendChild(el('p','mtext','Arkadaşından ya da öğretmeninden gelen bir oyun dosyasını buradan açabilirsin. Açtığın oyun “Oyunlarım” listesine eklenir.'));
-  lp.appendChild(btn('📂 Dosyadan oyun yükle','btn light',pickFile));
+  lp.appendChild(btn(uiT('ac','Dosyadan oyun yükle'),'btn light',pickFile));
   box.appendChild(lp);
 
-  const xp=panel('🗑️ Oyunu sil');
+  const xp=panel(uiT('sil','Oyunu sil'));
   xp.appendChild(el('p','mtext','Bu oyunu bu tarayıcıdan siler. Silmeden önce indirmeyi unutma!'));
-  xp.appendChild(btn('🗑️ Bu oyunu sil','btn light',()=>confirmBox('Oyun silinsin mi?','“'+gTitle(CUR)+'” bu tarayıcıdan silinecek. Bu geri alınamaz.','Sil',()=>{
+  xp.appendChild(btn(uiT('sil','Bu oyunu sil'),'btn light',()=>confirmBox('Oyun silinsin mi?','“'+gTitle(CUR)+'” bu tarayıcıdan silinecek. Bu geri alınamaz.','Sil',()=>{
     removeGame(CUR); CUR=EXAMPLE; persist(); show('home'); renderHome(); toast('Oyun silindi');
   })));
   box.appendChild(xp);
@@ -2258,20 +2314,20 @@ function renderGallery(){
   if(!GALLERY&&!GAL_ERR){ p.classList.add('hidden'); return }
   p.classList.remove('hidden');
   if(GAL_ERR){
-    $('galleryTitle').textContent='🏫 Sınıfın oyunları';
+    $('galleryTitle').replaceChildren(uiT('sinif','Sınıfın oyunları'));
     $('gallerySearch').classList.add('hidden'); $('galleryMore').classList.add('hidden');
     const list=$('galleryList'); list.innerHTML='';
     const box=el('div','galerr');
     box.append(bosIc('baglanti'),el('p',null,'Sınıfın oyunları şu an yüklenemedi. İnternet bağlantını kontrol edip tekrar dene.'));
-    const again=btn('🔄 Tekrar dene','btn small',async()=>{
-      again.disabled=true; again.textContent='⏳ Yükleniyor…';
+    const again=btn(uiT('yenile','Tekrar dene'),'btn small',async()=>{
+      again.disabled=true; again.replaceChildren(uiT('bekliyor','Yükleniyor…'));
       await loadGallery(); galleryLinkGame();
       if(GAL_ERR){ const b=$('galleryList').querySelector('button'); if(b) b.focus(); toast('Yine yüklenemedi. Biraz sonra tekrar dene.',3500) }   // kutu yeniden çizildi: odak kaybolmasın
     });
     box.append(again); list.appendChild(box); return;
   }
   $('galleryJump').classList.toggle('show',GALLERY.length>0);
-  $('galleryTitle').textContent='🏫 Sınıfın oyunları'+(GALLERY.length?' ('+GALLERY.length+')':'');
+  $('galleryTitle').replaceChildren(uiT('sinif','Sınıfın oyunları'+(GALLERY.length?' ('+GALLERY.length+')':'')));
   $('gallerySearch').classList.toggle('hidden',GALLERY.length<GAL_SEARCH_FROM);
   renderGalleryList();
 }
@@ -2288,7 +2344,7 @@ function renderGalleryList(){
     if(it.added && now-it.added<NEW_DAYS*86400) b.appendChild(el('span','tag g','yeni'));
     gt.append(b,el('span','muted',[it.authors?'Hazırlayanlar: '+it.authors:'',(it.questions||0)+' soru'].filter(Boolean).join(' · ')));
     const bs=el('div','bs');
-    bs.append(btn('▶ Oyna','btn small',()=>openGalleryGame(it.slug)),btn(canShare()?'📤 Paylaş':'🔗 Linki kopyala','btn light small',()=>shareGalleryLink(it)));
+    bs.append(btn(uiT('oyna','Oyna'),'btn small',()=>openGalleryGame(it.slug)),btn(canShare()?uiT('paylas','Paylaş'):uiT('link','Linki kopyala'),'btn light small',()=>shareGalleryLink(it)));
     { const gi=el('div','gi'); gi.appendChild(gameIc({emoji:it.emoji||'🎲',cover:COVER_KEYS.includes(it.cover)?it.cover:undefined})); row.append(gi,gt,bs) } list.appendChild(row);
   });
   const hasMore=!q && found.length>GAL_SHOW;
@@ -2297,6 +2353,7 @@ function renderGalleryList(){
 }
 // Telefonda galeri kısayolu: adres çubuğuna #… yazmadan kaydırır (geri tuşu siteden çıkarmasın)
 $('galleryJump').onclick=e=>{ e.preventDefault(); const t=$('galleryTitle'); $('galleryPanel').scrollIntoView({block:'start',behavior:'smooth'}); t.tabIndex=-1; t.focus({preventScroll:true}) };
+$('galleryQ').style.backgroundImage='url("data:image/svg+xml,'+encodeURIComponent(UI_SVGS.ara)+'")';
 $('galleryQ').oninput=()=>{ GAL_Q=$('galleryQ').value; renderGalleryList() };
 $('galleryMore').onclick=()=>{
   GAL_OPEN=!GAL_OPEN; renderGalleryList();
@@ -2319,7 +2376,7 @@ async function openGalleryGame(slug){
 function playModal(g,locked,opts){
   if(!locked) selectForPlay(g);
   const m=openModal(); const body=el('div','mbody');
-  m.append(modalHead(icLine('span',null,'▶ ',g,' '+gTitle(g)),'var(--good)',true),body);
+  m.append(modalHead(icLine('span',null,uiIc('oyna'),g,' '+gTitle(g)),'var(--good)',true),body);
   if(g.subtitle) body.appendChild(el('p','mtext',g.subtitle));
   if(g.authors) body.appendChild(el('p','muted','Hazırlayanlar: '+g.authors));
   if(locked) body.appendChild(el('p','muted','Bu oyun, hazırlayan grubun tahtası, kuralları ve ayarlarıyla oynanır; burada değiştirilemez.'));
@@ -2341,7 +2398,7 @@ function playModal(g,locked,opts){
   body.append(pf,names);
   const ul=el('ul','rules'); fillRules(ul,g);
   if(!locked){
-    const det=el('details','rulebox'); det.appendChild(el('summary',null,'⚙️ Tahta ve ayarlar'));
+    const det=el('details','rulebox'); det.appendChild(el('summary',null,uiT('ayar','Tahta ve ayarlar')));
     const shapes=el('div','shapes mini'), setBox=el('div'), warn=el('div','shapewarn');
     const drawSet=()=>{ setBox.innerHTML=''; setBox.appendChild(settingsControls(g,()=>fillRules(ul,g))) };
     const drawShapes=()=>{
@@ -2353,7 +2410,7 @@ function playModal(g,locked,opts){
           if(!n){ go(); return }
           warn.innerHTML=''; const f=el('div','mfoot');   // bu pencerenin üstüne ikinci pencere açılamaz: uyarı burada sorulur
           f.append(btn('Hayır, kalsın','btn light',()=>{warn.innerHTML=''}),btn('Evet, değiştir','btn red',go));
-          warn.append(el('div',null,'⚠️ '+shapeLossText(n,k)),f);
+          warn.append(el('div',null,uiT('uyari',shapeLossText(n,k))),f);
         });
         b.innerHTML=shapeIcon(k); b.append(el('span',null,SHAPES[k].name)); b.setAttribute('aria-label','Tahta şekli: '+SHAPES[k].name);
         shapes.appendChild(b);
@@ -2363,7 +2420,7 @@ function playModal(g,locked,opts){
     det.append(el('p','muted',g.id==='ornek'?'Örnek oyunun tahta şekli ve ayarları bu cihazda hatırlanır.':'Burada yaptığın değişiklikler oyununa kaydedilir. Karelerde ne olacağını “Düzenle” → “Tahta” adımında değiştirebilirsin.'),shapes,warn,setBox);
     body.appendChild(det);
   }
-  const det2=el('details','rulebox'); det2.appendChild(el('summary',null,'📜 Bu oyunun kuralları')); det2.appendChild(ul); body.appendChild(det2);
+  const det2=el('details','rulebox'); det2.appendChild(el('summary',null,uiT('kurallar','Bu oyunun kuralları'))); det2.appendChild(ul); body.appendChild(det2);
   const foot=el('div','mfoot');
   foot.append(btn('Vazgeç','btn light',closeModal),btn('Oyunu başlat ▶','btn green',()=>{
     PL.count=+sel.value;
@@ -2432,11 +2489,12 @@ function checklistEl(g){
   const ul=el('ul','checklist');
   const items=checkItems(g);
   const canFix=g.id!=='ornek'&&LIB.includes(g);   // yalnız bu tarayıcıdaki "Oyunlarım"dan biri düzenlenebilir
-  items.forEach(({ok,text,tip,cat,go})=>{ const li=el('li',tip?'tip':(!ok?'err':null)), t=el('span'); if(cat) t.append(catIc(cat),' '+text); else t.textContent=text; li.append(el('span',null,ok?'✅':tip?'💡':'⚠️'),t);
+  items.forEach(({ok,text,tip,cat,go})=>{ const li=el('li',tip?'tip':(!ok?'err':null)), t=el('span'); if(cat) t.append(catIc(cat),' '+text); else t.textContent=text; li.append(ok?uiIc('tamam','Tamam:'):tip?uiIc('ipucu','Öneri:'):uiIc('uyari','Düzelt:'),t);
     if(go&&canFix) li.appendChild(btn('Düzelt','btn light small fixbtn noprint',()=>fixQuestion(g,go.ci,go.qi)));
     ul.appendChild(li) });
   const errs=items.filter(x=>!x.ok&&!x.tip).length;
-  const box=el('div'); box.append(el('p','clhint',errs?'⚠️ olanları düzeltmelisin. 💡 olanlar öneridir; istersen uygula.':'Düzeltilmesi gereken bir şey yok. 💡 olanlar öneridir; istersen uygula.'),ul);
+  const box=el('div'); const hint=el('p','clhint'); if(errs) hint.append(uiIc('uyari','Uyarı işareti'),'olanları düzeltmelisin. '); else hint.append('Düzeltilmesi gereken bir şey yok. ');
+  hint.append(uiIc('ipucu','Ampul işareti'),'olanlar öneridir; istersen uygula.'); box.append(hint,ul);
   return box;
 }
 let RV={game:null,from:'home'};   // only: yalnız düzeltilecek soruları göster
@@ -2468,14 +2526,14 @@ function fixQuestion(g,ci,qi){
 function renderReview(){
   const raw=RV.game; if(!raw) return;
   const g=normalizeGame(clone(raw));   // görüntü için; boş kategori adları vb. düzeltilmiş
-  { const t=$('rvTitle'); t.innerHTML=''; t.append('👁 ',gameIc(g),' '+gTitle(g)) }
+  { const t=$('rvTitle'); t.innerHTML=''; t.append(uiIc('incele'),gameIc(g),' '+gTitle(g)) }
   $('rvEdit').classList.toggle('hidden',!rvEditable());
   $('rvDownload').classList.toggle('hidden',!rvEditable());
   const box=$('rvBody'); box.innerHTML='';
   box.appendChild(icLine('h1','printonly','',g,' '+gTitle(g)));
   box.appendChild(el('div','help noprint','Bu sayfada oyunun bütün soruları ve cevapları var. Oyunu oynamadan kontrol etmek için kullanın. Doğru cevaplar yeşil, yanlış cevaplar gri gösterilir.'));
 
-  const p1=panel('📋 Özet'), meta=el('div','rvmeta');
+  const p1=panel(uiT('ozet','Özet')), meta=el('div','rvmeta');
   const row=(k,v)=>{ if(!v) return; const d=el('div'); d.append(el('b',null,k+': '),document.createTextNode(v)); meta.appendChild(d) };
   row('Oyunun adı',gTitle(g)); row('Açıklama',g.subtitle); row('Hazırlayanlar',g.authors);
   row('Tahta',SHAPES[g.shape].name+' ('+g.squares.length+' kare)');
@@ -2485,13 +2543,13 @@ function renderReview(){
   row('İçerik',gameStats(g));
   p1.appendChild(meta); box.appendChild(p1);
 
-  const p2=panel('✅ Kontrol listesi'); p2.appendChild(checklistEl(raw)); box.appendChild(p2);
+  const p2=panel(uiT('kontrol','Kontrol listesi')); p2.appendChild(checklistEl(raw)); box.appendChild(p2);
 
   // Süzgeç: yalnız düzeltilecek sorular. Sayım ham veriden (kontrol listesiyle aynı), sıra numaraları aynı kalır.
   const isBad=(ci,qi)=>!!qProblem(raw.categories[ci].questions[qi]);
   const nBad=raw.categories.reduce((n,c)=>n+c.questions.filter(q=>qProblem(q)).length,0);
   if(!nBad) RV.only=false;
-  else { const fb=btn(RV.only?'Bütün sorular':'⚠️ Düzeltilecek sorular ('+nBad+')','btn '+(RV.only?'light':'red')+' noprint',()=>{RV.only=!RV.only;renderReview()});
+  else { const fb=btn(RV.only?'Bütün sorular':uiT('uyari','Düzeltilecek sorular ('+nBad+')'),'btn '+(RV.only?'light':'red')+' noprint',()=>{RV.only=!RV.only;renderReview()});
     fb.setAttribute('aria-pressed',RV.only?'true':'false'); fb.style.marginBottom='12px'; box.appendChild(fb) }
 
   g.categories.forEach((c,ci)=>{
@@ -2500,7 +2558,7 @@ function renderReview(){
     const p=panel(); p.classList.add('rvcat'); p.style.borderColor=c.color;
     const h=el('h2'), dot=el('span','cdot'); dot.style.background=c.color;
     h.append(dot,catIc(c),document.createTextNode(' '+c.name),el('span','muted','· '+valid+' soru'));
-    if(rvEditable()){ const e=btn('✏️ Düzenle','btn light small noprint',()=>editFromReview('cats',ci)); e.style.marginLeft='auto'; h.appendChild(e) }
+    if(rvEditable()){ const e=btn(uiT('duzenle','Düzenle'),'btn light small noprint',()=>editFromReview('cats',ci)); e.style.marginLeft='auto'; h.appendChild(e) }
     p.appendChild(h);
     if(!c.questions.length){ p.appendChild(el('p','muted','Bu kategoride soru yok.')); box.appendChild(p); return }
     const ol=el('ol','rvq');
@@ -2511,21 +2569,21 @@ function renderReview(){
       const ans=el('div','rvans');
       ans.appendChild(rvAns('dogru',q.a.trim()||'(doğru cevap yazılmamış)'));
       q.wrong.forEach(w=>ans.appendChild(rvAns('yanlis',w)));
-      if(ok&&!q.wrong.length) ans.appendChild(qProblem(raw.categories[ci].questions[qi])==='sik'?el('span','tag r','⚠️ Çoktan seçmeli ama yanlış cevap yok'):el('span','tag y','Açık uçlu'));
-      if(!ok) ans.appendChild(el('span','tag r','⚠️ Eksik: oyunda çıkmaz'));
+      if(ok&&!q.wrong.length) ans.appendChild(qProblem(raw.categories[ci].questions[qi])==='sik'?el('span','tag r',uiT('uyari','Çoktan seçmeli ama yanlış cevap yok')):el('span','tag y','Açık uçlu'));
+      if(!ok) ans.appendChild(el('span','tag r',uiT('uyari','Eksik: oyunda çıkmaz')));
       const a=q.a.trim().toLocaleLowerCase('tr');
-      if(a&&q.wrong.some(w=>w.trim().toLocaleLowerCase('tr')===a)) ans.appendChild(el('span','tag r','⚠️ Yanlış cevap doğru cevapla aynı'));
+      if(a&&q.wrong.some(w=>w.trim().toLocaleLowerCase('tr')===a)) ans.appendChild(el('span','tag r',uiT('uyari','Yanlış cevap doğru cevapla aynı')));
       li.appendChild(ans); ol.appendChild(li);
     });
     p.appendChild(ol); box.appendChild(p);
   });
 
-  const p4=panel('🗺️ Tahta'), b=el('div','board rvboard');
+  const p4=panel(uiT('tahta','Tahta')), b=el('div','board rvboard');
   const center=el('div','center'); center.appendChild(icLine('div','chint','',g,' '+gTitle(g)));
   p4.appendChild(b); renderBoard(b,g,{numbers:true,center,tapInfo:true});
   box.appendChild(p4);
 
-  const p5=panel('🎁 Şans kartları ('+g.cards.length+')');
+  const p5=panel(uiT('sans','Şans kartları ('+g.cards.length+')'));
   if(!g.cards.length) p5.appendChild(el('p','muted','Şans kartı yok.'));
   g.cards.forEach(c=>{
     const E=EFFECTS[c.effect], d=el('div','rvcard'), t=el('div');
@@ -2536,8 +2594,8 @@ function renderReview(){
   });
   box.appendChild(p5);
 
-  const p6=panel('📜 Kurallar'), ul=el('ul','rules'); fillRules(ul,g); p6.appendChild(ul); box.appendChild(p6);
-  const p7=panel('📝 Öğretmen değerlendirmesi / notlar'); p7.classList.add('printonly','notespanel'); p7.appendChild(el('div','notesbox')); box.appendChild(p7);
+  const p6=panel(uiT('kurallar','Kurallar')), ul=el('ul','rules'); fillRules(ul,g); p6.appendChild(ul); box.appendChild(p6);
+  const p7=panel(uiT('notlar','Öğretmen değerlendirmesi / notlar')); p7.classList.add('printonly','notespanel'); p7.appendChild(el('div','notesbox')); box.appendChild(p7);
 }
 $('rvClose').onclick=closeReview;
 $('rvPrint').onclick=()=>window.print();
@@ -2606,7 +2664,7 @@ function offerResume(){
   const foot=el('div','mfoot');
   const yes=btn('Evet, devam et ▶','btn green',()=>{ closeModal(); resumeMatch(r) });
   foot.append(btn('Hayır, sil','btn light',()=>{ clearMatch(); closeModal() }), yes);
-  body.appendChild(foot); m.append(modalHead('🎲 Yarım kalan maç','var(--good)',false),body);
+  body.appendChild(foot); m.append(modalHead(el('span',null,uiT('zar','Yarım kalan maç')),'var(--good)',false),body);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{ if(modalIsOpen()) yes.focus() }));   // yanlışlıkla Enter'a basan maçı silmesin
 }
 function startGame(game){
@@ -2955,7 +3013,7 @@ function showRanking(winner){
   body.appendChild(rk);
   const foot=el('div','mfoot');
   const toMenu=()=>{closeModal();exitGame()};
-  foot.append(btn('Aynı oyuncularla tekrar','btn light',()=>{const src=G.src;closeModal();startGame(src)}), btn(PLAY_RETURN==='workshop'?'🛠️ Atölyeye dön':'Ana menü','btn',toMenu));
+  foot.append(btn('Aynı oyuncularla tekrar','btn light',()=>{const src=G.src;closeModal();startGame(src)}), btn(PLAY_RETURN==='workshop'?uiT('duzenle','Atölyeye dön'):'Ana menü','btn',toMenu));
   body.appendChild(foot); m.append(head,body);
   m.onback=toMenu;   // oyun bittiyse geri tuşu ana menüye döner
 }
@@ -2967,7 +3025,7 @@ $('rulesBtn').onclick=()=>{
   const m=openModal(), body=el('div','mbody'), ul=el('ul','rules'); fillRules(ul,G.g);
   body.appendChild(ul);
   const f=el('div','mfoot'); f.appendChild(btn('Tamam','btn',closeModal)); body.appendChild(f);
-  m.append(modalHead('📜 '+gTitle(G.g)+' · Kurallar','#7c3aed',true),body);
+  m.append(modalHead(el('span',null,uiT('kurallar',gTitle(G.g)+' · Kurallar')),'#7c3aed',true),body);
 };
 document.addEventListener('keydown',e=>{
   if(!$('overlay').classList.contains('hidden')){

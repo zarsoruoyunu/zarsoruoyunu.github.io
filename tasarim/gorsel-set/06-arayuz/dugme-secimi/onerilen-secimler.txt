@@ -1,0 +1,24 @@
+Oyna — C — claude/set-c/svg/oyna.svg
+Düzenle — C — claude/set-c/svg/duzenle.svg
+İncele — D — oyun-yolu/svg/incele.svg
+İndir — A — claude/set-a/svg/indir.svg
+Dosyadan yükle — D — oyun-yolu/svg/ac.svg
+Sil — D — oyun-yolu/svg/sil.svg
+Yazdır — A — claude/set-a/svg/yazdir.svg
+Paylaş — D — oyun-yolu/svg/paylas.svg
+Linki kopyala — A — claude/set-a/svg/link.svg
+Kaydet — A — claude/set-a/svg/kaydet.svg
+Tekrar dene — C — claude/set-c/svg/yenile.svg
+Ara — C — claude/set-c/svg/ara.svg
+Ayarlar — A — claude/set-a/svg/ayar.svg
+Sorular — A — claude/set-a/svg/soru.svg
+Tahta — A — claude/set-a/svg/tahta.svg
+Kurallar — A — claude/set-a/svg/kurallar.svg
+Kontrol listesi — D — oyun-yolu/svg/kontrol.svg
+Uyarı — A — claude/set-a/svg/uyari.svg
+Öneri — A — claude/set-a/svg/ipucu.svg
+Oyunlarım — A — claude/set-a/svg/oyunlarim.svg
+Sınıfın oyunları — A — claude/set-a/svg/sinif.svg
+Rehber — A — claude/set-a/svg/rehber.svg
+Oyunu bitir — A — claude/set-a/svg/bitir.svg
+Kontrol geçti — A — dugme-secimi/svg/tamam-a.svg
