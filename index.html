@@ -373,6 +373,11 @@
   .rvqt{font-weight:800;font-size:16px;margin-bottom:6px;overflow-wrap:anywhere}
   .rvans{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
   .rvok,.rvno{border-radius:8px;padding:3px 9px;font-size:14px;overflow-wrap:anywhere}
+  .rvok .ci,.rvno .ci{font-size:1.15em}
+  .rvok .ci svg,.rvno .ci svg{vertical-align:-.3em}
+  .anslab{display:flex;align-items:center;gap:6px}
+  .anslab .ci{font-size:1.3em;flex:none}
+  .anslab .ci svg{display:block}
   .rvok{background:#dcfce7;color:#166534;border:2px solid #86efac;font-weight:900}
   .rvno{background:#f9fafb;color:#4b5563;border:2px solid #e5e7eb;font-weight:700}
   .rvboard{width:min(100%,520px);margin:0 auto}
@@ -879,7 +884,7 @@ const coverKey=g=>(g&&typeof g.cover==='string'&&Object.prototype.hasOwnProperty
 function gameIc(g){ const k=coverKey(g); return k?svgIc(COVER_SVGS[k].svg):el('span','ci',(g&&g.emoji)||'🎲') }
 // Simge + yazı (başlıklar için): parts içindeki g oyun simgesine döner
 function icLine(tag,cls,pre,g,post){ const e=el(tag,cls); if(pre) e.append(pre); e.append(gameIc(g),post||''); return e }
-// Soru ve maç sonucu çizimleri. Anlamı sabittir: yalnız sonuçlarda kullanılır, seçicilerde yer almaz.
+// Soru ve maç sonucu çizimleri. Anlamı sabittir: yalnız sonuçlarda (doğru/yanlış: soru yazarken ve İnceleme'de de) kullanılır, seçicilerde yer almaz.
 const RES_SVGS={
   dogru:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M19 6H45Q58 6 58 19V46Q58 59 45 59H19Q6 59 6 46V19Q6 6 19 6Z" fill="#15803d" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 6H45Q58 6 58 19V38Q58 51 45 51H19Q6 51 6 38V19Q6 6 19 6Z" fill="#22c55e"/><path d="M19 6H45Q58 6 58 19V46Q58 59 45 59H19Q6 59 6 46V19Q6 6 19 6Z" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 15Q17 13 21 13" fill="none" stroke="#ffffffb0" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 30L28 40L46 19" fill="none" stroke="#fffaf0" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   yanlis:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M19 6H45Q58 6 58 19V46Q58 59 45 59H19Q6 59 6 46V19Q6 6 19 6Z" fill="#c0273b" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 6H45Q58 6 58 19V38Q58 51 45 51H19Q6 51 6 38V19Q6 6 19 6Z" fill="#ff5d68"/><path d="M19 6H45Q58 6 58 19V46Q58 59 45 59H19Q6 59 6 46V19Q6 6 19 6Z" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 15Q17 13 21 13" fill="none" stroke="#ffffffb0" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 18L43 39M43 18L21 39" fill="none" stroke="#fffaf0" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -908,6 +913,8 @@ const bosIc=k=>{ const b=svgIc(BOS_SVGS[k]); b.className='bosic'; b.setAttribute
 function bosBox(k,head,text){ const e=el('div','empty slim'), tx=el('span'); tx.appendChild(el('b',null,head)); if(text) tx.appendChild(document.createTextNode(text)); e.append(bosIc(k),tx); return e }
 // Soru sonucu satırı: çizim + yazı
 function resSay(res,cls,ic,text){ res.className='result '+cls; res.textContent=''; res.append(resIc(ic),el('span',null,text)) }
+// İnceleme'de cevap kutusu: çizim + cevap (ekran okuyucu işaretin anlamını da okur)
+function rvAns(k,text){ const ok=k==='dogru', e=el('span',ok?'rvok':'rvno'), i=resIc(k); i.setAttribute('role','img'); i.setAttribute('aria-label',ok?'Doğru cevap:':'Yanlış cevap:'); e.append(i,' '+text); return e }
 // Başında sonuç çizimi olan düğme
 function resBtn(ic,text,cls,fn){ const b=btn('',cls+' resb',fn); b.append(resIc(ic),' '+text); return b }
 // Oyun türünün simgesi (soru kartı + zar). Anlamı sabittir: yalnız türün adıyla birlikte kullanılır, seçicilerde yer almaz.
@@ -1968,7 +1975,8 @@ function qCard(cat,q,qi,onCount){
   head.append(el('span','chev'),el('span','qnum','Soru '+(qi+1)),sum,tag);
   top.append(head,btn('🗑️ Sil','btn light small',()=>confirmBox('Soru silinsin mi?','“'+(q.q.trim()||'Boş soru').slice(0,80)+'” silinecek.','Sil',()=>{cat.questions.splice(qi,1);Q_OPEN.delete(q);touch();renderWorkshop()})));
   const grid=el('div','qgrid'); grid.id=bodyId; const warn=el('div','qwarn');
-  const lab=(text,ctrl,full)=>{ const l=el('label','fl'+(full?' full':'')); l.append(el('span',null,text),ctrl); grid.appendChild(l); return ctrl };
+  const lab=(text,ctrl,full)=>{ const l=el('label','fl'+(full?' full':'')); l.append(typeof text==='string'?el('span',null,text):text,ctrl); grid.appendChild(l); return ctrl };
+  const ansLab=(k,text)=>{ const s=el('span','anslab'); s.append(resIc(k),text); return s };
   const upd=()=>{
     const wr=q.wrong.filter(w=>(w||'').trim());
     const qt=q.q.trim(); sum.textContent=qt||'(soru yazılmadı)'; sum.classList.toggle('qempty',!qt); sum.title=qt;
@@ -2002,10 +2010,10 @@ function qCard(cat,q,qi,onCount){
   if(!QTYPE.has(q)) QTYPE.set(q,qType(q));   // tür kart ilk çizildiğinde sabitlenir: yazarken kendiliğinden değişmez
   const bMc=btn('Çoktan seçmeli','qt',()=>setType('mc')), bOp=btn('Açık uçlu','qt',()=>setType('open'));
   typ.append(el('span','qtl','Soru türü:'),bMc,bOp); grid.appendChild(typ);
-  const a=lab('✅ Doğru cevap',textIn(q.a,120,'Doğru cevap',v=>{q.a=v;upd()}),true); a.classList.add('in-ok');
+  const a=lab(ansLab('dogru','Doğru cevap'),textIn(q.a,120,'Doğru cevap',v=>{q.a=v;upd()}),true); a.classList.add('in-ok');
   grid.appendChild(el('div','qhint full','💬 Cevap kısa ve tek olsun (bir sayı ya da bir kelime gibi). Oyunda doğru cevap gösterilir; oyuncular “Bildi” ya da “Bilemedi” der.'));
   for(let k=0;k<3;k++){
-    const w=lab('❌ Yanlış cevap '+(k+1),textIn(q.wrong[k]||'',120,k===0?'Yanlış bir cevap':'Boş bırakılabilir',v=>{q.wrong[k]=v;upd()}),false);
+    const w=lab(ansLab('yanlis','Yanlış cevap '+(k+1)),textIn(q.wrong[k]||'',120,k===0?'Yanlış bir cevap':'Boş bırakılabilir',v=>{q.wrong[k]=v;upd()}),false);
     w.classList.add('in-no'); w.closest('label').classList.add('wl'); wIns.push(w);
   }
   card.append(top,grid,warn); upd(); return card;
@@ -2501,8 +2509,8 @@ function renderReview(){
       const li=el('li'), ok=qValid(q); li.value=qi+1;
       li.appendChild(el('div','rvqt',q.q.trim()||'(soru yazılmamış)'));
       const ans=el('div','rvans');
-      ans.appendChild(el('span','rvok','✅ '+(q.a.trim()||'(doğru cevap yazılmamış)')));
-      q.wrong.forEach(w=>ans.appendChild(el('span','rvno','❌ '+w)));
+      ans.appendChild(rvAns('dogru',q.a.trim()||'(doğru cevap yazılmamış)'));
+      q.wrong.forEach(w=>ans.appendChild(rvAns('yanlis',w)));
       if(ok&&!q.wrong.length) ans.appendChild(qProblem(raw.categories[ci].questions[qi])==='sik'?el('span','tag r','⚠️ Çoktan seçmeli ama yanlış cevap yok'):el('span','tag y','Açık uçlu'));
       if(!ok) ans.appendChild(el('span','tag r','⚠️ Eksik: oyunda çıkmaz'));
       const a=q.a.trim().toLocaleLowerCase('tr');
