@@ -421,7 +421,9 @@
   .expanel.first{margin-top:0}   /* hiç oyunu olmayanlarda "Kendi oyununu yap"ın hemen altında */
   #myPanel.isempty .pdesc{display:none}
   .empty.slim{display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px}
-  .empty.slim .big{font-size:24px;flex-shrink:0}
+  .bosic{flex:0 0 64px;width:64px;height:64px}
+  .bosic svg{display:block;width:100%;height:100%}
+  .empty.slim>span:last-child,.galerr p{min-width:0;overflow-wrap:anywhere}
   .expanel .gt>span{display:block;font-size:14px}
   .homefoot{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:22px;font-weight:800;color:var(--muted);font-size:14px}
   .homefoot a{color:var(--accent);font-weight:900}
@@ -891,6 +893,18 @@ const RES_SVGS={
   berabere:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M19.0 5.5L23.4 13.9L32.8 15.5L26.1 22.3L27.5 31.7L19.0 27.5L10.5 31.7L11.9 22.3L5.2 15.5L14.6 13.9Z" fill="#ffc435"/><path d="M19.0 20.0L19.0 5.5L23.4 13.9ZM19.0 20.0L32.8 15.5L26.1 22.3ZM19.0 20.0L27.5 31.7L19.0 27.5ZM19.0 20.0L10.5 31.7L11.9 22.3ZM19.0 20.0L5.2 15.5L14.6 13.9Z" fill="#f59e0b"/><path d="M19.0 5.5L23.4 13.9L32.8 15.5L26.1 22.3L27.5 31.7L19.0 27.5L10.5 31.7L11.9 22.3L5.2 15.5L14.6 13.9Z" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M45.0 5.5L49.4 13.9L58.8 15.5L52.1 22.3L53.5 31.7L45.0 27.5L36.5 31.7L37.9 22.3L31.2 15.5L40.6 13.9Z" fill="#ffc435"/><path d="M45.0 20.0L45.0 5.5L49.4 13.9ZM45.0 20.0L58.8 15.5L52.1 22.3ZM45.0 20.0L53.5 31.7L45.0 27.5ZM45.0 20.0L36.5 31.7L37.9 22.3ZM45.0 20.0L31.2 15.5L40.6 13.9Z" fill="#f59e0b"/><path d="M45.0 5.5L49.4 13.9L58.8 15.5L52.1 22.3L53.5 31.7L45.0 27.5L36.5 31.7L37.9 22.3L31.2 15.5L40.6 13.9Z" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 36H54Q58 36 58 40V55Q58 59 54 59H10Q6 59 6 55V40Q6 36 10 36Z" fill="#7c3aed"/><path d="M6 50H58V55Q58 59 54 59H10Q6 59 6 55Z" fill="#5b21b6"/><path d="M10 36H54Q58 36 58 40V55Q58 59 54 59H10Q6 59 6 55V40Q6 36 10 36Z" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(32 47.5) scale(0.72)"><path d="M-4.5 -4.5L1.5 -9V9" fill="none" stroke="#fffaf0" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round"/></g></svg>'
 };
 const resIc=k=>svgIc(RES_SVGS[k]);
+// Boş ekranların çizimleri. Anlamı sabittir: yalnız kendi boş ekranında kullanılır, seçicilerde yer almaz.
+const BOS_SVGS={
+  oyunlarim:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M8 30L32 22L56 30L32 38Z" fill="#a86e3a"/><path d="M8 30L32 22L56 30L32 38Z" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 30L32 22L56 30" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 30L32 38V60L8 52Z" fill="#d9a066"/><path d="M8 30L32 38V60L8 52Z" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M56 30L32 38V60L56 52Z" fill="#b97a43"/><path d="M56 30L32 38V60L56 52Z" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 30L32 38L56 30M32 38V60" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 30L2 20L26 12L32 22Z" fill="#e7b37e" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M56 30L62 20L38 12L32 22Z" fill="#e7b37e" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="48" cy="50" r="9.5" fill="#22c55e" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M43.44 50H52.56M48 45.44V54.56" fill="none" stroke="#fffaf0" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  galeri:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g transform="translate(32 39) scale(0.6) translate(-32 -60)"><path d="M8 30L32 22L56 30L32 38Z" fill="#4c1d95"/><path d="M8 30L32 38V60L8 52Z" fill="#8b5cf6"/><path d="M8 30L32 38V60L8 52Z" fill="none" stroke="#1f2937" stroke-width="4.83" stroke-linecap="round" stroke-linejoin="round"/><path d="M56 30L32 38V60L56 52Z" fill="#5b21b6"/><path d="M56 30L32 38V60L56 52Z" fill="none" stroke="#1f2937" stroke-width="4.83" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 30L32 22L56 30" fill="none" stroke="#1f2937" stroke-width="4.83" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 30L32 38L56 30M32 38V60" fill="none" stroke="#1f2937" stroke-width="4.83" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 30L2 20L26 12L32 22Z" fill="#a78bfa" stroke="#1f2937" stroke-width="4.83" stroke-linecap="round" stroke-linejoin="round"/><path d="M56 30L62 20L38 12L32 22Z" fill="#a78bfa" stroke="#1f2937" stroke-width="4.83" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(17 62) scale(0.52) translate(-32 -60)"><path d="M8 30L32 22L56 30L32 38Z" fill="#a86e3a"/><path d="M8 30L32 38V60L8 52Z" fill="#d9a066"/><path d="M8 30L32 38V60L8 52Z" fill="none" stroke="#1f2937" stroke-width="5.58" stroke-linecap="round" stroke-linejoin="round"/><path d="M56 30L32 38V60L56 52Z" fill="#b97a43"/><path d="M56 30L32 38V60L56 52Z" fill="none" stroke="#1f2937" stroke-width="5.58" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 30L32 22L56 30" fill="none" stroke="#1f2937" stroke-width="5.58" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 30L32 38L56 30M32 38V60" fill="none" stroke="#1f2937" stroke-width="5.58" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 30L2 20L26 12L32 22Z" fill="#e7b37e" stroke="#1f2937" stroke-width="5.58" stroke-linecap="round" stroke-linejoin="round"/><path d="M56 30L62 20L38 12L32 22Z" fill="#e7b37e" stroke="#1f2937" stroke-width="5.58" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(47 62) scale(0.52) translate(-32 -60)"><path d="M8 30L32 22L56 30L32 38Z" fill="#b45309"/><path d="M8 30L32 38V60L8 52Z" fill="#ffc435"/><path d="M8 30L32 38V60L8 52Z" fill="none" stroke="#1f2937" stroke-width="5.58" stroke-linecap="round" stroke-linejoin="round"/><path d="M56 30L32 38V60L56 52Z" fill="#f59e0b"/><path d="M56 30L32 38V60L56 52Z" fill="none" stroke="#1f2937" stroke-width="5.58" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 30L32 22L56 30" fill="none" stroke="#1f2937" stroke-width="5.58" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 30L32 38L56 30M32 38V60" fill="none" stroke="#1f2937" stroke-width="5.58" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 30L2 20L26 12L32 22Z" fill="#ffdc85" stroke="#1f2937" stroke-width="5.58" stroke-linecap="round" stroke-linejoin="round"/><path d="M56 30L62 20L38 12L32 22Z" fill="#ffdc85" stroke="#1f2937" stroke-width="5.58" stroke-linecap="round" stroke-linejoin="round"/></g><circle cx="53" cy="14" r="8.5" fill="#22c55e" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M48.92 14H57.08M53 9.92V18.08" fill="none" stroke="#fffaf0" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  bulunamadi:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M37.1 46.5L48 57" fill="none" stroke="#1f2937" stroke-width="11.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M37.1 46.5L48 57" fill="none" stroke="#7c3aed" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="23" cy="33" r="18.5" fill="#e0f7ff" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="15" cy="34" r="2.8" fill="#1f2937"/><circle cx="23" cy="34" r="2.8" fill="#1f2937"/><circle cx="31" cy="34" r="2.8" fill="#1f2937"/><g transform="translate(50 30) rotate(10) scale(1)"><path d="M-7.5 -17.5Q-7.5 -20.5 -5.5 -22.5M0 -25Q4 -25 6 -22.5M7.5 -17Q7 -14.5 4 -12.5M0 -9.5V-8" fill="none" stroke="#7c3aed" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="0" r="3.5" fill="#7c3aed"/></g></svg>',
+  baglanti:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M7 21Q32 0 57 21L51 29Q32 13 13 29Z" fill="#7c3aed" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 36Q32 24 46 36L40 43Q32 37 24 43Z" fill="#7c3aed" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="51" r="5" fill="#ffc435" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 11L53 53" fill="none" stroke="#1f2937" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 11L53 53" fill="none" stroke="#ffc435" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  sorular:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g transform="rotate(-8 28 31)"><path d="M17 8H37Q44 8 44 15V47Q44 54 37 54H17Q10 54 10 47V15Q10 8 17 8Z" fill="#fff7e6" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 24Q19 16 27 16Q35 16 35 23Q35 28 28 31V36" fill="none" stroke="#7c3aed" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="3.5 5"/><circle cx="28" cy="44" r="2.6" fill="#7c3aed"/></g><circle cx="46" cy="48" r="9.5" fill="#22c55e" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M41.44 48H50.56M46 43.44V52.56" fill="none" stroke="#fffaf0" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  kartlar:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g transform="rotate(-13 32 34)"><path d="M14 11H34Q39 11 39 16V47Q39 52 34 52H14Q9 52 9 47V16Q9 11 14 11Z" fill="#ffc435" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="rotate(10 32 34)"><path d="M26 9H47Q52 9 52 14V46Q52 51 47 51H26Q21 51 21 46V14Q21 9 26 9Z" fill="#7c3aed" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(36 28)"><path d="M-7 -5Q-7 -13 0 -13Q7.5 -13 7.5 -6Q7.5 -1 1 2V6" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-dasharray="3.500 5"/><circle cx="1" cy="13.5" r="3" fill="#fff"/></g></g><circle cx="15" cy="50" r="9.5" fill="#22c55e" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.440000000000001 50H19.56M15 45.44V54.56" fill="none" stroke="#fffaf0" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+};
+const bosIc=k=>{ const b=svgIc(BOS_SVGS[k]); b.className='bosic'; b.setAttribute('aria-hidden','true'); return b };
+// Boş ekran kutusu: çizim + kalın başlık + (varsa) açıklama
+function bosBox(k,head,text){ const e=el('div','empty slim'), tx=el('span'); tx.appendChild(el('b',null,head)); if(text) tx.appendChild(document.createTextNode(text)); e.append(bosIc(k),tx); return e }
 // Soru sonucu satırı: çizim + yazı
 function resSay(res,cls,ic,text){ res.className='result '+cls; res.textContent=''; res.append(resIc(ic),el('span',null,text)) }
 // Başında sonuç çizimi olan düğme
@@ -1586,9 +1600,7 @@ function renderMyGames(){
   $('myTitle').textContent='📚 Oyunlarım'+(games.length?' ('+games.length+')':'');
   if(!games.length){
     // Boşken kısa: telefonda örnek oyun ve galeri kaydırmadan görünsün.
-    const e=el('div','empty slim'), tx=el('span');
-    tx.append(el('b',null,'Henüz bir oyunun yok.'),document.createTextNode('Yukarıdan yeni oyun yap ya da sana gönderilen oyun dosyasını “Dosyadan oyun yükle” ile aç.'));
-    e.append(el('div','big','🧩'),tx); list.appendChild(e); more.classList.add('hidden'); placeExample(true); return;
+    list.appendChild(bosBox('oyunlarim','Henüz bir oyunun yok.','Yukarıdan yeni oyun yap ya da sana gönderilen oyun dosyasını “Dosyadan oyun yükle” ile aç.')); more.classList.add('hidden'); placeExample(true); return;
   }
   placeExample(false);
   (MY_OPEN?games:games.slice(0,MY_SHOW)).forEach(g=>list.appendChild(myGameItem(g)));
@@ -1926,7 +1938,7 @@ function tabCats(box){
   const drawStat=()=>{ const n=cat.questions.length, ok=cat.questions.filter(qValid).length;
     stat.textContent=n?n+' soru · '+ok+' tamam'+(n-ok?' · '+(n-ok)+' eksik':''):'' };
   const list=el('div'); qp.appendChild(list);
-  if(!cat.questions.length) list.appendChild(el('p','muted','Henüz soru yok. “＋ Soru ekle” düğmesine bas.'));
+  if(!cat.questions.length) list.appendChild(bosBox('sorular','Henüz soru yok.','“＋ Soru ekle” düğmesine bas.'));
   cat.questions.forEach((q,qi)=>list.appendChild(qCard(cat,q,qi,()=>{drawChips();drawStat()})));
   drawStat();
   if(cat.questions.length>2) qp.appendChild(btn('＋ Soru ekle','btn green',addQ));
@@ -2093,7 +2105,7 @@ function tabCards(box){
   const untitled=CUR.cards.filter(c=>!c.title.trim()).length;
   if(CUR.cards.length) tools.append(el('span','qstat',CUR.cards.length+' kart'+(untitled?' · '+untitled+' başlıksız':'')));
   p.appendChild(tools);
-  if(!CUR.cards.length) p.appendChild(el('p','muted','Henüz şans kartı yok. “＋ Kart ekle” düğmesine bas.'));
+  if(!CUR.cards.length) p.appendChild(bosBox('kartlar','Henüz şans kartı yok.','“＋ Kart ekle” düğmesine bas.'));
   CUR.cards.forEach((c,ci)=>{
     const card=el('div','ccard'+(C_OPEN.has(c)?'':' closed'));
     const bodyId='cb'+Math.random().toString(36).slice(2,8);
@@ -2241,7 +2253,7 @@ function renderGallery(){
     $('gallerySearch').classList.add('hidden'); $('galleryMore').classList.add('hidden');
     const list=$('galleryList'); list.innerHTML='';
     const box=el('div','galerr');
-    box.append(el('p',null,'⚠️ Sınıfın oyunları şu an yüklenemedi. İnternet bağlantını kontrol edip tekrar dene.'));
+    box.append(bosIc('baglanti'),el('p',null,'Sınıfın oyunları şu an yüklenemedi. İnternet bağlantını kontrol edip tekrar dene.'));
     const again=btn('🔄 Tekrar dene','btn small',async()=>{
       again.disabled=true; again.textContent='⏳ Yükleniyor…';
       await loadGallery(); galleryLinkGame();
@@ -2256,10 +2268,10 @@ function renderGallery(){
 }
 function renderGalleryList(){
   const list=$('galleryList'), more=$('galleryMore'); list.innerHTML='';
-  if(!GALLERY.length){ list.appendChild(el('p','muted','Henüz galeride oyun yok.')); more.classList.add('hidden'); return }
+  if(!GALLERY.length){ list.appendChild(bosBox('galeri','Henüz burada oyun yok.')); more.classList.add('hidden'); return }
   const q=fold(GAL_Q.trim());
   const found=q?GALLERY.filter(it=>fold(it.title+' '+(it.authors||'')).includes(q)):GALLERY;
-  if(!found.length) list.appendChild(el('p','muted','“'+GAL_Q.trim()+'” ile eşleşen oyun yok.'));
+  if(!found.length) list.appendChild(bosBox('bulunamadi','“'+GAL_Q.trim()+'” ile eşleşen oyun yok.'));
   const shown=(q||GAL_OPEN)?found:found.slice(0,GAL_SHOW);
   const now=Date.now()/1000;
   shown.forEach(it=>{
