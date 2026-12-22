@@ -25,7 +25,7 @@ Oyuna giren simgeler `index.html`'in içine gömülüdür; buradaki dosyalar kay
 
 ## kategori-simgeleri/ (tamamlandı, oyunda)
 Atölye'deki 40 çizim kategori simgesi (18 Aralık 2026, `c2b4f30`).
-- `set-1` … `set-4`: ChatGPT'nin teslim ettiği setler (her birinde `svg/`, `simgeler.md`, zip, önizleme).
+- `set-1` … `set-4`: ChatGPT'nin teslim ettiği setler (her birinde `svg/`, `simgeler.md`, önizleme).
 - `secim/`: seçilen 40 simge ve gerekçesi (`SECIM.md`), liste görselleri.
 
 ## ozel-kareler/ (tamamlandı, oyunda)
@@ -49,7 +49,7 @@ Her klasörde ChatGPT ve Claude adayları yan yana durur; oyuna girenler aşağ�
 | `03-marka` | Logo, sekme, oyun türü | oyunda | `atolye/claude-seti` (Kalem taç), `set-3/svg/ikili-3.svg` |
 | `04-oyun-kapaklari` | Oyun simgeleri | oyunda | `tematik`, `tematik-2` |
 | `05-sonuclar` | Soru ve maç sonuçları | oyunda | `secilen/svg` |
-| `06-arayuz` | Düğme ve başlık simgeleri | sırada | |
+| `06-arayuz` | Düğme ve başlık simgeleri | ana düğme oyunda, ötekiler sırada | `claude/ana-dugme/yolunu-ciz.svg` |
 | `07-bos-durumlar` | Boş ekranlar | oyunda | `secilen/svg` |
 | `08-ek-cizimler` | Bonus, yeni kart çizimleri, otobüs | oyunda | `GUNCEL-DURUM.md` |
 

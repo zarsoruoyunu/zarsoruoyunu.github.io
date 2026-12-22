@@ -9,6 +9,7 @@ Yeni bir değişiklik yapınca buraya bir satır ekleyin.
 ## Platforma henüz aktarılmadı (0adf52c sonrası)
 
 ### 22 Aralık 2026
+- **"Kendi oyununu yap" düğmesi:** 🛠️ yerine "Yolunu çiz" çizimi (kalem oyunun karelerini çiziyor; ChatGPT, kalemini Claude açığa aldı: `tasarim/gorsel-set/06-arayuz/claude/ana-dugme/yolunu-ciz.svg`). Yalnız bu düğmede kullanılır; Atölye başlığı ve Düzenle değişmedi.
 - **Boş ekran çizimleri:** Oyunlarım boş (açık kutu), Sınıfın oyunları boş (üç renkli kutu), arama sonuçsuz (üç noktalı büyüteç, dışında kesik soru işareti), bağlantı hatası (üstü çizili kablosuz), soru yok (krem soru kartı) ve şans kartı yok (mor kart, arkası sarı) artık çizimli kutu; yapboz ve ⚠️ emojileri kalktı (kodda `BOS_SVGS`, `bosBox()`, seçicilerde yer almaz; `tasarim/gorsel-set/07-bos-durumlar/secilen/svg`; bağlantı çizimi ChatGPT, ötekiler Claude). Yazı: "Henüz galeride oyun yok." yerine "Henüz burada oyun yok.". Dosya biçimi değişmedi.
 
 ### 21 Aralık 2026
