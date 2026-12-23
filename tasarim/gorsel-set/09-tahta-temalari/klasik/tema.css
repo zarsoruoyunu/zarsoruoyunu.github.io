@@ -1,0 +1,10 @@
+/* Bugünkü görünüm. Yeni tema bu dosyanın aynısıdır, yalnız değerler değişir. */
+.tema{
+  --cerceve:#3b2f2f;      /* karelerin arası ve kenarı */
+  --kare:#ffffff;         /* kategori karelerinin zemini */
+  --kare-ozel:#fff7d6;    /* Başlangıç ve Bitiş karelerinin zemini */
+  --orta-1:#fff7ed;       /* orta alan ve üst kutu: açık renk */
+  --orta-2:#fde68a;       /* orta alan ve üst kutu: koyu renk */
+  --yazi:#1f2937;         /* "Sıra: Oyuncu 1" ve olay yazısı */
+  --yazi-2:#6b7280;       /* küçük ipucu yazısı */
+}

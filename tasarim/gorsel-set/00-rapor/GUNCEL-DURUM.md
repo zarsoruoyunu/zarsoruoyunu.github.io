@@ -1,4 +1,4 @@
-# Güncel durum (22 Aralık 2026) · eksikleri çıkarmadan önce oku
+# Güncel durum (23 Aralık 2026) · eksikleri çıkarmadan önce oku
 
 `TASARIM-EKSIKLERI.md` bu notun öncesinde yazıldı. Satır numaraları artık geçerli değil; `index.html`'i yeniden oku.
 
@@ -26,4 +26,5 @@
    Boş ekranlar (`07-bos-durumlar`): yayında (22 Aralık). Seçilen 6 çizim `07-bos-durumlar/secilen/svg`: açık kutu, üç renkli kutu, üç noktalı büyüteç + dışında kesik soru işareti, krem soru kartı, mor-sarı şans kartları (Claude); üstü çizili kablosuz (ChatGPT, Sahne). Kesik çizgi "eksik", yeşil + "ekle" demek. Yeni set istenmeyecek.
 4. "Kendi oyununu yap" düğmesi: yayında (22 Aralık), "Yolunu çiz" (`06-arayuz/claude/ana-dugme/yolunu-ciz.svg`; aslı `06-arayuz/oyun-yolu/svg/yeni.svg`). Soru yazarken ve İnceleme'de maçtaki tik ve çarpı da yayında (22 Aralık).
 5. Arayüz simgeleri: yayında (22 Aralık), kontrol listesinin üç işaretiyle birlikte. Seçilen 36 çizim `06-arayuz/claude/renkli-baski-tamam/svg`: ChatGPT "Renkli baskı" ve ekleri; "Sınıfın oyunları", Kurallar, Oyunlarım ve Sorular simgeleri Claude. Kodda `UI_SVGS`. Yeni set istenmeyecek. İlk set ince çizgili olduğu için alınmadı.
+6. Tahta temaları (`09-tahta-temalari`): yayında (23 Aralık). Klasik + 8 tema (`secilen/`); seçicide konu başlığı yok, çocuk istediğini seçer. Tahtalar küçültülmez, zemin çevredeki boşluğa taşar. Sayı şimdilik 8 kalır (derste seçim uzamasın). Elenen adaylar `chatgpt/` ve `claude/` içinde. Projektörde denenmedi.
 - "Herkese ver / Herkesten al": 22 Aralık'ta beş ailede yenilendi ("Akış", `tasarim/ozel-kareler/armalar/ver-al/secilen/`). Telefonda piyon artık karenin sağ üstünde durur, oklar görünür; bilinen sınır: aynı karede 5–6 piyon varsa çizimin üst kısmı, 6 piyonda sayı da biraz kapanır.

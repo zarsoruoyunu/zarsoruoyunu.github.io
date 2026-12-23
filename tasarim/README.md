@@ -52,6 +52,7 @@ Her klasörde ChatGPT ve Claude adayları yan yana durur; oyuna girenler aşağ�
 | `06-arayuz` | Düğme ve başlık simgeleri | oyunda | `claude/renkli-baski-tamam/svg`, ana düğme `claude/ana-dugme/yolunu-ciz.svg` |
 | `07-bos-durumlar` | Boş ekranlar | oyunda | `secilen/svg` |
 | `08-ek-cizimler` | Bonus, yeni kart çizimleri, otobüs | oyunda | `GUNCEL-DURUM.md` |
+| `09-tahta-temalari` | Tahta temaları | oyunda | `secilen` (8 tema; ortalar ChatGPT, zeminler Claude) |
 
 Depoya bilerek konmayanlar: `ozel-kareler/ay-yildiz/` ve `ozel-kareler/turk-armalari/` (bayrak, ay-yıldız ve Bozkurt çizimleri içerir; kullanılmayacak). Kullanılan Lale, Selçuklu Yıldızı ve Koçboynuzu çizimleri oyunun içine gömülüdür.
 

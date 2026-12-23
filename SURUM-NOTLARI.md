@@ -8,6 +8,10 @@ Yeni bir değişiklik yapınca buraya bir satır ekleyin.
 
 ## Platforma henüz aktarılmadı (0adf52c sonrası)
 
+### 23 Aralık 2026
+- **Tahta temaları:** Atölye > Tahta'da "Tahtanın teması" bölümü: Klasik (bugünkü görünüş) ve 8 tema (Buz ve kar, Uzay, Orman, Deniz altı, Eski harita, Defter, Gökyüzü, Dinozorlar). Tema çerçeveyi, tahtanın ortasını, zemini ve üstteki "Sıra" kutusunu değiştirir; kategori renkleri, simgeler, piyonlar ve düğmeler aynı kalır. Zemin tahtanın dışına taşar, tahta küçülmez; yer dar olunca kenar ince ve düz renkli olur (`temaHalka()`). İnceleme'de tema görünür ve adı özette yazar; kâğıda Klasik basılır. Kodda `TEMALAR`, `temaUygula()`, `temaMini()`; çizimler `tasarim/gorsel-set/09-tahta-temalari/secilen`.
+  - **Oyun dosyası biçimi:** `settings.tema` eklendi (isteğe bağlı; yalnız `buz|uzay|orman|deniz|harita|defter|gok|dino`, bilinmeyen ya da eksik değer Klasik; Klasik'te alan hiç yazılmaz). Platforma aktarırken sunucu doğrulaması bu alanı silmemeli, yalnız bu anahtarlara izin vermeli.
+
 ### 22 Aralık 2026
 - **Telefonda piyon karenin çizimini kapatmıyor:** piyonlar karenin sağ üstünde, renkli şeridin üzerinde durur; altındaki çizim biraz küçülüp aşağı iner, sayı da kaçar (`pawnSpot()`, `markFilled()`, `.cell.dolu`). Yalnız dar (sade) tahtada; bilgisayarda, Başlangıç ve Bitiş karelerinde yer değişmedi. Oyun dosyası biçimi değişmedi.
 - **Düğme ve başlık simgeleri:** ana ekran, Atölye, İnceleme, pencereler ve maç ekranındaki sabit emojiler yerine renkli çizimler (36 çizim: 32'si ChatGPT "Renkli baskı" ve ekleri; `sinif`, `kurallar`, `oyunlarim`, `soru` Claude; `tasarim/gorsel-set/06-arayuz/claude/renkli-baski-tamam/svg`; ayrıca şans kartı, oyun zarı ve kupa çizimleri yeniden kullanıldı). Kontrol listesindeki ✅ ⚠️ 💡 de çizim oldu; ekran okuyucu "Tamam", "Düzelt", "Öneri" diye okur. Kodda `UI_SVGS`, `uiIc()`, `uiT()`, sabit HTML'de `data-ui`; seçicilerde yer almaz. Yazı olarak kalanlar: ✕ ✔ ✓, oklar, sondaki ▶, kısa bildirimler ve öğrencinin kendi emojileri. Telefonda "Kategori ayarları" ve oyun kartı düğmeleri taşmıyor. Dosya biçimi değişmedi. Rehberler ve PDF'leri güncel.
