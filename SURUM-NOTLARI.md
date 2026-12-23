@@ -9,6 +9,7 @@ Yeni bir değişiklik yapınca buraya bir satır ekleyin.
 ## Platforma henüz aktarılmadı (0adf52c sonrası)
 
 ### 23 Aralık 2026
+- **Aynı maç iki sekmede** (tekrar kontrol raporu B-21; test `Araclar/testler/paket6.mjs`): maç başka sekmede ilerlediyse eski sekme kaydı silemez ve üstüne yazamaz; "Bu maç başka sekmede ilerledi" der ve son hâli açar. Maç öteki sekmede bittiyse ana ekrana döner. "Devam edilsin mi?" sorusu da son hâli açar. Her maçın kaydı ayrıdır, iki sekmedeki iki maç birbirini silmez (en çok 5 maç, 12 saat). Kodda `syncMatch`, `endMatch`, `matchKeys`. Yalnız tarayıcı kaydıyla ilgili; platformda maçı sunucu tuttuğu için aktarmak gerekmez. Oyun dosyası biçimi değişmedi.
 - **Derin analiz, Paket 2** (test `Araclar/testler/paket5.mjs`):
   - **Yan tutulan telefon:** kısa ve geniş ekranda (yükseklik en çok 560, genişlik en az 560 px) tahta solda bütün görünür ve yerinde kalır; zar, son hamle ve armalar sağdadır (`YATAY`, `placeCtrl`, `.game.yatay`). Maç sırasında telefon çevrilince düzen kendiliğinden değişir. Dik telefon ve bilgisayar düzeni aynı.
   - **Yanlış dosya:** içinde oyun olmayan dosya artık boş oyun olarak eklenmez, "Bu dosyada oyun yok" denir (`isGame`); 10 MB üstü dosya okunmaz.

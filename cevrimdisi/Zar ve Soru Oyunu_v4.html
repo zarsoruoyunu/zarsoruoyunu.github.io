@@ -1587,7 +1587,8 @@ function goBack(){
   else if(page==='game'){
     if(!G||G.over){ exitGame(); return }
     if(G.busy){ toast('Önce bu hamle bitsin.'); return }
-    confirmBox('Oyundan çıkılsın mı?','Oyun bitecek; armalar ve sıralama kaybolacak.','Evet, çık',exitGame,'Hayır, devam et');
+    if(syncMatch()) return;
+    confirmBox('Oyundan çıkılsın mı?','Oyun bitecek; armalar ve sıralama kaybolacak.','Evet, çık',()=>{ if(!syncMatch()) exitGame() },'Hayır, devam et');
   }
 }
 
@@ -2779,7 +2780,7 @@ $('rvDownload').onclick=()=>{ if(rvEditable()) exportGame(RV.game) };
 let G=null;
 let PLAY_RETURN=null;   // 'workshop': Atölye'den test için açıldı; oyundan çıkınca Atölye'ye dönülür
 function exitGame(){
-  clearMatch(); G=null; const ret=PLAY_RETURN; PLAY_RETURN=null;
+  endMatch(); G=null; const ret=PLAY_RETURN; PLAY_RETURN=null;
   if(ret==='workshop'&&LIB.includes(CUR)){ show('workshop'); renderWorkshop(); window.scrollTo(0,0); return }
   show('home'); renderHome();
 }
@@ -2789,28 +2790,71 @@ const matchLists=g=>g.categories.map(c=>c.questions.filter(qValid).map(q=>({q:q.
    Her tur başında maçın durumu tarayıcıya yazılır; sayfa yenilenirse açılışta
    "Devam edilsin mi?" diye sorulur. Kayıt hiçbir zaman maçı bozmaz: yazılamazsa ya da
    okunamazsa maç eskisi gibi oynanır (yalnızca yenilemede kaybolur). Soru açıkken
-   yenilenirse o oyuncu zarını yeniden atar. */
-const MATCH_KEY=STORE+'_match', MATCH_TTL=12*3600*1000;
-function clearMatch(){ try{ localStorage.removeItem(MATCH_KEY) }catch(e){} }
+   yenilenirse o oyuncu zarını yeniden atar.
+   Her maçın kaydı ayrıdır; iki sekmedeki iki maç birbirini silmez. Her kayıtta yeni bir
+   damga (s) vardır: kayıttaki damga bu sekmeninki değilse maç başka sekmede ilerlemiştir;
+   bu sekme kaydı bozmaz, güncel hâli açar (syncMatch). Biten maçtan 'over' izi kalır. */
+const MATCH_KEY=STORE+'_match', MATCH_TTL=12*3600*1000, MATCH_MAX=5;
+const matchStamp=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+function rawMatch(key){ try{ const m=JSON.parse(localStorage.getItem(key)); return m&&m.v===1&&Date.now()-m.ts<MATCH_TTL?m:null }catch(e){ return null } }
+function clearMatch(key){ try{ localStorage.removeItem(key||(G&&G.key)||MATCH_KEY) }catch(e){} }
+function endMatch(){
+  if(!G||G.over) return;
+  try{ localStorage.setItem(G.key,JSON.stringify({v:1,ts:Date.now(),s:matchStamp(),over:true})) }catch(e){ clearMatch() }
+}
+// Kayıtlı maçlar, en yenisi önde. Süresi dolmuş, bozuk ve fazla kayıtlar silinir.
+function matchKeys(){
+  let a=[];
+  try{
+    a=Object.keys(localStorage).filter(k=>k===MATCH_KEY||k.startsWith(MATCH_KEY+'_')).map(k=>({k,m:rawMatch(k)}));
+    a.filter(x=>!x.m).forEach(x=>clearMatch(x.k));
+    a=a.filter(x=>x.m&&!x.m.over).sort((x,y)=>y.m.ts-x.m.ts);
+    a.splice(MATCH_MAX).forEach(x=>clearMatch(x.k));
+  }catch(e){}
+  return a.map(x=>x.k);
+}
+// Maç başka sekmede ilerlediyse ya da bittiyse bu sekmeyi ona uydurur ve true döner.
+function syncMatch(){
+  if(!G||G.over) return false;
+  const m=rawMatch(G.key); if(!m||m.s===G.stamp) return false;
+  if(m.over){
+    G.over=true; exitGame();
+    alertBox('Bu maç başka sekmede bitti','İstersen yeni bir maç başlat.'); return true;
+  }
+  const r=readMatch(G.key); if(!r) return false;
+  const ret=PLAY_RETURN; resumeMatch(r); PLAY_RETURN=ret;
+  alertBox('Bu maç başka sekmede ilerledi','Son hâli açıldı. Sıra '+G.players[G.turn].name+'. Maçı tek sekmede oyna.');
+  return true;
+}
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&G&&!G.busy&&!modalIsOpen()) syncMatch() });
 function saveMatch(){
   try{
-    if(!G||G.over){ clearMatch(); matchWarn(false); return }
-    localStorage.setItem(MATCH_KEY,JSON.stringify({v:1,ts:Date.now(),gid:G.src&&G.src.id,g:G.g,decks:G.decks,cardDeck:G.cardDeck,
+    if(!G||G.over){ matchWarn(false); return }
+    if(syncMatch()) return;
+    const s=matchStamp();
+    localStorage.setItem(G.key,JSON.stringify({v:1,ts:Date.now(),s,gid:G.src&&G.src.id,g:G.g,decks:G.decks,cardDeck:G.cardDeck,
       players:G.players.map(p=>({name:p.name,color:p.color,pos:p.pos,tokens:p.tokens,skip:!!p.skip})),turn:G.turn,again:!!G.again,ret:PLAY_RETURN}));
-    matchWarn(false);
+    G.stamp=s; matchWarn(false);
+    try{ sessionStorage.setItem(MATCH_KEY,G.key) }catch(e){}   // yenileyince önce bu sekmenin maçı sorulur
   }catch(e){ matchWarn(true) }
 }
 function matchWarn(on){ $('macUyari').classList.toggle('hidden',!on) }
-function readMatch(){
+function readMatch(key){
+  if(!key){
+    const ks=matchKeys(); let own=null; try{ own=sessionStorage.getItem(MATCH_KEY) }catch(e){}
+    if(ks.includes(own)) ks.unshift(own);
+    for(const k of ks){ const r=readMatch(k); if(r) return r; clearMatch(k) }
+    return null;
+  }
   try{
-    const m=JSON.parse(localStorage.getItem(MATCH_KEY)); if(!m||m.v!==1||!(Date.now()-m.ts<MATCH_TTL)) return null;
+    const m=rawMatch(key); if(!m||m.over) return null;
     const g=normalizeGame(clone(m.g)), N=g.squares.length, P=m.players;
     if(!Array.isArray(P)||P.length<2||P.length>6||!SHAPES[g.shape]||!N) return null;
     if(!P.every(p=>p&&typeof p.name==='string'&&Number.isInteger(p.pos)&&p.pos>=0&&p.pos<N&&Number.isFinite(p.tokens))) return null;
     if(!Number.isInteger(m.turn)||m.turn<0||m.turn>=P.length) return null;
     const lists=matchLists(g); if(lists.every(l=>!l.length)) return null;
     const dk=Array.isArray(m.decks)&&m.decks.length===lists.length&&m.decks.every(Array.isArray)?m.decks:lists.map(()=>[]);
-    return {m,g,lists,decks:dk};
+    return {key,m,g,lists,decks:dk};
   }catch(e){ return null }
 }
 function resumeMatch(r){
@@ -2821,21 +2865,23 @@ function resumeMatch(r){
   G={
     src, g, S:SHAPES[g.shape], sq:g.squares, set:g.settings, lists:r.lists, decks:r.decks, cardDeck:Array.isArray(m.cardDeck)?m.cardDeck:[],
     players:m.players.map(p=>({name:p.name,color:p.color,pos:p.pos,tokens:p.tokens,skip:!!p.skip})),
-    turn:m.turn, busy:false, over:false, again:!!m.again, keys:null
+    turn:m.turn, busy:false, over:false, again:!!m.again, keys:null, key:r.key, stamp:m.s
   };
   matchWarn(false); show('game'); buildGameBoard(); drawDie(1); renderAll();
   log('Maç kalınan yerden devam ediyor. Sıra '+G.players[G.turn].name+'.');
   $('rollBtn').disabled=false;
 }
 function offerResume(){
-  const r=readMatch(); if(!r){ clearMatch(); return }
-  if(modalIsOpen()) return;
+  const r=readMatch(); if(!r||modalIsOpen()) return;
   const m=openModal(), body=el('div','mbody');
   const who=r.m.players.map(p=>p.name+' '+p.tokens+' arma').join(' · ');
   body.appendChild(el('p','mtext','“'+gTitle(r.g)+'” oyununda bir maç yarım kalmış. '+who+'. Sıra '+r.m.players[r.m.turn].name+'. Devam edilsin mi?'));
   const foot=el('div','mfoot');
-  const yes=btn('Evet, devam et ▶','btn green',()=>{ closeModal(); resumeMatch(r) });
-  foot.append(btn('Hayır, sil','btn light',()=>{ clearMatch(); closeModal() }), yes);
+  const yes=btn('Evet, devam et ▶','btn green',()=>{
+    closeModal(); const y=readMatch(r.key);   // soru açıkken maç öteki sekmede ilerlemiş olabilir
+    if(y) resumeMatch(y); else if((rawMatch(r.key)||{}).over) alertBox('Bu maç başka sekmede bitti','İstersen yeni bir maç başlat.'); else resumeMatch(r);
+  });
+  foot.append(btn('Hayır, sil','btn light',()=>{ const y=rawMatch(r.key); if(y&&!y.over&&y.s===r.m.s) clearMatch(r.key); closeModal() }), yes);   // başka sekmede süren maç silinmez
   body.appendChild(foot); m.append(modalHead(el('span',null,uiT('zar','Yarım kalan maç')),'var(--good)',false),body);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{ if(modalIsOpen()) yes.focus() }));   // yanlışlıkla Enter'a basan maçı silmesin
 }
@@ -2847,7 +2893,7 @@ function startGame(game){
   G={
     src:game, g, S:SHAPES[g.shape], sq:g.squares, set:g.settings, lists, decks:lists.map(()=>[]), cardDeck:[],
     players:Array.from({length:PL.count},(_,i)=>({name:PL.names[i]||PLAYER_DEFAULTS[i],color:PLAYER_COLORS[i],pos:0,tokens:0,skip:false})),
-    turn:0, busy:false, over:false, again:false, keys:null
+    turn:0, busy:false, over:false, again:false, keys:null, key:MATCH_KEY+'_'+matchStamp()
   };
   matchWarn(false); show('game'); buildGameBoard(); drawDie(1); renderAll();
   log('Oyun başladı! İlk zar '+G.players[0].name+' için.');
@@ -2968,7 +3014,7 @@ function floatText(txt,color,arma){
 
 // Hamlede beklenmedik bir hata olursa oyun donmasın: sıra devam eder, kısa bir uyarı çıkar.
 async function rollTurn(){
-  if(!G||G.busy||G.over) return;
+  if(!G||G.busy||G.over||syncMatch()) return;
   const game=G;
   try{ await playTurn() }
   catch(e){
@@ -2991,6 +3037,7 @@ async function playTurn(){
   await move(p,v);
   await land(p,0);
   renderAll();
+  if(syncMatch()) return;   // hamle sürerken maç başka sekmede ilerledi
   if(checkWin()) return;
   nextTurn();
   saveMatch();
@@ -3205,7 +3252,7 @@ function checkWin(){
 }
 // winners: hedefe ulaşan oyuncular; oyun erken bitirildiyse null
 function showRanking(winners){
-  clearMatch(); G.over=true; G.busy=false; $('rollBtn').disabled=true;
+  endMatch(); G.over=true; G.busy=false; $('rollBtn').disabled=true;
   const m=openModal();
   const head=el('div','mhead'); head.style.background='var(--good)'; head.appendChild(el('span',null,'Oyun bitti!'));
   const body=el('div','mbody');
@@ -3226,7 +3273,7 @@ function showRanking(winners){
 }
 
 $('rollBtn').onclick=rollTurn;
-$('endGame').onclick=()=>{ if(G&&!G.busy&&!G.over) confirmBox('Oyun bitirilsin mi?','Sıralama açılacak; bu maça geri dönülemez.','Evet, bitir',()=>{ if(G&&!G.over) showRanking(null) },'Hayır, devam et') };
+$('endGame').onclick=()=>{ if(G&&!G.busy&&!G.over&&!syncMatch()) confirmBox('Oyun bitirilsin mi?','Sıralama açılacak; bu maça geri dönülemez.','Evet, bitir',()=>{ if(G&&!G.over&&!syncMatch()) showRanking(null) },'Hayır, devam et') };
 $('rulesBtn').onclick=()=>{
   if(!G||G.busy) return;
   const m=openModal(), body=el('div','mbody'), ul=el('ul','rules'); fillRules(ul,G.g);
