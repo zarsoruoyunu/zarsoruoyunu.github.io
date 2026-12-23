@@ -9,6 +9,12 @@ Yeni bir değişiklik yapınca buraya bir satır ekleyin.
 ## Platforma henüz aktarılmadı (0adf52c sonrası)
 
 ### 23 Aralık 2026
+- **Derin analiz, Paket 2** (test `Araclar/testler/paket5.mjs`):
+  - **Yan tutulan telefon:** kısa ve geniş ekranda (yükseklik en çok 560, genişlik en az 560 px) tahta solda bütün görünür ve yerinde kalır; zar, son hamle ve armalar sağdadır (`YATAY`, `placeCtrl`, `.game.yatay`). Maç sırasında telefon çevrilince düzen kendiliğinden değişir. Dik telefon ve bilgisayar düzeni aynı.
+  - **Yanlış dosya:** içinde oyun olmayan dosya artık boş oyun olarak eklenmez, "Bu dosyada oyun yok" denir (`isGame`); 10 MB üstü dosya okunmaz.
+  - **İndirme etiketi:** "Son hâli indirildi" yerine "İndirmeden sonra değişmedi"; tarayıcı dosyanın gerçekten kaydedildiğini bildirmez.
+  - **Karelerde klavye:** maçta ve İnceleme'de Tab tahtaya gelir, oklar kareleri gezer, Enter ya da Boşluk kareyi ve üzerindeki oyuncuları okur (`roveCells`).
+  - Rehberler: gelen dosya önce sitede "Dosyadan oyun yükle" ile açılır; "Paylaş" ve "Linki kopyala" cihaza göre değil, düğmedeki yazıya göre anlatılır. Oyun dosyası biçimi değişmedi.
 - **Derin analiz, Paket 1** (ChatGPT raporu, `Raporlar/`; test `Araclar/testler/paket4.mjs`):
   - **Aynı cevaplar:** doğru cevapla ya da başka bir şıkla aynı olan yanlış cevap maçta gösterilmez; soru kartı, kontrol listesi ve İnceleme "Aynı cevap var" der. Hiç geçerli şıkkı kalmayan çoktan seçmeli soru oyunda çıkmaz. Kural tek yerde (`qValid`, `qWrongs`, `qProblem`).
   - **Yarım soru türünü unutmuyor:** şıkkı yazılmamış çoktan seçmeli soru yenileyince açık uçluya dönmez. **Oyun dosyası biçimi:** soruya isteğe bağlı `type` (`mc` ya da `open`, yalnız yarım soruda) eklendi; sunucu bu alanı silmemeli.
