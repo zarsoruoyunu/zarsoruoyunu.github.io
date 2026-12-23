@@ -99,7 +99,8 @@ def main():
         shutil.rmtree(OUT)
     (OUT / "oyunlar").mkdir(parents=True)
     shutil.copy(ROOT / "index.html", OUT / "index.html")
-    # Yalnız öğrenci rehberi yayınlanır; öğretmen rehberi depoda kalır.
+    # Yalnız öğrenci rehberi ve hızlı başlangıç kâğıdı yayınlanır; öğretmen rehberi depoda kalır.
+    shutil.copy(ROOT / "rehberler" / "hizli-baslangic.pdf", OUT / "hizli-baslangic.pdf")
     shutil.copy(ROOT / "rehberler" / "ogrenci-rehberi.pdf", OUT / "ogrenci-rehberi.pdf")
 
     games, used, skipped = [], set(), 0

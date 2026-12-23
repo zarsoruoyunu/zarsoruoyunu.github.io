@@ -38,6 +38,9 @@ Tahtadaki özel kareler (Şans, Bonus, Arma kazan…) ve oyunun puanı "arma" i�
 ## ui-ux-analizi/
 ChatGPT'ye yaptırılan UI/UX incelemesinin istemi ve ekli PDF'i. Gelen rapor: `E:\Zar ve Soru Oyunu\Raporlar\`.
 
+## hizli-baslangic/ (yayında)
+Tek sayfalık hızlı başlangıç kâğıdının (`rehberler/hizli-baslangic.pdf`) resimleri: oyunun gerçek ekranları, uydurma "Okyanus Macerası" oyunuyla.
+
 ## gorsel-set/ (devam ediyor)
 Her klasörde ChatGPT ve Claude adayları yan yana durur; oyuna girenler aşağıda. Kararlar ve sıradaki işler: `00-rapor/GUNCEL-DURUM.md`.
 
