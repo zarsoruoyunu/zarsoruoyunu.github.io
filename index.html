@@ -84,12 +84,12 @@
   .cell .nb{display:none}
   @media screen{   /* kâğıtta her zaman yazılı kareler */
     .board.compact .cell .lb{display:none}
-    .board.compact .cell .ic{font-size:calc(var(--c) * .5);margin-top:6%}
+    .board.compact .cell .ic{font-size:calc(var(--c) * .44);margin-top:3%}   /* çizim kare numarasına değmesin */
     .board.compact .cell.big .ic{font-size:calc(var(--c) * .52);margin-top:10%}
     .board.compact .cell .nb{display:block;position:absolute;top:21%;left:2px;font-size:clamp(9px,calc(var(--c) * .22),13px);font-weight:900;line-height:1;color:#5b21b6;background:#fff;border-radius:4px;padding:0 1px}
     .board.compact .cell .num{font-size:clamp(7px,calc(var(--c) * .18),10px)}
     /* Karede piyon varken: piyonlar üstte durur, çizim biraz küçülüp aşağı iner, sayı da onlardan kaçar. */
-    .board.compact .cell.dolu:not(.big) .ic{font-size:calc(var(--c) * .48);margin-top:15%}
+    .board.compact .cell.dolu:not(.big) .ic{font-size:calc(var(--c) * .42);margin-top:15%;margin-right:8%}
     .board.compact .cell.dolu:not(.big) .nb{top:42%}
   }
   .board.tapinfo .cell{cursor:pointer}
