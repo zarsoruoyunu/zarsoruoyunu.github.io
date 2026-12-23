@@ -25,7 +25,14 @@
 ## Kategori ve soru
 `{ name, icon, svg?, color, questions }`: ad 16 karakter, `icon` yedek emoji, `svg` yalnız `CAT_SVGS` anahtarı, `color` `#rrggbb`, en çok 80 soru.
 
-Soru: `{ q, a, wrong }`. Soru 300, cevap 120 karakter, en çok 3 yanlış cevap. **Yanlış cevap yoksa soru açık uçludur;** ayrı bir tür alanı yoktur.
+Soru: `{ q, a, wrong, type? }`. Soru 300, cevap 120 karakter, en çok 3 yanlış cevap. **Yanlış cevap yoksa soru açık uçludur.**
+
+`type` yalnız yarım kalmış soruda bulunur, çünkü tamamlanmış sorunun türü yanlış cevaplarından anlaşılır:
+- `"mc"`: soru ve doğru cevap var, çoktan seçmeli seçilmiş ama yanlış cevap yok.
+- `"open"`: açık uçlu seçilmiş ama soru ya da doğru cevap eksik.
+- Öteki her durumda alan yazılmaz, okunurken de atılır. Alanı olmayan eski dosyalar eskisi gibi okunur.
+
+**Hangi soru oyunda çıkar?** Soru ve doğru cevap dolu olmalı; çoktan seçmelide en az bir geçerli yanlış cevap olmalı. Doğru cevapla ya da başka bir yanlış cevapla aynı olan şık maçta gösterilmez (karşılaştırırken baş, son ve fazla boşluklar atılır, Türkçe küçük harfe çevrilir). Kodda `qValid()`, `qWrongs()`, `qProblem()`.
 
 ## Kare
 - `{ "type": "q", "cat": 0 }`: kategori sorusu, `cat` kategorinin sırası.
@@ -46,6 +53,7 @@ Soru: `{ q, a, wrong }`. Soru 300, cevap 120 karakter, en çok 3 yanlış cevap.
 | `timer` | 0 (süresiz), 20, 30, 45, 60, 90 sn | 30 |
 | `lapBonus` | 0–2 arma | 1 |
 | `arma` | `kanat`, `lale`, `selcuklu`, `kilim`, `cevher` | `kanat` |
+| `tema` (isteğe bağlı) | `buz`, `uzay`, `orman`, `deniz`, `harita`, `defter`, `gok`, `dino` | Klasik; Klasik'te alan hiç yazılmaz |
 
 ## Sunuculu sürüme aktarırken
-Sunucu doğrulaması `cover`, `svg` ve `settings.arma` alanlarını silmemeli, yalnız tablodaki anahtarlara izin vermeli. `icon` ve `emoji` yedek olarak kalmalı. Bekleyenlerin listesi: [SURUM-NOTLARI.md](../SURUM-NOTLARI.md).
+Sunucu doğrulaması `cover`, kategori ve kart `svg`, yarım sorudaki `type`, `settings.arma` ve `settings.tema` alanlarını silmemeli, yalnız tablodaki anahtarlara izin vermeli. `icon` ve `emoji` yedek olarak kalmalı. `target` burada listedeki sayılardan biridir; sunucu 5–30 arasındaki her sayıyı kabul ediyorsa listeye uydurulmalı. `timer` eksikse 30 sayılır, `0` süresiz demektir; ikisi karıştırılmamalı. Bekleyenlerin listesi: [SURUM-NOTLARI.md](../SURUM-NOTLARI.md).

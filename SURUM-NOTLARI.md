@@ -9,6 +9,13 @@ Yeni bir değişiklik yapınca buraya bir satır ekleyin.
 ## Platforma henüz aktarılmadı (0adf52c sonrası)
 
 ### 23 Aralık 2026
+- **Derin analiz, Paket 1** (ChatGPT raporu, `Raporlar/`; test `Araclar/testler/paket4.mjs`):
+  - **Aynı cevaplar:** doğru cevapla ya da başka bir şıkla aynı olan yanlış cevap maçta gösterilmez; soru kartı, kontrol listesi ve İnceleme "Aynı cevap var" der. Hiç geçerli şıkkı kalmayan çoktan seçmeli soru oyunda çıkmaz. Kural tek yerde (`qValid`, `qWrongs`, `qProblem`).
+  - **Yarım soru türünü unutmuyor:** şıkkı yazılmamış çoktan seçmeli soru yenileyince açık uçluya dönmez. **Oyun dosyası biçimi:** soruya isteğe bağlı `type` (`mc` ya da `open`, yalnız yarım soruda) eklendi; sunucu bu alanı silmemeli.
+  - **Birlikte kazanma:** aynı hamlede hedefe ulaşanlardan arması en çok olan, eşitse hepsi kazanır (`checkWin`, `showRanking`). Eskiden listede önde olan kazanıyordu.
+  - **"Herkese arma ver":** arma yetmezse sıradaki oyuncudan başlayıp birer birer dağıtılır. Bu iki kural sunucuda (`src/board.mjs`) da değişmeli.
+  - **İki sekme:** aynı oyun başka sekmede değişince boştaki sekme yeni hâli açar; ikisinde de yazılmışsa buradaki hâl "(2)" ekiyle ayrı oyun olarak saklanır (`mergeStored`, `BASE`, `showClash`).
+  - **Maç kaydı:** tarayıcıda yer kalmayınca tahtanın altında "Bu maç kaydedilemiyor" uyarısı çıkar.
 - **Kare numaraları (telefon):** dar tahtada çizimler biraz küçüldü ve yukarı alındı (`.board.compact .cell .ic`); piyonlu karede çizim biraz sola kayar. Çizim artık kare numarasının üstüne binmiyor; dört tahta şeklinde de geçerli. Oyun dosyası biçimi değişmedi.
 - **Hızlı başlangıç kâğıdı:** ana ekranın altında "Hızlı başlangıç (PDF)" düğmesi; altı adımı gerçek ekranlarla anlatan tek sayfa A4, karekodlu (`rehberler/hizli-baslangic.pdf`, resimler `tasarim/hizli-baslangic/`). Atölye adımlarının adı ya da görünüşü değişirse kâğıt da yenilenmeli. Oyun dosyası biçimi değişmedi.
 - **Tahta temaları:** Atölye > Tahta'da "Tahtanın teması" bölümü: Klasik (bugünkü görünüş) ve 8 tema (Buz ve kar, Uzay, Orman, Deniz altı, Eski harita, Defter, Gökyüzü, Dinozorlar). Tema çerçeveyi, tahtanın ortasını, zemini ve üstteki "Sıra" kutusunu değiştirir; kategori renkleri, simgeler, piyonlar ve düğmeler aynı kalır. Zemin tahtanın dışına taşar, tahta küçülmez; yer dar olunca kenar ince ve düz renkli olur (`temaHalka()`). İnceleme'de tema görünür ve adı özette yazar; kâğıda Klasik basılır. Kodda `TEMALAR`, `temaUygula()`, `temaMini()`; çizimler `tasarim/gorsel-set/09-tahta-temalari/secilen`.
