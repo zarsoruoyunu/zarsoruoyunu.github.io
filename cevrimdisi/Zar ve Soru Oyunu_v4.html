@@ -289,6 +289,17 @@
   .shapewarn .mfoot{margin-top:8px}
   @media (pointer:coarse){ .btn.small{min-height:44px} }   /* dokunmatikte küçük düğmeler de parmakla rahat basılır */
   /* Büyük ekranda (projeksiyon, akıllı tahta) soru ve şans kartı penceresi uzaktan okunacak kadar büyük */
+  @media (max-height:560px) and (min-width:560px){   /* yan tutulan telefon: dört şık kaydırmadan görünsün, ikişerli dizilir */
+    .modal.play{width:min(760px,100%);max-height:96vh;max-height:96dvh}
+    .modal.play .mhead{padding:7px 14px;font-size:17px}
+    .modal.play .mbody{padding:10px 14px}
+    .modal.play .qtext{font-size:18px;line-height:1.25;margin-bottom:9px}
+    .modal.play .timerbox{margin-bottom:7px}
+    .modal.play .opts{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .modal.play .opt{padding:5px 10px;font-size:16px;line-height:1.2;min-height:46px;gap:8px}
+    .modal.play .opt>span:nth-child(2){min-width:0}
+    .modal.play .mfoot{margin-top:9px}
+  }
   @media (min-width:1500px) and (min-height:820px){
     .modal.play{width:min(940px,100%)}
     .modal.play .mhead{font-size:26px;padding:16px 22px}
@@ -1452,12 +1463,14 @@ function touch(){
   if(CUR.id==='ornek'){ store.set('exampleSettings',CUR.settings); store.set('exampleShape',CUR.shape); return }
   clearTimeout(saveTimer);
   { const s=$('saved'); if(SAVE_OK&&s){ clearTimeout(s.t); s.classList.remove('just'); $('savedTxt').replaceChildren(uiT('bekliyor','Kaydediliyor…')) } }   // yazarken: henüz kaydedilmedi
-  saveTimer=setTimeout(()=>{
-    const ok=persist(); savedLabel();
-    if(ok){ const s=$('saved'); $('savedTxt').textContent='✓ Kaydedildi'; s.classList.add('just'); s.t=setTimeout(savedLabel,1500) }
-    showDlState();
-  },350);
+  saveTimer=setTimeout(saveNow,350);
 }
+function saveNow(){
+  const ok=persist(); savedLabel();
+  if(ok){ const s=$('saved'); $('savedTxt').textContent='✓ Kaydedildi'; s.classList.add('just'); s.t=setTimeout(savedLabel,1500) }
+  showDlState();
+}
+document.addEventListener('change',()=>{ if(saveTimer) saveNow() });   // kutudan çıkınca beklemeden kaydet
 function flush(){ if(saveTimer) persist() }
 // Son indirmeden sonra değişiklik var mı? (oyun dosyası = asıl yedek)
 const EXP=store.get('exported')||{};
@@ -1467,7 +1480,7 @@ function dlState(g){
   if(!g||g.id==='ornek') return null;
   if(!EXP[g.id]) return {cls:'y',ic:'indir',text:'Henüz indirilmedi'};
   if((g.updatedAt||0)>EXP[g.id]) return {cls:'y',ic:'uyari',text:'İndirilmemiş değişiklikler var'};
-  return {cls:'',text:'İndirmeden sonra değişmedi'};   // dosyanın gerçekten kaydedildiğini tarayıcı söylemez; başarı iddia edilmez
+  return {cls:'',text:'Son indirmeden beri değişiklik yok'};   // dosyanın gerçekten kaydedildiğini tarayıcı söylemez; başarı iddia edilmez
 }
 const dlText=st=>st.ic?uiT(st.ic,st.text):st.text;
 function showDlState(){
@@ -2790,7 +2803,8 @@ const matchLists=g=>g.categories.map(c=>c.questions.filter(qValid).map(q=>({q:q.
    Her tur başında maçın durumu tarayıcıya yazılır; sayfa yenilenirse açılışta
    "Devam edilsin mi?" diye sorulur. Kayıt hiçbir zaman maçı bozmaz: yazılamazsa ya da
    okunamazsa maç eskisi gibi oynanır (yalnızca yenilemede kaybolur). Soru açıkken
-   yenilenirse o oyuncu zarını yeniden atar.
+   ya da şans kartı
+   açıkken yenilenirse aynı soru (süresi işlemeye devam ederek) ya da kart geri gelir (G.ask).
    Her maçın kaydı ayrıdır; iki sekmedeki iki maç birbirini silmez. Her kayıtta yeni bir
    damga (s) vardır: kayıttaki damga bu sekmeninki değilse maç başka sekmede ilerlemiştir;
    bu sekme kaydı bozmaz, güncel hâli açar (syncMatch). Biten maçtan 'over' izi kalır. */
@@ -2823,20 +2837,35 @@ function syncMatch(){
   }
   const r=readMatch(G.key); if(!r) return false;
   const ret=PLAY_RETURN; resumeMatch(r); PLAY_RETURN=ret;
-  alertBox('Bu maç başka sekmede ilerledi','Son hâli açıldı. Sıra '+G.players[G.turn].name+'. Maçı tek sekmede oyna.');
+  if(r.ask) toast('Bu maç başka sekmede ilerledi; son hâli açıldı. Maçı tek sekmede oyna.',6000);   // soru ya da kart penceresi açılacak
+  else alertBox('Bu maç başka sekmede ilerledi','Son hâli açıldı. Sıra '+G.players[G.turn].name+'. Maçı tek sekmede oyna.');
   return true;
 }
-document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&G&&!G.busy&&!modalIsOpen()) syncMatch() });
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&G&&!G.busy&&!modalIsOpen()){ const m=rawMatch(G.key); if(m&&!m.ask) syncMatch() } });   // öteki sekmede hamle sürüyorsa karışmaz
 function saveMatch(){
   try{
     if(!G||G.over){ matchWarn(false); return }
     if(syncMatch()) return;
     const s=matchStamp();
     localStorage.setItem(G.key,JSON.stringify({v:1,ts:Date.now(),s,gid:G.src&&G.src.id,g:G.g,decks:G.decks,cardDeck:G.cardDeck,
-      players:G.players.map(p=>({name:p.name,color:p.color,pos:p.pos,tokens:p.tokens,skip:!!p.skip})),turn:G.turn,again:!!G.again,ret:PLAY_RETURN}));
+      players:G.players.map(p=>({name:p.name,color:p.color,pos:p.pos,tokens:p.tokens,skip:!!p.skip})),turn:G.turn,again:!!G.again,ret:PLAY_RETURN,ask:G.ask||null}));
     G.stamp=s; matchWarn(false);
     try{ sessionStorage.setItem(MATCH_KEY,G.key) }catch(e){}   // yenileyince önce bu sekmenin maçı sorulur
   }catch(e){ matchWarn(true) }
+}
+// Hamlenin ortasında kayıt: açık soru, verilen cevap ya da şans kartı. Maç başka sekmede ilerlediyse
+// yazmaz; bunu hamle bitince syncMatch söyler.
+function saveAsk(ask){
+  if(!G||G.over) return;
+  G.ask=ask; const m=rawMatch(G.key); if(!m||m.s===G.stamp) saveMatch();
+}
+function goodAsk(a){
+  const t=x=>typeof x==='string';
+  if(!a||typeof a!=='object') return null;
+  if(a.done) return {done:true};
+  if(a.card) return EFFECTS[a.card.effect]&&Number.isInteger(a.depth)?a:null;
+  const i=a.item, n=i&&Array.isArray(i.wrong)?i.wrong.length+1:0;
+  return n&&t(i.q)&&t(i.a)&&i.wrong.every(t)&&Number.isInteger(a.cat)&&(a.mult===1||a.mult===2)&&Array.isArray(a.order)&&a.order.length===n&&a.order.every((x,k)=>a.order.includes(k))?a:null;
 }
 function matchWarn(on){ $('macUyari').classList.toggle('hidden',!on) }
 function readMatch(key){
@@ -2854,7 +2883,8 @@ function readMatch(key){
     if(!Number.isInteger(m.turn)||m.turn<0||m.turn>=P.length) return null;
     const lists=matchLists(g); if(lists.every(l=>!l.length)) return null;
     const dk=Array.isArray(m.decks)&&m.decks.length===lists.length&&m.decks.every(Array.isArray)?m.decks:lists.map(()=>[]);
-    return {key,m,g,lists,decks:dk};
+    const ask=goodAsk(m.ask); if(ask&&ask.item&&!g.categories[ask.cat]) return null;
+    return {key,m,g,lists,decks:dk,ask};
   }catch(e){ return null }
 }
 function resumeMatch(r){
@@ -2870,6 +2900,7 @@ function resumeMatch(r){
   matchWarn(false); show('game'); buildGameBoard(); drawDie(1); renderAll();
   log('Maç kalınan yerden devam ediyor. Sıra '+G.players[G.turn].name+'.');
   $('rollBtn').disabled=false;
+  if(r.ask){ const game=G; G.ask=r.ask; G.busy=true; $('rollBtn').disabled=true; Promise.resolve().then(()=>{ if(G===game) safeTurn(()=>resumeTurn(r.ask)) }) }
 }
 function offerResume(){
   const r=readMatch(); if(!r||modalIsOpen()) return;
@@ -3015,12 +3046,16 @@ function floatText(txt,color,arma){
 // Hamlede beklenmedik bir hata olursa oyun donmasın: sıra devam eder, kısa bir uyarı çıkar.
 async function rollTurn(){
   if(!G||G.busy||G.over||syncMatch()) return;
+  await safeTurn(playTurn);
+}
+async function safeTurn(turn){
   const game=G;
-  try{ await playTurn() }
+  try{ await turn() }
   catch(e){
     console.error(e);
     if(G!==game||!G) return;
     if(modalIsOpen()) closeModal();
+    G.ask=null;
     try{ placePawns(true); nextTurn(); saveMatch() }catch(e2){}
     toast('⚠️ Bir şeyler ters gitti; sıra bir sonraki oyuncuya geçti.',4000);
     G.busy=false; $('rollBtn').disabled=false;
@@ -3036,6 +3071,17 @@ async function playTurn(){
   await sleep(350);
   await move(p,v);
   await land(p,0);
+  finishTurn();
+}
+// Yenilemeden önce açık olan soru ya da kart; ikisi de hamlenin son işidir, ardından tur biter.
+async function resumeTurn(ask){
+  const p=G.players[G.turn];
+  if(ask.card) await drawChance(p,ask.depth,ask);
+  else if(!ask.done) await askQuestion(p,ask.cat,ask.mult,ask);
+  finishTurn();
+}
+function finishTurn(){
+  G.ask=null;
   renderAll();
   if(syncMatch()) return;   // hamle sürerken maç başka sekmede ilerledi
   if(checkWin()) return;
@@ -3122,9 +3168,11 @@ function drawQuestion(cat){
   return {cat,item:G.decks[cat].pop()};
 }
 
-function askQuestion(p,catIdx,mult){
+// re: yenilemeden önce açık olan soru (aynı soru, aynı şık sırası, aynı bitiş anı)
+function askQuestion(p,catIdx,mult,re){
   return new Promise(resolve=>{
-    const {cat,item}=drawQuestion(catIdx);
+    const {cat,item}=re||drawQuestion(catIdx);
+    const ask=re||{cat,item,mult,order:shuffle([item.a].concat(item.wrong).map((_,i)=>i)),end:Date.now()+G.set.timer*1000};
     const C=G.g.categories[cat], prize=G.set.reward*mult, open=!item.wrong.length;
     const m=openModal(); m.classList.add('play');
     const head=el('div','mhead ask'); head.style.background=C.color; head.style.color=inkOn(C.color);
@@ -3137,12 +3185,12 @@ function askQuestion(p,catIdx,mult){
     const foot=el('div','mfoot'); const next=btn('Devam ▶','btn hidden',()=>{closeModal();resolve()}); foot.appendChild(next);
     const stopTimer=()=>{ clearInterval(timerId); timerId=null; Q_TIMER=null };
     const win=()=>{ p.tokens+=prize; resSay(res,'ok','kutla','Doğru! +'+prize+' arma'); floatText('+'+prize,null,true); log(p.name+' doğru bildi ve '+prize+' arma kazandı!') };
-    const end=()=>{ done=true; if(!G) return; G.keys=null; renderScore(); next.classList.remove('hidden'); next.focus() };
-    let onTimeout;
+    const end=()=>{ done=true; if(!G) return; saveAsk({done:true}); G.keys=null; renderScore(); next.classList.remove('hidden'); next.focus() };
+    let onTimeout, onShown;
 
     if(!open){
       const options=[item.a].concat(item.wrong);           // 0 = doğru cevap
-      const order=shuffle(options.map((_,i)=>i));
+      const order=ask.order;
       const opts=el('div','opts');
       const btns=order.map((oi,k)=>{ const b=btn('','opt',()=>choose(oi,b)); b.append(el('span','k','ABCD'[k]),el('span',null,options[oi])); opts.appendChild(b); return b });
       body.appendChild(opts);
@@ -3172,15 +3220,17 @@ function askQuestion(p,catIdx,mult){
         if(timeUp){   // süre dolunca, çoktan seçmelide olduğu gibi soru bilinmemiş sayılır
           resSay(res,'no','sure','Süre doldu! Bu soru bilinemedi.'); log(p.name+' zamanında cevaplayamadı.'); end(); return;
         }
-        judge.classList.remove('hidden'); yes.focus();
+        saveAsk({...ask,shown:true}); judge.classList.remove('hidden'); yes.focus();
       }
-      onTimeout=()=>doReveal(true);
+      onTimeout=()=>doReveal(true); onShown=()=>doReveal(false);
       G.keys=null;
     }
     body.append(res,foot);
     m.append(head,body);
-    if(tbar){
-      const fill=tbar.firstChild, total=G.set.timer*1000, t0=Date.now();
+    if(!re) saveAsk(ask);
+    if(ask.shown) onShown();
+    else if(tbar){
+      const fill=tbar.firstChild, total=G.set.timer*1000, t0=Math.min(ask.end,Date.now()+total)-total;
       timerId=Q_TIMER=setInterval(()=>{
         const left=Math.max(0,1-(Date.now()-t0)/total);
         fill.style.width=(left*100)+'%'; fill.style.background=left<.25?'#dc2626':'#7c3aed';
@@ -3205,12 +3255,12 @@ function chanceBtn(effect,n){
     default: return 'Devam et';
   }
 }
-function drawChance(p,depth){
+function drawChance(p,depth,re){
   return new Promise((resolve,reject)=>{
     const cards=G.g.cards;
     if(!cards.length){ log(p.name+' şans karesine geldi ama hiç şans kartı yok.'); resolve(); return }
-    if(!G.cardDeck.length) G.cardDeck=shuffle(cards);
-    const card=G.cardDeck.pop(), E=EFFECTS[card.effect];
+    if(!re&&!G.cardDeck.length) G.cardDeck=shuffle(cards);
+    const card=re?re.card:G.cardDeck.pop(), E=EFFECTS[card.effect];
     const m=openModal(); m.classList.add('play');
     const head=el('div','mhead'); head.style.background=SPECIAL; { const hs=el('span'); hs.append(sqIc('chance',G.g),' Şans Kartı'); head.append(hs,el('span',null,p.name)) }
     const body=el('div','mbody');
@@ -3231,6 +3281,7 @@ function drawChance(p,depth){
     });
     foot.appendChild(ok); body.appendChild(foot);
     m.append(head,body); ok.focus();
+    if(!re) saveAsk({card,depth});
   });
 }
 
