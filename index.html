@@ -1102,7 +1102,8 @@ const EFFECTS = {
   back:    {icon:'🧭', name:'Geri git',          hasN:true, def:2, short:n=>n+' geri',
             you:n=>n+' kare geri gidersin.', log:n=>n+' kare geri gidiyor.', rule:'karede yazan kadar geri gidersin.'},
   skip:    {icon:'🚧', name:'Bir tur bekle',     hasN:false, short:()=>'Bekle',
-            you:()=>'Bir sonraki turu beklersin.', log:()=>'bir sonraki turu bekleyecek.', rule:'bir sonraki turu beklersin.'},
+            you:()=>'Sıran gelince 6 atarsan kurtulursun, atamazsan o tur beklersin.', log:()=>'bekliyor. Sırası gelince 6 atarsa kurtulur!',
+            rule:'sıran gelince zar atarsın; 6 gelirse kurtulup 6 kare ilerlersin, gelmezse o tur beklersin.'},
   again:   {icon:'🔁', name:'Tekrar zar at',     hasN:false, short:()=>'Tekrar at',
             you:()=>'Bir kez daha zar atarsın.', log:()=>'bir kez daha zar atacak!', rule:'bir kez daha zar atarsın.'},
   giveEach:{icon:'🤝', name:'Herkese arma ver', hasN:true, def:1, short:n=>'Herkese '+n,
@@ -3069,6 +3070,14 @@ async function playTurn(){
   const v=1+Math.floor(Math.random()*6); drawDie(v);
   log(p.name+' '+v+' attı!');
   await sleep(350);
+  if(p.skip){   // "Bekle"deki oyuncu: 6 atan kurtulur ve ilerler, atamayan bu turu bekler; sonraki turu normaldir
+    p.skip=false;
+    if(v!==6){
+      log(p.name+' '+v+' attı, 6 gelmedi. Bu tur bekliyor.'); saveAsk({done:true});   // yenileyip yeniden atılamasın
+      await sleep(1400); finishTurn(); return;
+    }
+    log(p.name+' 6 attı ve kurtuldu!'); renderScore(); await sleep(700);
+  }
   await move(p,v);
   await land(p,0);
   finishTurn();
@@ -3287,12 +3296,9 @@ function drawChance(p,depth,re){
 
 function nextTurn(){
   if(G.again){ G.again=false; const p=G.players[G.turn]; log(p.name+' bir kez daha zar atıyor! 🔁'); renderAll(); return }
-  for(let k=0;k<G.players.length;k++){
-    G.turn=(G.turn+1)%G.players.length;
-    const p=G.players[G.turn];
-    if(p.skip){ p.skip=false; log(p.name+' bekliyor, bu turu oynamıyor. Sıra bir sonrakinde.'); continue }
-    break;
-  }
+  G.turn=(G.turn+1)%G.players.length;
+  const p=G.players[G.turn];
+  if(p.skip) log(p.name+' bekliyordu. 6 atarsa kurtulur!');
   renderAll();
 }
 function checkWin(){

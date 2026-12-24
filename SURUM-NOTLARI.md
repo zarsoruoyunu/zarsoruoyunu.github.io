@@ -1,12 +1,17 @@
 # Sürüm notları
 
 Oyunda (index.html) kullanıcının göreceği değişiklikler, en yenisi üstte. Ayrıntı her satırdaki commit'te.
-Sınıf platformundaki kopya (`sinif-platformu/src/zar-ve-soru.html`) **0adf52c** sürümündedir; o sürümden sonraki
+Sınıf platformundaki kopya (`sinif-platformu/src/zar-ve-soru.html`) **0e2da53** sürümündedir; o sürümden sonraki
 değişiklikler aşağıda "Platforma henüz aktarılmadı" başlığındadır. Aktarınca başlığı güncelleyin.
 
 Yeni bir değişiklik yapınca buraya bir satır ekleyin.
 
-## Platforma henüz aktarılmadı (0adf52c sonrası)
+## Platforma henüz aktarılmadı (0e2da53 sonrası)
+
+### 24 Aralık 2026
+- **"6 atan kurtulur" kuralı** (test `Araclar/testler/paket8.mjs`): "Bir tur bekle" karesine ya da kartına gelen oyuncu, sırası gelince zar atar. 6 gelirse kurtulur, 6 kare ilerler ve geldiği kare işler. Gelmezse o tur bekler, sonraki turda normal oynar. Eskiden sırası atlanıyordu. Yeni Bekle karesine düşerse yeniden bekler; 6 atamayan sayfayı yenileyip bir daha atamaz. Kural sunucuda (`src/board.mjs`) da değişmeli. Oyun dosyası biçimi değişmedi.
+
+## Platforma aktarıldı (0adf52c sonrası, 0e2da53'e kadar)
 
 ### 23 Aralık 2026
 - **İkinci derin analiz, Paket 4** (test `Araclar/testler/paket7.mjs`):
